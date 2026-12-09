@@ -244,12 +244,10 @@
 
   // weeks: últimas 8 semanas (la más reciente al final): 1 = aprendió esa semana
   const PEOPLE = [
-    { name: 'Rodrigo Villaseñor', role: 'Supervisor de Zona · Monterrey',            photo: IMG_BASE + 'fda-persona-rodrigo.png',
-      badges: ['primer','principios','servicio','desarrollo','liderazgo','cliente','cultura','tiempos','privacidad','racha','reconocedor'], weeks: [0,1,1,1,1,1,1,1] },
+    { name: 'Rodrigo Villaseñor', role: 'Supervisor de Zona · Monterrey',                  badges: ['primer','principios','servicio','desarrollo','liderazgo','cliente','cultura','tiempos','privacidad','racha','reconocedor'], weeks: [0,1,1,1,1,1,1,1] },
     { name: 'Alejandra González', role: 'Auxiliar de Farmacia · Monterrey',          photo: IMG_BASE + 'Alejandra_Gonzalez.png', isYou: true,
       badges: ['primer','principios','servicio','cliente','cultura','tiempos','reconocedor','racha'], weeks: [0,1,0,1,1,1,1,1] },
-    { name: 'Ximena Delgado',     role: 'Auxiliar de Farmacia · Puebla',             photo: IMG_BASE + 'fda-persona-ximena.png',
-      badges: ['primer','principios','servicio','cliente','tiempos','racha'], weeks: [1,1,0,0,1,1,1,1] },
+    { name: 'Ximena Delgado',     role: 'Auxiliar de Farmacia · Puebla',                   badges: ['primer','principios','servicio','cliente','tiempos','racha'], weeks: [1,1,0,0,1,1,1,1] },
     { name: 'Renata Salcido',     role: 'Gerente de Sucursal · CDMX',
       badges: ['primer','principios','liderazgo','desarrollo','racha'], weeks: [0,1,0,0,1,1,1,1] },
     { name: 'Daniela Ochoa',      role: 'Atención a Clientes · CDMX',
@@ -291,8 +289,13 @@
   const colorFor = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
   const unit = (m, n) => n === 1 ? METRICS[m].one : METRICS[m].many;
 
+  // Foto por convención: fda-persona-<nombre-apellido>.png dentro de IMG_BASE
+  // (ej. fda-persona-rodrigo-villasenor.png). Si no existe, se quedan las iniciales.
+  const slug = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, '-');
+  const photoFor = n => IMG_BASE + 'fda-persona-' + slug(n) + '.png';
+
   function avatar(p) {
-    const img = p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '';
+    const img = '<img src="' + esc(p.photo || photoFor(p.name)) + '" alt="" onerror="this.remove()">';
     return '<div class="av" style="background:' + colorFor(p.name) + '">' + initials(p.name) + img + '</div>';
   }
   function miniChips(p, max) {
