@@ -4,7 +4,9 @@
    Staffbase loads every registered custom widget script in <head> on every
    page (desktop + mobile app), so this runs globally even though the widget
    itself is never placed on a page. No Replify needed.
-   Register it with element name:  fda-header-icons
+   The installer detects the widget through window.defineBlock() (called at the
+   top of this file) — NOT customElements.define. Without it, "Install widget"
+   times out ("El script no respondió a tiempo").
    Script URL: https://angelperez-se.github.io/my-widgets-demo/fda-header-icons.js
    ----------------------------------------------------------------------------
    Adds two persistent icon links to the Staffbase header (visible on every
@@ -26,7 +28,34 @@
 (function () {
   "use strict";
 
-  // Staffbase may load custom widget scripts more than once — run only once.
+  // 1) Register an invisible, empty widget so the "Install widget" dialog accepts
+  //    the script (same API the other custom widgets use).
+  try {
+    if (typeof window.defineBlock === "function") {
+      window.defineBlock({
+        blockDefinition: {
+          name: "fda-header-icons",
+          label: "FDA Header Icons",
+          attributes: [],
+          factory: function (BaseBlockClass) {
+            return class FdaHeaderIcons extends BaseBlockClass {
+              renderBlock(container) { container.innerHTML = ""; }
+              static get observedAttributes() { return []; }
+            };
+          },
+          configurationSchema: { properties: {} },
+          uiSchema: {},
+          blockLevel: "block",
+          iconUrl: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230A4EA3'/%3E%3Ccircle cx='20' cy='17' r='7' fill='%23fff'/%3E%3C/svg%3E"
+        },
+        author: "Angel Perez",
+        version: "1.0.0"
+      });
+    }
+  } catch (e) { /* ignore — the header icons below still run */ }
+
+  // 2) Staffbase may load custom widget scripts more than once — inject only once.
+  if (typeof document === "undefined") return;
   if (window.__fdaHeaderIcons) return;
   window.__fdaHeaderIcons = true;
 
@@ -136,16 +165,7 @@
 
   function ensureIcons() { ensureClassic(); ensureModern(); }
 
-  setInterval(ensureIcons, 500);
-  ensureIcons();
-
-  // Empty, invisible element so the custom-widget registration has a valid tag
-  // (the widget is not meant to be placed on pages).
-  try {
-    if (window.customElements && !customElements.get("fda-header-icons")) {
-      customElements.define("fda-header-icons", class extends HTMLElement {
-        connectedCallback() { this.style.display = "none"; }
-      });
-    }
-  } catch (e) { /* ignore */ }
+  function safeEnsure() { try { ensureIcons(); } catch (e) { /* header not ready yet */ } }
+  setInterval(safeEnsure, 500);
+  safeEnsure();
 })();
