@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="widget-name" content="FDA - Cumpleaños y Aniversarios del mes">
+<meta name="widget-description" content="Version movil (iPhone) del widget de cumpleanos y aniversarios laborales del mes con el look and feel de Farmacias del Ahorro (azul/rojo) y logo real. Incluye tarjeta 'Hoy es tu dia' con confeti, regalo de puntos, mensajes de companeros, cumpleanos en orden cronologico con boton para felicitar, y aniversarios ranqueados por anos con distintivos en hitos (1, 5, 10, 15 anos). El cumpleanos de Alejandra Gonzalez (persona de demo) siempre cae en el dia actual. Datos ficticios para demo.">
+<title>Cumpleaños y Aniversarios</title>
+<style>
+  /* Paleta Farmacias del Ahorro: azul #0A4EA3 · azul profundo #082F6B · rojo #E4202D */
+  :root {
+    --brand: #0A4EA3;
+    --deep: #082F6B;
+    --light: #1479D9;
+    --red: #E4202D;
+    --ink: #1B2540;
+    --muted: #5B6784;
+    --line: #E3EAF6;
+    --soft: #F1F6FF;
+    --soft-2: #EAF2FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; color: var(--ink); font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  button { font-family: inherit; }
+
+  .outer { max-width: 440px; margin: 0 auto; padding: 10px; }
+  .card { background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 4px 24px rgba(8,47,107,.12); }
+
+  /* ---------- Header ---------- */
+  .hd { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--brand) 0%, var(--deep) 100%); padding: 20px 20px 22px; color: #fff; text-align: center; }
+  .hd-a { position: absolute; top: -44px; right: -34px; width: 140px; height: 140px; border-radius: 50%; background: rgba(228,32,45,.30); }
+  .hd-b { position: absolute; bottom: -56px; left: -34px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .hd-dot { position: absolute; border-radius: 50%; opacity: .85; }
+  .logo-pill { position: relative; z-index: 1; display: inline-flex; align-items: center; background: #fff; border-radius: 10px; padding: 6px 14px; margin-bottom: 12px; }
+  .logo-pill img { height: 26px; display: block; }
+  .logo-fallback { display: none; font-size: 13px; font-weight: 800; color: var(--brand); }
+  .eyebrow { position: relative; z-index: 1; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: rgba(255,255,255,.75); margin-bottom: 6px; }
+  .ttl { position: relative; z-index: 1; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .sub { position: relative; z-index: 1; font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,.85); }
+
+  /* ---------- Hero: hoy es tu dia ---------- */
+  .hero { position: relative; overflow: hidden; margin: 14px 14px 4px; padding: 16px 16px 14px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(160deg, var(--soft-2) 0%, #fff 70%); }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .hero-top { position: relative; display: flex; align-items: center; gap: 14px; }
+  .hero-av { position: relative; flex-shrink: 0; width: 68px; height: 68px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, var(--red), var(--brand)); }
+  .hero-av .av { width: 100%; height: 100%; border: 3px solid #fff; font-size: 20px; }
+  .hero-cake { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(8,47,107,.25); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .hero-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--red); margin-bottom: 3px; }
+  .hero-h { font-size: 18px; line-height: 1.2; font-weight: 800; color: var(--deep); margin-bottom: 4px; }
+  .hero-p { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+  .gift { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px dashed #B7CBEA; }
+  .gift-ic { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #FFE3A3, #FFC857); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .gift-tx { flex: 1; min-width: 0; }
+  .gift-tx b { display: block; font-size: 12.5px; color: var(--deep); }
+  .gift-tx span { font-size: 11.5px; color: var(--muted); }
+  .gift-btn { flex-shrink: 0; border: none; cursor: pointer; font-size: 12px; font-weight: 800; color: #fff; background: var(--brand); border-radius: 10px; padding: 9px 13px; transition: transform .15s; }
+  .gift-btn:active { transform: scale(.95); }
+  .gift-btn.done { background: #E7F6EC; color: #1E7A4A; cursor: default; }
+
+  .msgs-h { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; font-size: 12px; font-weight: 800; color: var(--deep); }
+  .msgs-h small { font-weight: 700; color: var(--muted); }
+  .msg { position: relative; display: flex; gap: 9px; margin-bottom: 8px; }
+  .msg .av { width: 28px; height: 28px; font-size: 10px; margin-top: 2px; }
+  .bubble { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; padding: 8px 11px; }
+  .bubble b { display: block; font-size: 11.5px; color: var(--brand); margin-bottom: 1px; }
+  .bubble span { font-size: 12.5px; line-height: 1.4; color: var(--ink); }
+  .more { position: relative; width: 100%; border: none; background: transparent; cursor: pointer; font-size: 12px; font-weight: 800; color: var(--brand); padding: 6px 0 0; }
+
+  /* ---------- Tabs ---------- */
+  .tabs { display: flex; gap: 6px; padding: 12px 14px 2px; }
+  .tab { flex: 1; border: none; cursor: pointer; background: #F2F5FB; color: var(--muted); font-size: 12px; font-weight: 800; padding: 10px 6px; border-radius: 10px; white-space: nowrap; transition: background .15s, color .15s; }
+  .tab.active { background: linear-gradient(135deg, var(--brand), var(--deep)); color: #fff; }
+
+  .stat { margin: 10px 14px 0; padding: 9px 12px; border-radius: 12px; background: var(--soft); color: var(--deep); font-size: 12px; line-height: 1.4; font-weight: 600; text-align: center; }
+  .stat b { color: var(--red); }
+
+  /* ---------- Lista ---------- */
+  .list { padding: 6px 14px 6px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid #F0F3FA; }
+  .row:last-child { border-bottom: none; }
+  .row.past { opacity: .5; }
+  .row.you { background: var(--soft-2); border-radius: 12px; margin: 0 -4px; padding: 11px 8px; border-bottom: none; }
+  .rank { width: 18px; text-align: center; font-size: 12px; font-weight: 800; color: #B9C3D8; flex-shrink: 0; }
+  .av { position: relative; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; font-size: 13px; font-weight: 800; }
+  .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .body { flex: 1; min-width: 0; }
+  .nameline { display: flex; align-items: center; gap: 6px; }
+  .name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .role { margin-top: 1px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .you-badge { flex-shrink: 0; font-size: 9px; font-weight: 800; color: var(--brand); background: #D4E3FA; padding: 1px 6px; border-radius: 8px; }
+  .pill { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
+  .pill.today { background: var(--red); color: #fff; }
+  .pill.soon { background: var(--soft-2); color: var(--brand); }
+  .pill.past { background: #EEF0F5; color: #8A93A8; }
+
+  .wish { flex-shrink: 0; width: 38px; height: 38px; border: none; border-radius: 50%; background: var(--soft-2); font-size: 17px; cursor: pointer; transition: transform .15s, background .15s; }
+  .wish:active { transform: scale(.9); }
+  .wish.sent { background: #E7F6EC; color: #1E7A4A; font-size: 16px; font-weight: 800; cursor: default; }
+
+  /* Aniversarios */
+  .yrs { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #C9D8F0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .yrs b { font-size: 16px; font-weight: 800; color: var(--deep); }
+  .yrs span { margin-top: 1px; font-size: 8.5px; font-weight: 700; color: var(--muted); }
+  .yrs.t1  { border-color: #7BC896; }
+  .yrs.t5  { border-color: #F2B632; }
+  .yrs.t10 { border-color: var(--brand); }
+  .yrs.t15 { border-color: var(--red); }
+  .tier { font-size: 9.5px; font-weight: 800; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
+  .tier.t1  { background: #E7F6EC; color: #1E7A4A; }
+  .tier.t5  { background: #FFF6DE; color: #A8780A; }
+  .tier.t10 { background: var(--soft-2); color: var(--brand); }
+  .tier.t15 { background: #FDE9EA; color: var(--red); }
+
+  .foot { padding: 10px 16px 16px; text-align: center; font-size: 11px; color: #8A93A8; }
+</style>
+</head>
+<body>
+
+<div class="outer">
+  <div class="card">
+
+    <div class="hd">
+      <div class="hd-a"></div>
+      <div class="hd-b"></div>
+      <span class="hd-dot" style="top:18px;left:22px;width:8px;height:8px;background:#FFC857"></span>
+      <span class="hd-dot" style="top:54px;left:52px;width:5px;height:5px;background:#fff"></span>
+      <span class="hd-dot" style="top:30px;right:70px;width:6px;height:6px;background:#FFC857"></span>
+      <span class="hd-dot" style="bottom:22px;right:28px;width:8px;height:8px;background:#fff"></span>
+      <div class="logo-pill">
+        <img src="https://angelperez-se.github.io/my-widgets-demo/logofahorro.png" alt="Farmacias del Ahorro"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+        <span class="logo-fallback">Farmacias del Ahorro</span>
+      </div>
+      <p class="eyebrow" id="month-label">📅 —</p>
+      <h1 class="ttl">Así celebramos este mes</h1>
+      <p class="sub">Cumpleaños y aniversarios laborales de nuestro equipo</p>
+    </div>
+
+    <!-- Hoy es tu dia -->
+    <div class="hero" id="hero">
+      <div class="confetti" id="hero-confetti"></div>
+      <div class="hero-top">
+        <div class="hero-av">
+          <div id="hero-avatar" class="av"></div>
+          <div class="hero-cake">🎂</div>
+        </div>
+        <div>
+          <p class="hero-eyebrow">Hoy es tu día</p>
+          <h2 class="hero-h" id="hero-title">¡Feliz cumpleaños!</h2>
+          <p class="hero-p">Todo el equipo de Farmacias del Ahorro te manda un abrazo.</p>
+        </div>
+      </div>
+
+      <div class="gift">
+        <div class="gift-ic">🎁</div>
+        <div class="gift-tx">
+          <b>Regalo de cumpleaños</b>
+          <span id="gift-sub">100 puntos para canjear en la tienda</span>
+        </div>
+        <button class="gift-btn" id="gift-btn" type="button">Reclamar</button>
+      </div>
+
+      <div class="msgs-h"><span>💬 Mensajes para ti</span><small id="msgs-count"></small></div>
+      <div id="msgs"></div>
+      <button class="more" id="msgs-more" type="button">Ver más mensajes</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-bday" type="button">🎂 Cumpleaños</button>
+      <button class="tab" id="tab-anniv" type="button">🏅 Aniversarios</button>
+    </div>
+
+    <div class="stat" id="stat"></div>
+    <div class="list" id="list"></div>
+
+    <p class="foot">Fechas sincronizadas desde Workday</p>
+  </div>
+</div>
+
+<script>
+  // ── Demo conceptual: datos ficticios en memoria, nada se envía ni se guarda.
+  // Para fotos reales, agrega  photo: IMG_BASE + 'nombre.png'  a cualquier persona
+  // (si falta o no carga, se muestran las iniciales).
+  const IMG_BASE = 'https://angelperez-se.github.io/my-widgets-demo/';
+  const TODAY = new Date().getDate();
+  const MONTH = new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(new Date());
+  const YEAR = new Date().getFullYear();
+
+  const YOU = { name: 'Alejandra González', first: 'Alejandra', photo: IMG_BASE + 'Alejandra_Gonzalez.png' };
+  const GIFT_POINTS = 100;
+
+  const PALETTE = [
+    'linear-gradient(135deg,#0A4EA3,#1479D9)',
+    'linear-gradient(135deg,#082F6B,#0A4EA3)',
+    'linear-gradient(135deg,#E4202D,#FF6A71)',
+    'linear-gradient(135deg,#1479D9,#52A9FF)'
+  ];
+
+  // Cumpleaños: day = día del mes. El de Alejandra siempre cae "hoy".
+  const BIRTHDAYS = [
+    { name: 'Renata Salcido',     role: 'Gerente de Sucursal · CDMX',                 day: 3  },
+    { name: 'Emilio Torres',      role: 'Químico Farmacéutico · Guadalajara',         day: 6  },
+    { name: 'Ximena Delgado',     role: 'Auxiliar de Farmacia · Puebla',              day: 9  },
+    { name: 'Uriel Castañeda',    role: 'Logística · Centro de Distribución Toluca',  day: 12 },
+    { name: 'Daniela Ochoa',      role: 'Atención a Clientes · CDMX',                 day: 15 },
+    { name: 'Rodrigo Villaseñor', role: 'Supervisor de Zona · Monterrey',             day: 19 },
+    { name: 'Alejandra González', role: 'Auxiliar de Farmacia · Monterrey',           day: TODAY, isYou: true, photo: YOU.photo },
+    { name: 'Mariana Cabrera',    role: 'Recursos Humanos · Oficinas Corporativas',   day: 24 },
+    { name: 'Andrés Figueroa',    role: 'Gerente de Sucursal · Mérida',               day: 28 }
+  ];
+  // Que nadie más caiga "hoy": el día de Alejandra es el único cumpleaños de hoy.
+  const DAYS_IN_MONTH = new Date(YEAR, new Date().getMonth() + 1, 0).getDate();
+  BIRTHDAYS.forEach(p => { if (!p.isYou && p.day === TODAY) p.day = TODAY < DAYS_IN_MONTH ? TODAY + 1 : TODAY - 1; });
+  BIRTHDAYS.sort((a, b) => a.day - b.day);
+
+  // Aniversarios: years = años de antigüedad. Hitos: 1, 5, 10 y 15+.
+  const ANNIVERSARIES = [
+    { name: 'Guillermo Peña',     role: 'Director Regional · CDMX',                   years: 15 },
+    { name: 'Leticia Armendáriz', role: 'Gerente de Zona · Guadalajara',              years: 12 },
+    { name: 'Salvador Nieto',     role: 'Químico Farmacéutico · Monterrey',           years: 10 },
+    { name: 'Itzel Cordero',      role: 'Supervisora de Logística · Toluca',          years: 8  },
+    { name: 'Adrián Zamudio',     role: 'Auxiliar de Farmacia · Puebla',              years: 5  },
+    { name: 'Brenda Solórzano',   role: 'Atención a Clientes · Mérida',               years: 3  },
+    { name: 'Tomás Herrera',      role: 'Auxiliar de Farmacia · Querétaro',           years: 2  },
+    { name: 'Valeria Junco',      role: 'Auxiliar de Farmacia · CDMX',                years: 1  }
+  ].sort((a, b) => b.years - a.years);
+
+  // Mensajes que "recibió" Alejandra hoy
+  const MESSAGES = [
+    { from: 'Ximena Delgado',     text: '¡Feliz cumple, Ale! Gracias por siempre atender con una sonrisa 💙' },
+    { from: 'Renata Salcido',     text: 'Que este año te traiga todo lo que mereces. ¡Felicidades! 🎂' },
+    { from: 'Rodrigo Villaseñor', text: '¡Un abrazo enorme! Gracias por cuidar a nuestros clientes 🙌' },
+    { from: 'Daniela Ochoa',      text: '¡Muchas felicidades! A celebrar como se debe 🎉' }
+  ];
+  const MESSAGES_TOTAL = 12;
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const initials = n => { const p = n.split(' ').filter(Boolean); return ((p[0]||'')[0] + ((p[1]||'')[0]||'')).toUpperCase(); };
+  const colorFor = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // Avatar con foto opcional; si la foto falla, quedan las iniciales.
+  function avatar(p, extraClass) {
+    const img = p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '';
+    return '<div class="av ' + (extraClass || '') + '" style="background:' + colorFor(p.name) + '">' + initials(p.name) + img + '</div>';
+  }
+
+  function rel(day) {
+    const d = day - TODAY;
+    if (d === 0) return { t: 'Hoy', cls: 'today' };
+    if (d === 1) return { t: 'Mañana', cls: 'soon' };
+    if (d > 1)   return { t: 'En ' + d + ' días', cls: 'soon' };
+    return { t: d === -1 ? 'Ayer' : 'Hace ' + (-d) + ' días', cls: 'past' };
+  }
+
+  function tierOf(years) {
+    if (years >= 15) return { k: 't15', label: '🏆 ' + years + ' años de servicio' };
+    if (years >= 10) return { k: 't10', label: '🏅 ' + years + ' años de servicio' };
+    if (years >= 5 && years % 5 === 0) return { k: 't5', label: '⭐ ' + years + ' años de servicio' };
+    if (years === 1) return { k: 't1', label: '🌱 Primer año' };
+    return null;
+  }
+
+  // ── Confeti (Web Animations API, sin dependencias) ────────────────────────
+  const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CONFETTI_COLORS = ['#E4202D', '#0A4EA3', '#1479D9', '#FFC857', '#FFFFFF', '#FF6A71'];
+
+  function piece(color) {
+    const el = document.createElement('span');
+    const w = 5 + Math.random() * 5, h = 7 + Math.random() * 7;
+    el.style.cssText = 'position:absolute;width:' + w + 'px;height:' + h + 'px;background:' + color +
+      ';border-radius:' + (Math.random() < .4 ? '50%' : '2px') + ';opacity:0;will-change:transform,opacity';
+    return el;
+  }
+
+  // Lluvia de confeti dentro de un contenedor (hero)
+  function rain(container, count) {
+    if (REDUCED) return;
+    const W = container.clientWidth, H = container.clientHeight;
+    for (let i = 0; i < count; i++) {
+      const el = piece(CONFETTI_COLORS[i % CONFETTI_COLORS.length]);
+      el.style.left = (Math.random() * W) + 'px';
+      el.style.top = '-14px';
+      container.appendChild(el);
+      const drift = (Math.random() - .5) * 70, rot = (Math.random() - .5) * 720;
+      const a = el.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(' + drift + 'px,' + (H + 20) + 'px) rotate(' + rot + 'deg)', opacity: .9 }
+      ], { duration: 1800 + Math.random() * 1400, delay: Math.random() * 700, easing: 'cubic-bezier(.3,.5,.5,1)', fill: 'forwards' });
+      a.onfinish = () => el.remove();
+    }
+  }
+
+  // Explosión pequeña desde un elemento (botón de felicitar / reclamar)
+  function burst(fromEl) {
+    if (REDUCED) return;
+    const r = fromEl.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 22; i++) {
+      const el = piece(CONFETTI_COLORS[i % CONFETTI_COLORS.length]);
+      el.style.position = 'fixed';
+      el.style.left = cx + 'px';
+      el.style.top = cy + 'px';
+      el.style.zIndex = 9999;
+      el.style.pointerEvents = 'none';
+      document.body.appendChild(el);
+      const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 70;
+      const a = el.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(' + Math.cos(ang) * dist + 'px,' + (Math.sin(ang) * dist + 30) + 'px) rotate(' + (Math.random() * 540) + 'deg)', opacity: 0 }
+      ], { duration: 800 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+      a.onfinish = () => el.remove();
+    }
+  }
+
+  // ── Hero ──────────────────────────────────────────────────────────────────
+  function renderHero() {
+    document.getElementById('hero-title').textContent = '¡Feliz cumpleaños, ' + YOU.first + '!';
+    const av = document.getElementById('hero-avatar');
+    av.style.background = colorFor(YOU.name);
+    av.textContent = initials(YOU.name);
+    if (YOU.photo) {
+      const img = document.createElement('img');
+      img.src = YOU.photo; img.alt = '';
+      img.onerror = () => img.remove();
+      av.appendChild(img);
+    }
+    document.getElementById('gift-sub').textContent = GIFT_POINTS + ' puntos para canjear en la tienda';
+    document.getElementById('msgs-count').textContent = MESSAGES_TOTAL + ' felicitaciones';
+    renderMessages();
+  }
+
+  let showAllMsgs = false;
+  function renderMessages() {
+    const list = showAllMsgs ? MESSAGES : MESSAGES.slice(0, 2);
+    document.getElementById('msgs').innerHTML = list.map(m =>
+      '<div class="msg">' + avatar({ name: m.from }) +
+      '<div class="bubble"><b>' + esc(m.from) + '</b><span>' + esc(m.text) + '</span></div></div>'
+    ).join('');
+    document.getElementById('msgs-more').textContent = showAllMsgs ? 'Ver menos' : 'Ver ' + (MESSAGES_TOTAL - 2) + ' mensajes más';
+    reportHeight();
+  }
+
+  document.getElementById('msgs-more').addEventListener('click', () => { showAllMsgs = !showAllMsgs; renderMessages(); });
+
+  let giftClaimed = false;
+  document.getElementById('gift-btn').addEventListener('click', function () {
+    if (giftClaimed) return;
+    giftClaimed = true;
+    this.textContent = '✓ Reclamado';
+    this.classList.add('done');
+    document.getElementById('gift-sub').textContent = '+' + GIFT_POINTS + ' puntos agregados a tu saldo';
+    burst(this);
+    rain(document.getElementById('hero-confetti'), 30);
+  });
+
+  // ── Lista ─────────────────────────────────────────────────────────────────
+  let currentTab = 'bday';
+  const SENT = new Set();
+
+  function renderBirthdays() {
+    const todayCount = BIRTHDAYS.filter(p => p.day === TODAY).length;
+    document.getElementById('stat').innerHTML =
+      '<b>' + BIRTHDAYS.length + '</b> cumpleaños en ' + MONTH + (todayCount ? ' · <b>' + todayCount + '</b> hoy' : '');
+
+    document.getElementById('list').innerHTML = BIRTHDAYS.map((p, i) => {
+      const r = rel(p.day);
+      const isPast = r.cls === 'past';
+      const btn = (p.isYou || isPast) ? ''
+        : '<button class="wish' + (SENT.has(p.name) ? ' sent' : '') + '" type="button" data-name="' + esc(p.name) + '" aria-label="Felicitar a ' + esc(p.name) + '">' +
+          (SENT.has(p.name) ? '✓' : '🎉') + '</button>';
+      return '<div class="row' + (p.isYou ? ' you' : '') + (isPast ? ' past' : '') + '">' +
+        '<div class="rank">' + (i + 1) + '</div>' + avatar(p) +
+        '<div class="body">' +
+          '<div class="nameline"><span class="name">' + esc(p.name) + '</span>' + (p.isYou ? '<span class="you-badge">Tú</span>' : '') + '</div>' +
+          '<div class="role">' + esc(p.role) + '</div>' +
+          '<div class="meta">🎂 ' + p.day + ' de ' + MONTH + ' <span class="pill ' + r.cls + '">' + r.t + '</span></div>' +
+        '</div>' + btn + '</div>';
+    }).join('');
+  }
+
+  function renderAnniversaries() {
+    const total = ANNIVERSARIES.reduce((s, p) => s + p.years, 0);
+    document.getElementById('stat').innerHTML = 'Juntos suman <b>' + total + ' años</b> de servicio en Farmacias del Ahorro';
+
+    document.getElementById('list').innerHTML = ANNIVERSARIES.map((p, i) => {
+      const t = tierOf(p.years);
+      return '<div class="row">' +
+        '<div class="rank">' + (i + 1) + '</div>' + avatar(p) +
+        '<div class="body">' +
+          '<div class="nameline"><span class="name">' + esc(p.name) + '</span></div>' +
+          '<div class="role">' + esc(p.role) + '</div>' +
+          '<div class="meta">' + (t ? '<span class="tier ' + t.k + '">' + t.label + '</span>' : 'Desde ' + (YEAR - p.years)) + '</div>' +
+        '</div>' +
+        '<div class="yrs ' + (t ? t.k : '') + '"><b>' + p.years + '</b><span>' + (p.years === 1 ? 'año' : 'años') + '</span></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function render() {
+    if (currentTab === 'bday') renderBirthdays(); else renderAnniversaries();
+    document.getElementById('tab-bday').classList.toggle('active', currentTab === 'bday');
+    document.getElementById('tab-anniv').classList.toggle('active', currentTab === 'anniv');
+    reportHeight();
+  }
+
+  document.getElementById('tab-bday').addEventListener('click', () => { currentTab = 'bday'; render(); });
+  document.getElementById('tab-anniv').addEventListener('click', () => { currentTab = 'anniv'; render(); });
+
+  // Felicitar (delegado): marca como enviado y lanza confeti
+  document.getElementById('list').addEventListener('click', e => {
+    const b = e.target.closest('.wish');
+    if (!b || b.classList.contains('sent')) return;
+    SENT.add(b.dataset.name);
+    b.classList.add('sent');
+    b.textContent = '✓';
+    burst(b);
+  });
+
+  // ── Init / resize ─────────────────────────────────────────────────────────
+  document.getElementById('month-label').textContent = '📅 ' + cap(MONTH) + ' ' + YEAR;
+
+  function reportHeight() {
+    window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*');
+  }
+  new ResizeObserver(reportHeight).observe(document.body);
+
+  window.addEventListener('load', () => {
+    renderHero();
+    render();
+    reportHeight();
+    setTimeout(() => rain(document.getElementById('hero-confetti'), 36), 250);
+  });
+</script>
+
+</body>
+</html>
