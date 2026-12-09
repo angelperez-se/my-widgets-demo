@@ -357,11 +357,26 @@
   const VALUE_LABELS = Object.fromEntries(VALUES.map(v => [v.key, v.label]));
   const VALUE_ICONS = Object.fromEntries(VALUES.map(v => [v.key, v.icon]));
 
-  function avatarUrl(person, size) {
-    if (person.photo) return person.photo;
+  // Foto por convención: fda-persona-<nombre-apellido>.png (ej. fda-persona-mariana-rios.png).
+  // Si no existe, el listener de abajo cambia a un avatar con iniciales.
+  const slug = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, '-');
+
+  function uiAvatarUrl(person, size) {
     const encoded = encodeURIComponent(person.name);
     return `https://ui-avatars.com/api/?name=${encoded}&background=${person.color}&color=fff&bold=true&size=${size || 128}&rounded=true`;
   }
+
+  function avatarUrl(person, size) {
+    return person.photo || ('https://angelperez-se.github.io/my-widgets-demo/fda-persona-' + slug(person.name) + '.png');
+  }
+
+  document.addEventListener('error', function (e) {
+    const t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    const m = /fda-persona-([^./]+)\.png/.exec(t.src);
+    const p = m && PEOPLE.find(x => slug(x.name) === m[1]);
+    if (p) t.src = uiAvatarUrl(p, 96);
+  }, true);
 
   function feedAvatarUrl(name, size) {
     const match = PEOPLE.find(p => p.name === name);
