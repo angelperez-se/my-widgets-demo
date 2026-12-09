@@ -243,8 +243,13 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   // Avatar con foto opcional; si la foto falla, quedan las iniciales.
+  // Foto por convención: fda-persona-<nombre-apellido>.png dentro de IMG_BASE
+  // (ej. fda-persona-renata-salcido.png). Si no existe, se quedan las iniciales.
+  const slug = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, '-');
+  const photoFor = n => IMG_BASE + 'fda-persona-' + slug(n) + '.png';
+
   function avatar(p, extraClass) {
-    const img = p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '';
+    const img = '<img src="' + esc(p.photo || photoFor(p.name)) + '" alt="" onerror="this.remove()">';
     return '<div class="av ' + (extraClass || '') + '" style="background:' + colorFor(p.name) + '">' + initials(p.name) + img + '</div>';
   }
 
