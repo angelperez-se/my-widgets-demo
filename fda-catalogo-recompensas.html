@@ -50,7 +50,25 @@
   .mk-product-confirmed .mk-branch-note { display: block; font-size: 10px; font-weight: 600; color: #5B6784; margin-top: 2px; }
 
   .mk-discount-list { display: flex; flex-direction: column; gap: 10px; }
-  .mk-discount-row { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #E3EAF6; border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(8,47,107,.07); }
+  .mk-discount { background: #fff; border: 1px solid #E3EAF6; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,47,107,.07); overflow: hidden; }
+  /* Cupones clicables nativos con <details>, sin JS */
+  .mk-discount summary { list-style: none; cursor: pointer; outline: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .mk-discount summary::-webkit-details-marker { display: none; }
+  .mk-discount summary::marker { content: ""; }
+  .mk-discount-plus { font-size: 18px; line-height: 1; color: #5B6784; flex-shrink: 0; transition: transform .3s ease; display: inline-block; }
+  .mk-discount[open] .mk-discount-plus { transform: rotate(45deg); }
+  .mk-discount[open] > .mk-reveal { animation: mkReveal .35s ease; }
+  @keyframes mkReveal { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .mk-reveal { padding: 0 14px 16px; border-top: 1px solid rgba(8,47,107,.08); }
+  .mk-coupon { position: relative; border: 2px dashed #E4202D; border-radius: 12px; padding: 16px; text-align: center; background: #FDEDEE; margin: 12px 0 10px; }
+  .mk-notch { position: absolute; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; background: #fff; border: 2px solid #E4202D; border-radius: 50%; }
+  .mk-notch.l { left: -9px; }
+  .mk-notch.r { right: -9px; }
+  .mk-coupon-label { font-size: 9px; font-weight: 800; color: #5B6784; text-transform: uppercase; letter-spacing: .09em; margin: 0 0 8px; }
+  .mk-coupon-code { font-size: 20px; font-weight: 900; color: #E4202D; letter-spacing: 2px; margin: 0 0 6px; word-break: break-word; }
+  .mk-coupon-note { font-size: 11.5px; color: #5B6784; line-height: 1.4; margin: 0 0 12px; }
+  .mk-coupon-link { display: inline-block; background: #0A4EA3; color: #fff; text-decoration: none; font-size: 12.5px; font-weight: 700; padding: 9px 20px; border-radius: 20px; }
+  .mk-valid { font-size: 11px; color: #5B6784; text-align: center; margin: 0; }
   .mk-discount-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
   .mk-discount-name { font-size: 9px; font-weight: 800; color: #5B6784; text-transform: uppercase; letter-spacing: .07em; margin: 0; }
   .mk-discount-desc { font-size: 13.5px; font-weight: 600; color: #1B2540; margin: 2px 0 0; }
@@ -132,10 +150,14 @@
   ];
 
   const DISCOUNTS = [
-    { name: 'Cinépolis', desc: '2x1 boletos entre semana', tag: '2×1', icon: '🎬', bg: '#FFF8DC' },
-    { name: 'Liverpool', desc: '15% en ropa y accesorios', tag: '15% off', icon: '🛍️', bg: '#EEF3FF' },
-    { name: 'OXXO', desc: '10% en bebidas y snacks', tag: '10% off', icon: '🏪', bg: '#FFF5E6' },
-    { name: 'Uber', desc: '$50 de crédito al mes', tag: '$50', icon: '🚗', bg: '#EEF4FF' }
+    { name: 'Cinépolis', desc: '2x1 boletos entre semana', tag: '2×1', icon: '🎬', bg: '#FFF8DC',
+      code: 'AHORROCINE2X1', note: 'Presenta en taquilla o en cinepolis.com', url: 'https://www.cinepolis.com', valid: 'Válido hasta el 31 de diciembre de 2026' },
+    { name: 'Liverpool', desc: '15% en ropa y accesorios', tag: '15% off', icon: '🛍️', bg: '#EEF3FF',
+      code: 'AHORROLIV15', note: 'Presenta en caja o al pagar en línea', url: 'https://www.liverpool.com.mx', valid: 'Válido hasta el 31 de diciembre de 2026' },
+    { name: 'OXXO', desc: '10% en bebidas y snacks', tag: '10% off', icon: '🏪', bg: '#FFF5E6',
+      code: 'AHORROOXXO10', note: 'Muestra al cajero antes de pagar', url: 'https://www.oxxo.com', valid: 'Válido hasta el 31 de diciembre de 2026' },
+    { name: 'Uber', desc: '$50 de crédito al mes', tag: '$50', icon: '🚗', bg: '#EEF4FF',
+      code: 'AHORROUBER50', note: 'Agrega en Uber > Pago > Agregar código', url: 'https://www.uber.com/mx/es-mx/', valid: 'Se renueva el 1 de cada mes' }
   ];
 
   function renderProducts() {
@@ -164,16 +186,29 @@
     const list = document.getElementById('mk-discount-list');
     list.innerHTML = '';
     DISCOUNTS.forEach(d => {
-      const row = document.createElement('div');
-      row.className = 'mk-discount-row';
-      row.innerHTML =
-        '<div class="mk-discount-icon" style="background:' + d.bg + '">' + d.icon + '</div>' +
-        '<div style="flex:1;">' +
-          '<p class="mk-discount-name">' + d.name + '</p>' +
-          '<p class="mk-discount-desc">' + d.desc + '</p>' +
-        '</div>' +
-        '<span class="mk-discount-tag">' + d.tag + '</span>';
-      list.appendChild(row);
+      const item = document.createElement('details');
+      item.className = 'mk-discount';
+      item.innerHTML =
+        '<summary>' +
+          '<div class="mk-discount-icon" style="background:' + d.bg + '">' + d.icon + '</div>' +
+          '<div style="flex:1;">' +
+            '<p class="mk-discount-name">' + d.name + '</p>' +
+            '<p class="mk-discount-desc">' + d.desc + '</p>' +
+          '</div>' +
+          '<span class="mk-discount-tag">' + d.tag + '</span>' +
+          '<span class="mk-discount-plus">＋</span>' +
+        '</summary>' +
+        '<div class="mk-reveal">' +
+          '<div class="mk-coupon">' +
+            '<span class="mk-notch l"></span><span class="mk-notch r"></span>' +
+            '<p class="mk-coupon-label">Tu código de descuento</p>' +
+            '<p class="mk-coupon-code">' + d.code + '</p>' +
+            '<p class="mk-coupon-note">' + d.note + '</p>' +
+            '<a class="mk-coupon-link" href="' + d.url + '" target="_blank" rel="noopener">Ir a ' + d.name + ' →</a>' +
+          '</div>' +
+          '<p class="mk-valid">⏱ ' + d.valid + '</p>' +
+        '</div>';
+      list.appendChild(item);
     });
   }
 
