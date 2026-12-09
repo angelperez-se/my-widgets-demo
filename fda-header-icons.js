@@ -21,6 +21,8 @@
                       right-hand actions list ("header nav ul.justify-end"),
                       copying the classes of the native search button so it
                       matches the theme (color, hover, 40px round button)
+   - Mobile header  : inserts the icons before the search button of the mobile
+                      header (found via the search icon), copying its classes
    - Re-applied every 500 ms because Staffbase re-renders the header
    - In-app navigation goes through window.NavigationMgr.goTo() (an href alone
      does not route inside the mobile app WebView), location.assign fallback
@@ -163,7 +165,30 @@
     });
   }
 
-  function ensureIcons() { ensureClassic(); ensureModern(); }
+  // ---- Mobile header (phone width / mobile app) ----------------------------
+  // Different component: logo on the left, search button on the right. We find
+  // it through the search ICON class (language-independent), copy the search
+  // button's classes, and insert our icons right before it:  [badge][cake][search]
+  function ensureMobile() {
+    var searchIcons = document.querySelectorAll("header svg.ds-icon-search");
+    [].forEach.call(searchIcons, function (ic) {
+      var btn = ic.closest("button");
+      if (!btn || btn.closest("ul")) return;           // desktop search lives in a <ul> (handled above)
+      var wrap = btn.parentElement;
+      var right = wrap && wrap.parentElement;
+      if (!right) return;
+      for (var i = 0; i < ICONS.length; i++) {          // forward order: each goes before the search wrapper
+        var cfg = ICONS[i];
+        if (right.querySelector("." + cfg.mark)) continue;
+        var w = document.createElement("div");
+        w.className = wrap.className;
+        w.appendChild(makeLink(cfg, btn.className + " " + cfg.mark, 16));
+        right.insertBefore(w, wrap);
+      }
+    });
+  }
+
+  function ensureIcons() { ensureClassic(); ensureModern(); ensureMobile(); }
 
   function safeEnsure() { try { ensureIcons(); } catch (e) { /* header not ready yet */ } }
   setInterval(safeEnsure, 500);
