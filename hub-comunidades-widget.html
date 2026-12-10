@@ -1,9 +1,4 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hub de Comunidades</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Hub de Comunidades</title>
 <meta name="widget-name" content="Hub de Comunidades">
 <meta name="widget-description" content="Comunidades por intereses para empleados: explora y únete a grupos, y entra a un feed con publicaciones, eventos, miembros y archivos.">
 <meta name="widget-tags" content="Communications">
@@ -96,7 +91,12 @@ h1, h2, h3, h4 { font-family: var(--fd); font-weight: 600; margin: 0; letter-spa
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 13px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.sec-title { margin: 20px 0 10px; font: 600 11.5px/1 var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sec-title { display: flex; align-items: center; gap: 10px; margin: 30px 0 14px; font: 600 clamp(20px, 3vw, 24px)/1.2 var(--fd); letter-spacing: -.01em; color: var(--ink); }
+.sec-title::before { content: ""; flex: none; width: 5px; height: 1.1em; border-radius: 3px; background: var(--primary); }
+.sec-title.disc::before { background: var(--pink); }
+.sec-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.sec-count { flex: none; font: 700 12px/1 var(--fb); letter-spacing: 0; padding: 4px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+.sec-title.disc .sec-count { background: var(--pink-soft); color: var(--pink); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .ccard { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; transition: box-shadow .15s, transform .15s; }
 .ccard:hover { box-shadow: 0 6px 20px rgba(10, 60, 52, .12); transform: translateY(-1px); }
@@ -219,9 +219,7 @@ textarea { min-height: 54px; }
 @media (prefers-reduced-motion: reduce) { .ccard { transition: none; } .ccard:hover { transform: none; } }
 </style>
 
-</head>
-<body>
-<div class="wrap" id="app"></div>
+</head><body><div class="wrap" id="app"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -564,8 +562,8 @@ textarea { min-height: 54px; }
     var mine = list.filter(function (c) { return c.joined; });
     var rest = list.filter(function (c) { return !c.joined; });
     if (!list.length) { box.append(h('p', { class: 'empty' }, 'No encontramos comunidades con esa búsqueda. Prueba con otra palabra o crea la tuya.')); return; }
-    if (mine.length) box.append(h('h2', { class: 'sec-title' }, 'Tus comunidades'), h('div', { class: 'grid' }, mine.map(card)));
-    if (rest.length) box.append(h('h2', { class: 'sec-title' }, 'Descubrir comunidades'), h('div', { class: 'grid' }, rest.map(card)));
+    if (mine.length) box.append(h('h2', { class: 'sec-title' }, 'Tus comunidades', h('span', { class: 'sec-count' }, String(mine.length))), h('div', { class: 'grid' }, mine.map(card)));
+    if (rest.length) box.append(h('h2', { class: 'sec-title disc' }, mine.length ? 'Descubre más comunidades' : 'Descubrir comunidades', h('span', { class: 'sec-count' }, String(rest.length))), h('div', { class: 'grid' }, rest.map(card)));
   }
   function open(c) { state.view = 'community'; state.id = c.id; state.tab = 'feed'; state.filter = 'all'; state.shown = 4; state.day = null; state.manager = false; state.memberQ = ''; state.mg = { name: null, desc: null, pTitle: '', pBody: '', eTitle: '', eDay: 0, eTime: '10:00', ePlace: '' }; render(); window.scrollTo(0, 0); }
   function card(c) {
@@ -844,5 +842,4 @@ textarea { min-height: 54px; }
   render();
 })();
 </script>
-</body>
-</html>
+</body></html>
