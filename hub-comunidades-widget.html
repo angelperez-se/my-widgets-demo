@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hub de Comunidades</title>
+<meta name="widget-name" content="Hub de Comunidades">
+<meta name="widget-description" content="Comunidades por intereses para empleados: explora y únete a grupos, y entra a un feed con publicaciones, eventos, miembros y archivos.">
+<meta name="widget-tags" content="Communications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: hub con héroe y papel picado, rejilla de tarjetas con portada; detalle con banner, pestañas y feed + barra lateral. Portadas: comunidad-<id>.png con degradado de respaldo. */
+:root {
+  --bg: #f5f8f7;
+  --surface: #ffffff;
+  --surface-2: #eef3f1;
+  --ink: #17221f;
+  --muted: #5b6b66;
+  --line: #dce5e1;
+  --primary: #0a6a5f;
+  --on-primary: #ffffff;
+  --primary-soft: #dff0ec;
+  --pink: #c81e66;
+  --pink-soft: #fde6ef;
+  --gold: #e9a100;
+  --gold-soft: #fdf0cc;
+  --gold-ink: #8a5a00;
+  --cal-head: #0a4f48;
+  --hero-a: #e3f2ee;
+  --hero-b: #fde9f0;
+  --pp1: #0a6a5f; --pp2: #d3256b; --pp3: #f0a500; --pp4: #3a7bd5;
+  --danger: #b3261e;
+  --fd: "Fraunces", Georgia, "Times New Roman", serif;
+  --fb: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1614; --surface: #152320; --surface-2: #1b2c28; --ink: #e8f1ee; --muted: #98aca6; --line: #27393a;
+    --primary: #3fc2b0; --on-primary: #07211d; --primary-soft: #12332e; --pink: #ff7aa9; --pink-soft: #3a1a28;
+    --gold: #f3be3a; --gold-soft: #3a2f10; --gold-ink: #f3be3a; --cal-head: #0f3b36; --hero-a: #12302b; --hero-b: #2a1722;
+    --pp1: #2fa898; --pp2: #e0568c; --pp3: #e0a82e; --pp4: #5d96e6; --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1614; --surface: #152320; --surface-2: #1b2c28; --ink: #e8f1ee; --muted: #98aca6; --line: #27393a;
+  --primary: #3fc2b0; --on-primary: #07211d; --primary-soft: #12332e; --pink: #ff7aa9; --pink-soft: #3a1a28;
+  --gold: #f3be3a; --gold-soft: #3a2f10; --gold-ink: #f3be3a; --cal-head: #0f3b36; --hero-a: #12302b; --hero-b: #2a1722;
+  --pp1: #2fa898; --pp2: #e0568c; --pp3: #e0a82e; --pp4: #5d96e6; --danger: #ff8a80;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 14px/1.5 var(--fb);
+  padding-block: 20px 36px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.wrap { max-width: 940px; margin-inline: auto; }
+h1, h2, h3, h4 { font-family: var(--fd); font-weight: 600; margin: 0; letter-spacing: -.01em; }
+
+/* ---------- botones ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); border-radius: 8px; padding: 7px 13px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+.btn.solid { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.soft { border-color: var(--line); color: var(--muted); font-weight: 500; }
+.btn.danger { border-color: var(--danger); color: var(--danger); }
+.btn.sm { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+.btn[aria-pressed="true"].toggle { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.link { border: 0; background: none; color: var(--primary); font-weight: 600; padding: 0; }
+.link:hover { text-decoration: underline; }
+
+/* ---------- hub ---------- */
+.hero { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(120deg, var(--hero-a), var(--hero-b)); }
+.hero::before { content: ""; position: absolute; right: -50px; top: 40px; width: 230px; height: 230px; border-radius: 42% 58% 55% 45%; background: var(--gold-soft); opacity: .9; }
+.hero::after { content: ""; position: absolute; right: 30px; bottom: -70px; width: 190px; height: 190px; border-radius: 50%; background: var(--pink-soft); opacity: .9; }
+.papel { position: relative; z-index: 1; height: 46px; }
+.papel svg { display: block; width: 100%; height: 46px; }
+.hero-in { position: relative; z-index: 1; padding: 6px 26px 26px; }
+.eyebrow { margin: 0 0 6px; font: 700 11px/1 var(--fb); letter-spacing: .09em; text-transform: uppercase; color: var(--primary); }
+.hero h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.1; margin-bottom: 8px; text-wrap: balance; }
+.sub { margin: 0 0 16px; max-width: 46ch; color: var(--muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.search { position: relative; flex: 1 1 260px; max-width: 360px; min-width: 0; }
+.search input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px 9px 34px; }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.create-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.create-form input { flex: 1 1 220px; max-width: 360px; min-width: 0; border: 1.5px solid var(--primary); background: var(--surface); border-radius: 10px; padding: 8px 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 13px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.sec-title { margin: 20px 0 10px; font: 600 11.5px/1 var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.ccard { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.ccard:hover { box-shadow: 0 6px 20px rgba(10, 60, 52, .12); transform: translateY(-1px); }
+.cover { position: relative; overflow: hidden; background: linear-gradient(135deg, hsl(var(--h) 55% 36%), hsl(calc(var(--h) + 45) 62% 56%)); }
+.cover .emo { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px; opacity: .28; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+.ccard .cover { height: 104px; }
+.ccard-body { position: relative; display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 30px 14px 14px; min-width: 0; }
+.tile { position: absolute; display: grid; place-items: center; background: var(--surface); border-radius: 12px; box-shadow: 0 1px 6px rgba(0, 0, 0, .15); }
+.ccard .tile { left: 12px; top: -22px; width: 46px; height: 46px; font-size: 24px; }
+.ccard h3 { font-size: 16px; line-height: 1.25; }
+.ccard p { margin: 0; color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.seg { align-self: flex-start; font-size: 11px; font-weight: 600; color: var(--pink); background: var(--pink-soft); border-radius: 999px; padding: 2px 8px; }
+.ccard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: 12px; }
+.empty { margin: 8px 0; padding: 22px 14px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; color: var(--muted); }
+
+/* ---------- detalle ---------- */
+.back { margin-bottom: 10px; }
+.banner { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.banner .cover { height: clamp(110px, 20vw, 168px); }
+.banner-main { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; padding: 12px 16px 14px 104px; min-height: 66px; }
+.banner .tile { left: 16px; top: -48px; width: 76px; height: 76px; font-size: 40px; border-radius: 16px; }
+.banner-title { flex: 1 1 220px; min-width: 0; }
+.banner-title h2 { font-size: 22px; line-height: 1.15; }
+.meta { color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+.badge.pink { background: var(--pink-soft); color: var(--pink); }
+.badge.gold { background: var(--gold-soft); color: var(--gold-ink); }
+.banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; border-top: 1px solid var(--line); padding: 0 8px; scrollbar-width: thin; }
+.tab { flex: none; border: 0; background: none; padding: 12px 11px 10px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
+.tab[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+.panel { margin-top: 14px; }
+.feed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; align-items: start; }
+@media (max-width: 820px) { .feed-grid { grid-template-columns: minmax(0, 1fr); } .banner-main { padding-left: 16px; padding-top: 38px; } .banner .tile { top: -38px; } }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.card h3 { font-size: 16px; margin-bottom: 8px; }
+.avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 14px; background: hsl(var(--a) 45% 40%); }
+.composer { display: flex; gap: 10px; align-items: flex-start; }
+.composer .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+textarea, .field { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+textarea { min-height: 54px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.post-head { display: flex; align-items: center; gap: 10px; }
+.post-head .who { min-width: 0; flex: 1; line-height: 1.25; }
+.post-head b { font-weight: 700; }
+.when { color: var(--muted); font-size: 12px; }
+.post-text { margin: 10px 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.poll { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.opt { position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: 10px; text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; font-weight: 500; }
+.opt:hover:not(.done) { border-color: var(--primary); }
+.opt .bar { position: absolute; inset: 0 auto 0 0; background: var(--primary-soft); z-index: 0; }
+.opt span { position: relative; z-index: 1; }
+.opt.mine { border-color: var(--primary); font-weight: 700; }
+.post-actions { display: flex; flex-wrap: wrap; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+.act { border: 0; background: none; border-radius: 6px; padding: 4px 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.act:hover { background: var(--surface-2); }
+.act[aria-pressed="true"] { color: var(--primary); }
+.comments { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.comment { display: flex; gap: 8px; }
+.comment .avatar { width: 28px; height: 28px; font-size: 12px; }
+.comment .bubble { background: var(--surface-2); border-radius: 10px; padding: 6px 10px; min-width: 0; overflow-wrap: break-word; }
+.comment-form { display: flex; gap: 8px; }
+.comment-form input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 12px; }
+.side .card p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.cal { padding: 0; overflow: hidden; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; background: var(--cal-head); color: #fff; padding: 10px 12px; }
+.cal-head h4 { font: 600 14px var(--fb); }
+.cal-head button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 10px; }
+.cal-grid .dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+.day { position: relative; aspect-ratio: 1; border: 1.5px solid transparent; background: none; border-radius: 8px; font-size: 12.5px; padding: 0; }
+.day.wk { color: var(--pink); }
+.day.has { background: var(--surface-2); font-weight: 700; }
+.day.has::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--primary); }
+.day.today { border-color: var(--primary); font-weight: 700; }
+.day.sel { background: var(--primary); color: var(--on-primary); }
+.day.sel::after { background: var(--on-primary); }
+.up-title { margin: 0 12px 6px; font: 700 11px/1 var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+.up-list { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.up { display: flex; gap: 10px; text-align: left; border: 0; border-left: 3px solid var(--primary); border-radius: 8px; background: var(--primary-soft); padding: 8px 10px; }
+.dateblk { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 36px; line-height: 1.05; }
+.dateblk small { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
+.dateblk b { font: 600 18px var(--fd); }
+.up b.t { display: block; font-weight: 700; font-size: 12.5px; line-height: 1.3; }
+.up span.s { color: var(--muted); font-size: 12px; }
+.admin-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+
+/* ---------- pestañas ---------- */
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; min-width: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row .grow b { display: block; overflow-wrap: anywhere; }
+.row .grow span { color: var(--muted); font-size: 12px; }
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.strip button { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 0 8px; position: relative; }
+.strip small { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.strip b { font: 600 17px var(--fd); }
+.strip .dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.strip .has .dot { background: var(--primary); }
+.strip .sel { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.strip .sel small { color: var(--on-primary); }
+.strip .sel .dot { background: var(--on-primary); }
+.ev { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--primary)); border-radius: 11px; }
+.ev .dateblk small { color: var(--c, var(--primary)); }
+.ev .grow { flex: 1; min-width: 0; }
+.ev .grow b { display: block; }
+.ev .grow span { display: block; color: var(--muted); font-size: 12.5px; }
+.ev:nth-child(4n+2) { --c: var(--pink); }
+.ev:nth-child(4n+3) { --c: var(--ink); }
+.ev:nth-child(4n+4) { --c: var(--gold); }
+.fileicon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--surface-2); font-size: 18px; }
+.rules { margin: 0; padding-left: 20px; }
+.mgr label { display: block; margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.mgr .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+.mgr-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.mgr-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20; max-width: calc(100vw - 32px); background: var(--ink); color: var(--bg); border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.foot { margin: 24px 0 0; text-align: center; color: var(--muted); font-size: 11.5px; }
+@media (prefers-reduced-motion: reduce) { .ccard { transition: none; } .ccard:hover { transform: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Portadas: una imagen por comunidad con el nombre comunidad-<id>.png (por ejemplo comunidad-cafe.png),
+     alojada en GitHub Pages. Si la imagen no existe se muestra un degradado con el emoji de la comunidad. */
+  var ASSET_BASE = 'https://angelperez-se.github.io/my-widgets-demo/assets/comunidades/';
+  var ME = 'Mariana';
+
+  var MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var MSHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var DSHORT = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  var NOW = new Date();
+  var TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function dayLabel(d) { return DSHORT[d.getDay()] + ', ' + d.getDate() + ' ' + MSHORT[d.getMonth()]; }
+  function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function nfmt(n) { return Number(n).toLocaleString('es-MX'); }
+
+  /* ---------- datos de ejemplo ---------- */
+  var seq = 0;
+  function uid() { seq += 1; return 'x' + seq; }
+  function ev(title, off, s, e, place, att) { return { id: uid(), title: title, date: addDays(TODAY, off), start: s, end: e, place: place, att: att, going: false }; }
+  function post(by, when, text, o) {
+    o = o || {};
+    return {
+      id: uid(), by: by, when: when, text: text, pin: !!o.pin, type: o.type || 'general',
+      likes: o.likes == null ? 12 : o.likes, liked: false, saved: false, open: false,
+      comments: (o.comments || []).map(function (c) { return { by: c[0], text: c[1], when: c[2] }; }),
+      poll: o.poll ? { opts: o.poll.map(function (x) { return { label: x[0], votes: x[1] }; }), voted: -1 } : null
+    };
+  }
+  function file(name, size, by, when) { return { name: name, size: size, by: by, when: when }; }
+
+  var CIUDAD = 'Monterrey'; // ciudad del ejemplo de comunidad segmentada; cámbiala según la demo
+  var RULES = ['Trátense con respeto y buena onda.', 'Mantén un tono constructivo y ceñido al tema.', 'No compartas información confidencial ni datos personales de otras personas.'];
+  var POOL = ['Marisol', 'Chuy', 'Fernanda', 'Memo', 'Citlali', 'Beto', 'Karla', 'Rodrigo', 'Yaneli', 'Toño', 'Lupita', 'Iván', 'Daniela'];
+
+  function generic() {
+    return [
+      post('Karla', 'hace 6 días', '¡Hola a todos! Soy nueva por aquí. ¿Qué me recomiendan para empezar en esta comunidad?', { type: 'debate', likes: 9, comments: [['Paola', '¡Bienvenida, Karla! Empieza por la pestaña Primeros pasos 😉', 'hace 6 días']] }),
+      post('Toño', 'hace 1 semana', 'Gracias por el espacio, banda. Qué padre conocer gente con los mismos gustos.', { likes: 27 })
+    ];
+  }
+  function C(id, emoji, name, cat, members, joined, hue, desc, x) {
+    x = x || {};
+    var posts = (x.posts || []).concat(generic());
+    var pages = [{ id: uid(), title: 'Primeros pasos', body: '1. Preséntate en el feed.\n2. Consulta la pestaña Eventos para ver lo que sigue.\n3. Descarga el material de bienvenida en Archivos.' }];
+    return {
+      id: id, emoji: emoji, name: name, cat: cat, members: members, joined: joined, hue: hue, desc: desc, seg: x.seg || '',
+      created: x.created || 'junio de 2025', admins: x.admins || ['Paola', 'Ricardo'], notif: true,
+      posts: posts, events: x.events || [], files: x.files || [], pages: pages
+    };
+  }
+
+  var COMMUNITIES = [
+    C('cafe', '☕', 'Amantes del café', 'comida', 1240, true, 28,
+      'Cafés de especialidad, métodos de preparación, cafeterías que valen la pena y el termo que nunca puede faltar.', {
+        posts: [
+          post('Paola', 'hace 3 días', '¡Bienvenidos, amantes del café! Aquí compartimos métodos de preparación, granos que valen la pena y las mejores cafeterías de la ciudad. Preséntate abajo y cuéntanos cómo tomas tu café.', { pin: true, type: 'debate', likes: 142, comments: [['Chuy', 'Americano sin azúcar, a las 7 am y sin hablarme antes. ☕', 'hace 3 días'], ['Fernanda', 'Cold brew todo el año. Sí, incluso en diciembre.', 'hace 2 días']] }),
+          post('Ricardo', 'hace 5 horas', '¿Cómo preparan su café en casa?', { type: 'poll', likes: 38, poll: [['Cafetera de goteo', 118], ['Prensa francesa', 97], ['Moka', 63], ['V60 o Chemex', 48]], comments: [['Memo', 'Moka de toda la vida, con su sonidito al final.', 'hace 4 horas']] }),
+          post('Marisol', 'ayer', '¿Qué cafetería recomiendan por su zona? Cuéntennos qué piden.', { type: 'debate', likes: 64, comments: [['Citlali', 'Una de barrio con café de Chiapas y pan recién hecho. Pidan el capuchino.', 'ayer'], ['Beto', 'En el centro hay una que tuesta ahí mismo. Se huele desde la esquina.', 'ayer'], ['Karla', 'Si tienen café de olla, mejor todavía.', 'ayer']] }),
+          post('Paola', 'anteayer', 'Resumen: gracias a quienes vinieron a la cata de café de origen. Ya subimos la guía de métodos de preparación y las notas de cata a Archivos.', { type: 'announce', likes: 96, comments: [['Rodrigo', '¡Qué buena cata! Quiero otra de café de Oaxaca.', 'anteayer']] })
+        ],
+        events: [
+          ev('Cata de café de origen: Chiapas y Oaxaca', 0, '15:00', '16:00', 'En línea', 212),
+          ev('Taller de latte art para principiantes', 2, '10:30', '11:30', 'Cafetería del centro', 36),
+          ev('Plática: del grano a la taza', 4, '13:00', '14:00', 'En línea', 178),
+          ev('Intercambio de granos', 6, '09:00', '09:45', 'Cafetería del centro', 94)
+        ],
+        files: [file('Guia_Metodos_de_Preparacion.pdf', '640 KB', 'Paola', 'hace 3 días'), file('Notas_de_Cata_Chiapas.pdf', '310 KB', 'Fernanda', 'hace 5 días'), file('Mapa_de_Cafeterias.pdf', '1.2 MB', 'Paola', 'ayer'), file('Tabla_Molienda_y_Tiempos.docx', '180 KB', 'Ricardo', 'hace 4 días'), file('Fotos_Cata_de_Origen.zip', '48 MB', 'Yaneli', 'anteayer')]
+      }),
+    C('running', '🏃', 'Club de running', 'deportes', 780, true, 12,
+      'Salidas semanales, carreras en grupo y planes de entrenamiento para cualquier ritmo, del primer 5K al medio maratón.', {
+        admins: ['Fernanda', 'Iván'],
+        posts: [
+          post('Fernanda', 'hace 5 días', 'Salimos los domingos temprano. Todos los ritmos son bienvenidos y nadie se queda atrás.', { pin: true, type: 'announce', likes: 62 }),
+          post('Iván', 'hace 9 horas', '¿Qué distancia quieren para el reto de enero?', { type: 'poll', likes: 30, poll: [['5K', 64], ['10K', 49], ['21K', 17]] }),
+          post('Lupita', 'ayer', 'Tips para correr con calor: ¿cómo se hidratan antes y durante la salida?', { type: 'debate', likes: 35, comments: [['Fernanda', 'Agua desde la noche anterior y salir antes de las 7. Cambia mucho.', 'ayer']] })
+        ],
+        events: [ev('Salida dominical en el parque', 3, '07:00', '08:30', 'Parque de la zona', 41), ev('Plan 5K: arranque', 6, '19:00', '19:45', 'En línea', 55), ev('Carrera de fin de año', 17, '08:00', '10:00', 'Por confirmar', 38)],
+        files: [file('Plan_5K_8_semanas.pdf', '320 KB', 'Fernanda', 'hace 5 días'), file('Calendario_de_Carreras_2027.pdf', '260 KB', 'Iván', 'hace 3 días')]
+      }),
+    C('futbol', '⚽', 'Club de fútbol ' + CIUDAD, 'deportes', 1120, false, 130,
+      'Retas de los sábados, torneo interno y pronóstico de la jornada. Todos los niveles: del que juega de portero por obligación al crack.', {
+        seg: 'Visible solo para ' + CIUDAD, admins: ['Chuy', 'Memo'],
+        posts: [
+          post('Chuy', 'hace 2 días', 'Reta todos los sábados a las 8:00 am. Lleven su playera, agua y ganas. Si es su primera vez, avisen aquí para armar equipos parejos.', { pin: true, type: 'announce', likes: 75 }),
+          post('Memo', 'hace 7 horas', '¿Dónde jugamos el torneo del próximo mes?', { type: 'poll', likes: 29, poll: [['Cancha sintética del parque', 41], ['Canchas del club deportivo', 28]] }),
+          post('Beto', 'ayer', '¿Quién gana el clásico este fin de semana? Pronósticos sin groserías 😅', { type: 'debate', likes: 58, comments: [['Chuy', 'Yo no apuesto, pero ya me tocó perder la quiniela dos veces.', 'ayer'], ['Karla', 'Prometo no presumir si gana mi equipo. Bueno, no mucho.', 'ayer']] })
+        ],
+        events: [ev('Reta de los sábados', 2, '08:00', '10:00', 'Cancha sintética del parque', 24), ev('Junta del torneo interno', 5, '18:30', '19:00', 'En línea', 31), ev('Reta de los sábados', 9, '08:00', '10:00', 'Cancha sintética del parque', 22)],
+        files: [file('Reglamento_Torneo.pdf', '180 KB', 'Memo', 'hace 1 semana'), file('Rol_de_Partidos.xlsx', '64 KB', 'Chuy', 'hace 2 días')]
+      }),
+    C('lectura', '📚', 'Club de lectura', 'aficiones', 540, false, 285,
+      'Un libro al mes, café y buena plática. Recomendaciones, reseñas y la lectura del mes para quienes aman leer.', {
+        admins: ['Citlali', 'Marisol'],
+        posts: [
+          post('Citlali', 'hace 1 semana', 'Bienvenidos al club. Cada mes votamos un libro y nos juntamos en línea a platicar. Sin tareas ni presión.', { pin: true, type: 'announce', likes: 47 }),
+          post('Marisol', 'hace 10 horas', 'Libro de enero: ¿cuál votamos?', { type: 'poll', likes: 26, poll: [['Pedro Páramo (Juan Rulfo)', 58], ['Como agua para chocolate (Laura Esquivel)', 71], ['El laberinto de la soledad (Octavio Paz)', 29]] }),
+          post('Daniela', 'ayer', 'Recomendación rápida: ¿qué libro los hizo reír hasta en el camión de regreso a casa?', { type: 'debate', likes: 33, comments: [['Citlali', 'Voy anotando sus recomendaciones para la lista de 2027. ¡Sigan compartiendo!', 'ayer']] })
+        ],
+        events: [ev('Charla del libro del mes', 8, '19:00', '20:00', 'En línea', 46), ev('Intercambio navideño de libros', 3, '14:00', '15:00', 'Cafetería del centro', 18)],
+        files: [file('Lista_de_Lecturas_2027.pdf', '140 KB', 'Citlali', 'hace 1 semana')]
+      }),
+    C('carpooling', '🚗', 'Carpooling y rutas compartidas', 'dia', 2090, false, 200,
+      'Comparte el auto, ahorra en gasolina y llega más relajado. Rutas por zona y horarios para ir y volver juntos.', {
+        seg: 'Visible por ciudad', admins: ['Ricardo', 'Iván'],
+        posts: [
+          post('Ricardo', 'hace 1 semana', 'Aquí coordinamos rutas compartidas. Publica tu zona, tu horario y cuántos lugares tienes. Todos ponemos para la gasolina y todos llegamos más relajados.', { pin: true, type: 'announce', likes: 88 }),
+          post('Memo', 'hace 3 horas', '¿Qué horario de salida les acomoda más?', { type: 'poll', likes: 40, poll: [['6:30 a 7:30', 84], ['7:30 a 8:30', 131], ['Salida flexible', 47]] }),
+          post('Daniela', 'ayer', 'Tip de convivencia: ¿cómo se ponen de acuerdo para dividir gasolina y casetas?', { type: 'debate', likes: 53, comments: [['Iván', 'Una nota compartida con la cuenta del mes. Simple y sin pleitos.', 'ayer'], ['Karla', 'Rolamos el coche y cada quien pone la gasolina de su semana.', 'ayer']] })
+        ],
+        events: [ev('Junta de rutas: arma tu grupo', 2, '12:00', '12:30', 'En línea', 64), ev('Reglas de oro del carpooling', 5, '13:00', '13:30', 'En línea', 48)],
+        files: [file('Mapa_de_Rutas_por_Zona.pdf', '1.1 MB', 'Ricardo', 'hace 1 semana'), file('Acuerdo_de_Convivencia.docx', '72 KB', 'Iván', 'hace 5 días')]
+      }),
+    C('mercadito', '🛍️', 'Mercadito interno', 'dia', 3150, false, 330,
+      'Compra, vende o regala lo que ya no usas: ropa, libros, juguetes, muebles y hasta ese postre casero que sí se vende.', {
+        admins: ['Yaneli', 'Toño'],
+        posts: [
+          post('Yaneli', 'hace 5 días', 'Reglas del mercadito: fotos claras, precio visible y trato amable. Cada quien entrega en persona y en un lugar seguro.', { pin: true, type: 'announce', likes: 120 }),
+          post('Toño', 'hace 8 horas', '¿Qué compraron o vendieron aquí que les cambió la vida? Cuenten.', { type: 'debate', likes: 61, comments: [['Lupita', 'Compré una bici casi nueva a mitad de precio. Ya rodamos los domingos.', 'hace 7 horas'], ['Memo', 'Vendí mi consola vieja y compré la nueva. Todos ganamos.', 'hace 5 horas']] }),
+          post('Marisol', 'ayer', '¿Hacemos un mercadito presencial de fin de año?', { type: 'poll', likes: 57, poll: [['Sí, con puestos de comida', 109], ['Sí, solo trueque', 64], ['Mejor seguimos en línea', 22]] }),
+          post('Yaneli', 'anteayer', 'Recordatorio: si ya vendieron un artículo, márquenlo como vendido para evitar mensajes de más. ¡Gracias!', { type: 'announce', likes: 44 })
+        ],
+        events: [ev('Mercadito navideño presencial', 6, '12:00', '15:00', 'Patio central', 150), ev('Taller: cómo tomar buenas fotos para vender', 3, '16:00', '16:45', 'En línea', 70)],
+        files: [file('Guia_Para_Vender_Seguro.pdf', '420 KB', 'Yaneli', 'hace 5 días'), file('Tabla_de_Precios_Sugeridos.xlsx', '58 KB', 'Toño', 'hace 3 días')]
+      }),
+    C('natacion', '🏊', 'Grupo de natación', 'deportes', 410, false, 190,
+      'Nado en grupo, técnica y retos para quienes empiezan y para quienes ya cuentan vueltas. Carriles para todos los niveles.', {
+        admins: ['Fernanda', 'Lupita'],
+        posts: [
+          post('Fernanda', 'hace 4 días', 'Nadamos martes y jueves temprano. Hay carriles para quienes empiezan y para quienes ya cuentan vueltas.', { pin: true, type: 'announce', likes: 36 }),
+          post('Iván', 'hace 6 horas', '¿Qué horario prefieren para nadar?', { type: 'poll', likes: 18, poll: [['6:00 am', 33], ['7:00 pm', 58], ['Sábado por la mañana', 41]] }),
+          post('Lupita', 'ayer', 'Tips para respirar mejor al nadar: ¿qué les funcionó?', { type: 'debate', likes: 25, comments: [['Fernanda', 'Exhalar siempre bajo el agua. Me cambió la respiración por completo.', 'ayer']] })
+        ],
+        events: [ev('Nado en grupo', 1, '06:30', '07:30', 'Alberca del club deportivo', 18), ev('Clínica de técnica de crol', 6, '19:00', '20:00', 'Alberca del club deportivo', 24)],
+        files: [file('Rutina_Principiantes.pdf', '210 KB', 'Fernanda', 'hace 4 días')]
+      }),
+    C('cocina', '🌮', 'Recetario de la banda', 'comida', 1180, false, 25,
+      'Recetas de la abuela, antojitos de la esquina y el lunch que todos quieren probar. Comparte tu sazón con la banda.', {
+        admins: ['Lupita', 'Chuy'],
+        posts: [
+          post('Lupita', 'hace 4 días', 'Comparte tu receta con foto y lista de ingredientes. Se vale presumir.', { pin: true, type: 'announce', likes: 84 }),
+          post('Chuy', 'hace 5 horas', '¿Salsa verde o salsa roja?', { type: 'poll', likes: 58, poll: [['Verde', 133], ['Roja', 121], ['Las dos, y con habanero', 76]] }),
+          post('Marisol', 'ayer', 'Lunch para llevar: ¿qué preparan que no se vea triste al salir del microondas?', { type: 'debate', likes: 49, comments: [['Citlali', 'Chilaquiles en tupper separado: la salsa va aparte.', 'ayer']] })
+        ],
+        events: [ev('Cocina en vivo: tamales para la posada', 5, '17:00', '18:00', 'En línea', 140), ev('Intercambio de recetas', 11, '13:00', '14:00', 'En línea', 52)],
+        files: [file('Recetario_Colaborativo.pdf', '2.4 MB', 'Lupita', 'hace 1 semana')]
+      }),
+    C('mascotas', '🐶', 'Perrhijos y gatitos', 'dia', 1460, false, 45,
+      'Perros, gatos y algún perico muy serio de vez en cuando. Las fotos se agradecen mucho.', {
+        admins: ['Karla', 'Daniela'],
+        posts: [
+          post('Karla', 'hace 6 días', 'Regla de oro: mínimo una foto de tu mascota por semana. 🐾', { pin: true, type: 'announce', likes: 120 }),
+          post('Beto', 'hace 6 horas', '¿Cómo se llama su mascota y por qué? Los nombres más creativos se llevan la fama.', { type: 'debate', likes: 77, comments: [['Fernanda', 'Mi gata se llama Tortilla. Es redonda y calientita.', 'hace 5 horas'], ['Chuy', 'Mi perro es «Rayado». Ya se imaginan por qué.', 'hace 4 horas']] }),
+          post('Daniela', 'ayer', 'Perros vs. gatos: ¿quién gana en esta comunidad?', { type: 'poll', likes: 64, poll: [['Team perro', 142], ['Team gato', 97], ['Los dos, no me hagan elegir', 188]] })
+        ],
+        events: [ev('Concurso de fotos de mascotas', 5, '12:00', '13:00', 'En línea', 96), ev('Charla: adopción responsable', 10, '17:00', '18:00', 'En línea', 61)],
+        files: [file('Guia_Adopcion_Responsable.pdf', '600 KB', 'Daniela', 'hace 1 semana')]
+      }),
+    C('posadas', '🎄', 'Posadas y fiestas', 'dia', 2670, false, 350,
+      'Ideas para organizar posadas: ponche, piñatas, intercambios y juegos. Que no falte nada en las fiestas de fin de año.', {
+        admins: ['Yaneli', 'Paola'],
+        posts: [
+          post('Yaneli', 'hace 2 días', '¡Ya es temporada de posadas! Compartan fotos, ideas de intercambio y presupuestos accesibles. Eso sí: nadie sin su ponche.', { pin: true, type: 'announce', likes: 188 }),
+          post('Toño', 'hace 4 horas', '¿Qué no puede faltar en la posada?', { type: 'poll', likes: 71, poll: [['Ponche calientito', 88], ['Piñata', 79], ['Intercambio de regalos', 102], ['Tamales', 134]] }),
+          post('Lupita', 'ayer', '¿Cuál es su canción o villancico infaltable de la posada?', { type: 'debate', likes: 52, comments: [['Memo', '«Los peces en el río», sin discusión.', 'ayer']] }),
+          post('Paola', 'hace 3 días', 'Recordatorio: confirmen asistencia en el evento y avisen con tiempo qué platillo llevan. Así no terminamos con diez ensaladas de manzana.', { type: 'announce', likes: 40 })
+        ],
+        events: [ev('Taller de piñatas', 4, '17:00', '18:00', 'En línea', 83), ev('Cocina en vivo: ponche y tamales', 6, '16:00', '17:00', 'En línea', 120), ev('Concurso de nacimientos', 7, '12:00', '13:00', 'En línea', 64)],
+        files: [file('Ideas_Posada_Economica.pdf', '510 KB', 'Yaneli', 'hace 2 días'), file('Reglas_Intercambio.pdf', '90 KB', 'Toño', 'hace 3 días'), file('Recetas_Ponche_y_Tamales.pdf', '730 KB', 'Lupita', 'ayer')]
+      }),
+    C('fotografia', '📷', 'Club de fotografía', 'aficiones', 690, false, 255,
+      'Salidas fotográficas, retos semanales y tips para sacarle provecho al celular o a la cámara.', {
+        admins: ['Daniela', 'Rodrigo'],
+        posts: [
+          post('Daniela', 'hace 5 días', 'Reto semanal: una foto, un tema. Con celular o con cámara, todo vale. Esta semana: «luz de la mañana».', { pin: true, type: 'announce', likes: 79 }),
+          post('Rodrigo', 'hace 7 horas', '¿Dónde hacemos la próxima salida fotográfica?', { type: 'poll', likes: 31, poll: [['Centro histórico', 52], ['Parque y jardín botánico', 47], ['Mercado y calle', 66]] }),
+          post('Iván', 'ayer', '¿Celular o cámara? Defiendan su postura.', { type: 'debate', likes: 45, comments: [['Daniela', 'Celular: la mejor cámara es la que traes contigo.', 'ayer'], ['Rodrigo', 'Cámara, pero no pienso discutir con nadie.', 'ayer']] })
+        ],
+        events: [ev('Salida fotográfica: centro histórico', 5, '08:00', '10:30', 'Centro histórico', 28), ev('Taller: edición en el celular', 8, '18:00', '19:00', 'En línea', 74)],
+        files: [file('Guia_Composicion_Basica.pdf', '1.8 MB', 'Daniela', 'hace 5 días'), file('Retos_Fotograficos_2027.pdf', '240 KB', 'Rodrigo', 'hace 2 días')]
+      }),
+    C('ciclismo', '🚴', 'Ciclismo y rodadas', 'deportes', 520, false, 85,
+      'Rodadas dominicales a ritmo tranquilo, rutas seguras y tips de mantenimiento. Casco puesto y nadie se queda atrás.', {
+        admins: ['Chuy', 'Beto'],
+        posts: [
+          post('Chuy', 'hace 3 días', 'Rodadas los domingos temprano, ritmo tranquilo y cero carreras. Casco obligatorio y nadie se queda atrás.', { pin: true, type: 'announce', likes: 58 }),
+          post('Beto', 'hace 10 horas', '¿Qué llevan en la mochila para una rodada? Hagamos una lista entre todos.', { type: 'debate', likes: 34, comments: [['Chuy', 'Cámara de repuesto, bomba y mucha agua.', 'hace 9 horas']] }),
+          post('Memo', 'ayer', '¿Qué distancia para la próxima rodada?', { type: 'poll', likes: 27, poll: [['20 km', 44], ['40 km', 37], ['60 km', 12]] })
+        ],
+        events: [ev('Rodada dominical', 3, '07:00', '09:30', 'Ciclovía', 36), ev('Taller de mantenimiento básico de bici', 7, '18:00', '19:00', 'En línea', 45)],
+        files: [file('Checklist_Rodada.pdf', '120 KB', 'Chuy', 'hace 3 días'), file('Rutas_Seguras_por_Zona.pdf', '1.5 MB', 'Beto', 'hace 1 semana')]
+      }),
+    C('juegos', '🎮', 'Juegos y sobremesa', 'aficiones', 960, false, 305,
+      'Noches de lotería, dominó, consolas y juegos de mesa. Todos los niveles; se vale decir «solo una más».', {
+        admins: ['Iván', 'Daniela'],
+        posts: [
+          post('Iván', 'hace 4 días', 'Noches de lotería, dominó, consolas y juegos de mesa. Todos los niveles; se vale decir «solo una más».', { pin: true, type: 'announce', likes: 66 }),
+          post('Daniela', 'hace 5 horas', '¿Qué jugamos en la próxima noche?', { type: 'poll', likes: 42, poll: [['Lotería', 88], ['Dominó', 61], ['Juegos de mesa', 79], ['Consola', 54]] }),
+          post('Toño', 'ayer', '¿Cuál es el juego de mesa en el que nadie les gana?', { type: 'debate', likes: 39, comments: [['Marisol', 'Turista. Y no, no pienso prestar mi tablero.', 'ayer'], ['Beto', 'Dominó. Ya les llevo ventaja por años de práctica.', 'ayer']] })
+        ],
+        events: [ev('Noche de lotería', 4, '19:00', '21:00', 'En línea', 66), ev('Torneo de dominó', 9, '18:00', '20:00', 'Espacio comunitario', 40)],
+        files: [file('Reglas_Loteria_Moderna.pdf', '95 KB', 'Iván', 'hace 4 días'), file('Lista_de_Juegos_de_Mesa.xlsx', '47 KB', 'Daniela', 'hace 1 semana')]
+      }),
+    C('voluntariado', '🤝', 'Voluntariado y causas', 'dia', 640, false, 160,
+      'Jornadas de voluntariado, colectas y causas cerca de ti. Cada manita cuenta.', {
+        admins: ['Paola', 'Citlali'],
+        posts: [
+          post('Paola', 'hace 6 días', 'Aquí encontrarás jornadas de voluntariado, colectas y causas cerca de ti. Cada manita cuenta.', { pin: true, type: 'announce', likes: 96 }),
+          post('Citlali', 'hace 9 horas', '¿Qué jornada prefieren para el próximo mes?', { type: 'poll', likes: 48, poll: [['Colecta de cobijas', 77], ['Reforestación', 91], ['Limpieza de parque', 58]] }),
+          post('Paola', 'ayer', 'Gracias a quienes participaron en la colecta de juguetes. Se entregaron más de 300 regalos. ¡Qué orgullo!', { type: 'announce', likes: 210, comments: [['Yaneli', '¡Se sintió increíble ver las caras de los niños!', 'ayer']] })
+        ],
+        events: [ev('Jornada de reforestación', 5, '08:00', '12:00', 'Parque de la zona', 54), ev('Colecta de cobijas: punto de entrega', 3, '10:00', '18:00', 'Recepción', 33)],
+        files: [file('Guia_Voluntariado_Seguro.pdf', '380 KB', 'Paola', 'hace 6 días'), file('Lista_de_Causas_Aliadas.pdf', '150 KB', 'Citlali', 'hace 1 semana')]
+      })
+  ];
+
+  var CATS = [['all', 'Todas'], ['deportes', 'Deportes y bienestar'], ['comida', 'Café y cocina'], ['aficiones', 'Aficiones y cultura'], ['dia', 'Del día a día']];
+
+  /* ---------- estado ---------- */
+  var state = {
+    view: 'hub', cat: 'all', q: '', creating: false, newName: '',
+    id: null, tab: 'feed', filter: 'all', shown: 4, day: null,
+    cal: new Date(TODAY.getFullYear(), TODAY.getMonth(), 1),
+    memberQ: '', manager: false, drafts: {}, following: {}, focus: null,
+    mg: { name: null, desc: null, pTitle: '', pBody: '', eTitle: '', eDay: 0, eTime: '10:00', ePlace: '' }
+  };
+  function cur() { return COMMUNITIES.filter(function (c) { return c.id === state.id; })[0]; }
+
+  /* ---------- utilidades de DOM ---------- */
+  var app = document.getElementById('app');
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (props) Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (v == null || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'value') el.value = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    kids.forEach(function add(k) {
+      if (k == null || k === false) return;
+      if (Array.isArray(k)) return k.forEach(add);
+      el.append(k.nodeType ? k : document.createTextNode(String(k)));
+    });
+    return el;
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2400);
+  }
+  function copy(text) {
+    try { navigator.clipboard.writeText(text).catch(function () { }); } catch (e) { /* sin portapapeles */ }
+  }
+  function hashHue(s) { var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 360; return n; }
+  function avatar(name) { return h('span', { class: 'avatar', style: '--a:' + hashHue(name), 'aria-hidden': 'true' }, name.charAt(0).toUpperCase()); }
+  function members(n) { return nfmt(n) + (n === 1 ? ' miembro' : ' miembros'); }
+
+  function cover(c, extra) {
+    var el = h('div', { class: 'cover ' + (extra || ''), style: '--h:' + c.hue }, h('span', { class: 'emo', 'aria-hidden': 'true' }, c.emoji));
+    var img = h('img', { src: ASSET_BASE + 'comunidad-' + c.id + '.png', alt: '', loading: 'lazy' });
+    img.addEventListener('error', function () { img.remove(); });
+    el.append(img);
+    return el;
+  }
+  function papel() {
+    var flags = '', cols = ['--pp1', '--pp2', '--pp3', '--pp4'];
+    for (var i = 0; i < 4; i++) {
+      var x = i * 56 + 6;
+      flags += '<g transform="translate(' + x + ' 0)"><path style="fill:var(' + cols[i] + ')" d="M0 4H44V30L38.5 38L33 30L27.5 38L22 30L16.5 38L11 30L5.5 38L0 30Z"/>' +
+        '<circle cx="22" cy="15" r="4" fill="#fff" fill-opacity=".55"/><circle cx="11" cy="22" r="2" fill="#fff" fill-opacity=".55"/><circle cx="33" cy="22" r="2" fill="#fff" fill-opacity=".55"/></g>';
+    }
+    var d = h('div', { class: 'papel', 'aria-hidden': 'true' });
+    d.innerHTML = '<svg preserveAspectRatio="none"><defs><pattern id="pp" width="224" height="46" patternUnits="userSpaceOnUse">' + flags +
+      '<line x1="0" y1="3" x2="224" y2="3" stroke="#8a9a95" stroke-width="1.2"/></pattern></defs><rect width="100%" height="46" fill="url(#pp)"/></svg>';
+    return d;
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    app.textContent = '';
+    if (state.view === 'hub') app.append(hubView()); else app.append(communityView(cur()));
+    app.append(h('p', { class: 'foot' }, 'Contenido de ejemplo para la demo · Imágenes generadas con IA'));
+    if (state.focus) {
+      var el = document.getElementById(state.focus);
+      if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); }
+      state.focus = null;
+    }
+  }
+
+  /* ----- hub ----- */
+  function hubView() {
+    var search = h('div', { class: 'search' },
+      h('input', {
+        id: 'hubQ', type: 'search', placeholder: 'Buscar comunidades por nombre…', 'aria-label': 'Buscar comunidades por nombre', value: state.q,
+        oninput: function (e) { state.q = e.target.value; renderGrids(); }
+      }));
+    search.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>');
+    var createBtn = h('button', { class: 'btn dark', type: 'button', onclick: function () { state.creating = !state.creating; state.focus = state.creating ? 'newName' : null; render(); } }, '＋ Crear comunidad');
+    var form = state.creating ? h('form', {
+      class: 'create-form', onsubmit: function (e) { e.preventDefault(); createCommunity(); }
+    },
+      h('input', { id: 'newName', type: 'text', maxlength: '60', placeholder: 'Nombre de la comunidad', 'aria-label': 'Nombre de la comunidad', value: state.newName, oninput: function (e) { state.newName = e.target.value; } }),
+      h('button', { class: 'btn solid', type: 'submit' }, 'Crear'),
+      h('button', { class: 'btn soft', type: 'button', onclick: function () { state.creating = false; state.newName = ''; render(); } }, 'Cancelar')) : null;
+    var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Filtrar por categoría' }, CATS.map(function (c) {
+      return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.cat === c[0]), onclick: function () { state.cat = c[0]; render(); } }, c[1]);
+    }));
+    var grids = h('div', { id: 'grids' });
+    var root = h('div', null,
+      h('section', { class: 'hero' }, papel(),
+        h('div', { class: 'hero-in' },
+          h('p', { class: 'eyebrow' }, 'Comunidades'),
+          h('h1', null, 'Descubrir comunidades'),
+          h('p', { class: 'sub' }, 'Encuentra grupos que encajen con tus intereses, conecta con tus compañeros y mantente al día.'),
+          h('div', { class: 'hero-actions' }, search, createBtn), form)),
+      chips, grids);
+    fillGrids(grids);
+    return root;
+  }
+  function renderGrids() { fillGrids(document.getElementById('grids')); }
+  function fillGrids(box) {
+    box.textContent = '';
+    var q = norm(state.q.trim());
+    var list = COMMUNITIES.filter(function (c) {
+      return (state.cat === 'all' || c.cat === state.cat) && (!q || norm(c.name).indexOf(q) > -1 || norm(c.desc).indexOf(q) > -1);
+    });
+    var mine = list.filter(function (c) { return c.joined; });
+    var rest = list.filter(function (c) { return !c.joined; });
+    if (!list.length) { box.append(h('p', { class: 'empty' }, 'No encontramos comunidades con esa búsqueda. Prueba con otra palabra o crea la tuya.')); return; }
+    if (mine.length) box.append(h('h2', { class: 'sec-title' }, 'Tus comunidades'), h('div', { class: 'grid' }, mine.map(card)));
+    if (rest.length) box.append(h('h2', { class: 'sec-title' }, 'Descubrir comunidades'), h('div', { class: 'grid' }, rest.map(card)));
+  }
+  function open(c) { state.view = 'community'; state.id = c.id; state.tab = 'feed'; state.filter = 'all'; state.shown = 4; state.day = null; state.manager = false; state.memberQ = ''; state.mg = { name: null, desc: null, pTitle: '', pBody: '', eTitle: '', eDay: 0, eTime: '10:00', ePlace: '' }; render(); window.scrollTo(0, 0); }
+  function card(c) {
+    var join = h('button', {
+      class: c.joined ? 'btn sm' : 'btn sm solid', type: 'button', 'aria-label': (c.joined ? 'Salir de ' : 'Unirse a ') + c.name,
+      onclick: function (e) { e.stopPropagation(); toggleJoin(c); renderGrids(); }
+    }, c.joined ? '✓ Unido' : 'Unirse');
+    return h('article', {
+      class: 'ccard', tabindex: '0', role: 'link', 'aria-label': c.name,
+      onclick: function () { open(c); },
+      onkeydown: function (e) { if (e.key === 'Enter' && e.target === e.currentTarget) open(c); }
+    },
+      cover(c),
+      h('div', { class: 'ccard-body' },
+        h('span', { class: 'tile', 'aria-hidden': 'true' }, c.emoji),
+        h('h3', null, c.name),
+        h('p', null, c.desc),
+        c.seg ? h('span', { class: 'seg' }, c.seg) : null,
+        h('div', { class: 'ccard-foot' }, h('span', null, members(c.members)), join)));
+  }
+  function toggleJoin(c) {
+    c.joined = !c.joined;
+    c.members += c.joined ? 1 : -1;
+    toast(c.joined ? 'Te uniste a ' + c.name : 'Saliste de ' + c.name);
+  }
+  function createCommunity() {
+    var name = state.newName.trim();
+    if (!name) { toast('Escribe un nombre para la comunidad'); return; }
+    var c = C('n' + uid(), '✨', name, state.cat === 'all' ? 'aficiones' : state.cat, 1, true, hashHue(name), 'Comunidad nueva. Cuéntale al equipo de qué se trata y a quién le puede interesar.', { admins: [ME], created: MONTHS[TODAY.getMonth()] + ' de ' + TODAY.getFullYear() });
+    c.posts = [];
+    COMMUNITIES.unshift(c);
+    state.creating = false; state.newName = '';
+    toast('Comunidad creada');
+    open(c);
+  }
+
+  /* ----- detalle ----- */
+  function communityView(c) {
+    var tabs = [['feed', 'Feed'], ['about', 'Acerca de'], ['members', 'Miembros'], ['events', 'Eventos'], ['files', 'Archivos']]
+      .concat(c.pages.map(function (p, i) { return ['page:' + i, p.title]; }))
+      .concat([['settings', '⚙ Ajustes']]);
+    var banner = h('section', { class: 'banner' },
+      cover(c),
+      h('div', { class: 'banner-main' },
+        h('span', { class: 'tile', 'aria-hidden': 'true' }, c.emoji),
+        h('div', { class: 'banner-title' },
+          h('h2', null, c.name),
+          h('div', { class: 'meta' }, state.manager ? h('span', { class: 'badge pink' }, '⚙ Vista de gestor') : null, h('span', null, members(c.members)), c.seg ? h('span', { class: 'badge pink' }, c.seg) : null)),
+        h('div', { class: 'banner-actions' },
+          h('button', { class: 'btn soft sm', type: 'button', 'aria-pressed': String(c.notif), onclick: function () { c.notif = !c.notif; toast(c.notif ? 'Notificaciones activadas' : 'Notificaciones desactivadas'); render(); } }, c.notif ? '🔔 Notificaciones activadas' : '🔕 Notificaciones desactivadas'),
+          h('button', { class: 'btn sm', type: 'button', onclick: invite }, '＋ Invitar a compañeros'),
+          h('button', { class: c.joined ? 'btn sm' : 'btn sm solid', type: 'button', onclick: function () { toggleJoin(c); render(); } }, c.joined ? '✓ Unido' : 'Unirse'))),
+      h('div', { class: 'tabs', role: 'tablist' }, tabs.map(function (t) {
+        return h('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(state.tab === t[0]), onclick: function () { state.tab = t[0]; render(); } }, t[1]);
+      })));
+    var panel;
+    if (state.tab === 'feed') panel = feedPanel(c);
+    else if (state.tab === 'about') panel = aboutPanel(c);
+    else if (state.tab === 'members') panel = membersPanel(c);
+    else if (state.tab === 'events') panel = eventsPanel(c);
+    else if (state.tab === 'files') panel = filesPanel(c);
+    else if (state.tab === 'settings') panel = settingsPanel(c);
+    else { var pg = c.pages[parseInt(state.tab.slice(5), 10)]; panel = pg ? pagePanel(pg) : feedPanel(c); }
+    return h('div', null,
+      h('button', { class: 'link back', type: 'button', onclick: function () { state.view = 'hub'; render(); window.scrollTo(0, 0); } }, '← Todas las comunidades'),
+      banner, h('div', { class: 'panel', role: 'tabpanel' }, panel));
+  }
+  function invite() { copy(location.href); toast('Enlace de invitación copiado'); }
+
+  /* feed */
+  function feedPanel(c) {
+    var key = 'post:' + c.id;
+    var composer = h('div', { class: 'card composer' }, avatar(ME),
+      h('div', { class: 'col' },
+        h('textarea', {
+          id: 'composer', placeholder: c.joined ? 'Comparte algo con la comunidad…' : 'Únete para publicar en esta comunidad', 'aria-label': 'Escribir una publicación', disabled: !c.joined, value: state.drafts[key] || '',
+          oninput: function (e) { state.drafts[key] = e.target.value; }
+        }),
+        h('button', {
+          class: 'btn dark', type: 'button', disabled: !c.joined, onclick: function () {
+            var t = (state.drafts[key] || '').trim();
+            if (!t) { toast('Escribe algo para publicar'); return; }
+            c.posts.unshift(post(ME, 'ahora', t, { likes: 0 }));
+            state.drafts[key] = ''; toast('Publicación compartida'); render();
+          }
+        }, 'Publicar')));
+    var filters = [['all', 'Todo'], ['announce', 'Anuncios'], ['debate', 'Debates'], ['poll', 'Encuestas']];
+    var chips = h('div', { class: 'pills' }, filters.map(function (f) {
+      return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === f[0]), onclick: function () { state.filter = f[0]; state.shown = 4; render(); } }, f[1]);
+    }));
+    var posts = c.posts.filter(function (p) {
+      return state.filter === 'all' || (state.filter === 'poll' ? !!p.poll : p.type === state.filter);
+    }).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0); });
+    var visible = posts.slice(0, state.shown);
+    var list = visible.length ? visible.map(function (p) { return postCard(c, p); })
+      : [h('p', { class: 'empty' }, state.filter === 'all' ? 'Todavía no hay publicaciones. Sé la primera persona en compartir algo.' : 'No hay publicaciones de este tipo por ahora.')];
+    var more = posts.length > state.shown ? h('button', { class: 'btn soft', type: 'button', onclick: function () { state.shown += 4; render(); } }, 'Mostrar más') : null;
+    return h('div', { class: 'feed-grid' }, h('div', { class: 'stack' }, composer, chips, list, more), sidebar(c));
+  }
+  function postCard(c, p) {
+    var badges = [];
+    if (p.pin) badges.push(h('span', { class: 'badge gold' }, '📌 Fijado'));
+    if (p.type === 'announce') badges.push(h('span', { class: 'badge' }, '📣 Anuncios'));
+    var pollEl = null;
+    if (p.poll) {
+      var total = p.poll.opts.reduce(function (s, o) { return s + o.votes; }, 0);
+      var voted = p.poll.voted > -1;
+      pollEl = h('div', { class: 'poll' }, p.poll.opts.map(function (o, i) {
+        var pct = total ? Math.round(o.votes / total * 100) : 0;
+        return h('button', {
+          class: 'opt' + (voted ? ' done' : '') + (p.poll.voted === i ? ' mine' : ''), type: 'button',
+          onclick: function () { if (voted) { toast('Ya votaste en esta encuesta'); return; } if (!c.joined) { toast('Únete para votar'); return; } o.votes += 1; p.poll.voted = i; render(); }
+        }, voted ? h('i', { class: 'bar', style: 'width:' + pct + '%' }) : null, h('span', null, o.label), voted ? h('span', null, pct + '%') : null);
+      }), h('span', { class: 'when' }, nfmt(total) + ' votos'));
+    }
+    var cm = p.open ? h('div', { class: 'comments' },
+      p.comments.map(function (x) { return h('div', { class: 'comment' }, avatar(x.by), h('div', { class: 'bubble' }, h('b', null, x.by + ' '), h('span', { class: 'when' }, x.when), h('div', null, x.text))); }),
+      h('form', {
+        class: 'comment-form', onsubmit: function (e) {
+          e.preventDefault();
+          var k = 'cm:' + p.id, t = (state.drafts[k] || '').trim();
+          if (!t) return;
+          p.comments.push({ by: ME, text: t, when: 'ahora' }); state.drafts[k] = ''; state.focus = 'cm-' + p.id; render();
+        }
+      },
+        h('input', { id: 'cm-' + p.id, type: 'text', placeholder: 'Escribe un comentario…', 'aria-label': 'Escribir un comentario', value: state.drafts['cm:' + p.id] || '', disabled: !c.joined, oninput: function (e) { state.drafts['cm:' + p.id] = e.target.value; } }),
+        h('button', { class: 'btn sm dark', type: 'submit', disabled: !c.joined }, 'Comentar'))) : null;
+    return h('article', { class: 'card' },
+      h('div', { class: 'post-head' }, avatar(p.by), h('div', { class: 'who' }, h('b', null, p.by), h('div', { class: 'when' }, p.when)), badges),
+      h('p', { class: 'post-text' }, p.text), pollEl,
+      h('div', { class: 'post-actions' },
+        h('button', { class: 'act', type: 'button', 'aria-pressed': String(p.liked), onclick: function () { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; render(); } }, '👍🏻 Me gusta · ' + nfmt(p.likes)),
+        h('button', { class: 'act', type: 'button', 'aria-expanded': String(p.open), onclick: function () { p.open = !p.open; render(); } }, '💬 ' + p.comments.length + (p.comments.length === 1 ? ' comentario' : ' comentarios')),
+        h('button', { class: 'act', type: 'button', onclick: function () { copy(location.href); toast('Enlace copiado'); } }, '↗ Compartir'),
+        h('button', { class: 'act', type: 'button', 'aria-pressed': String(p.saved), onclick: function () { p.saved = !p.saved; toast(p.saved ? 'Publicación guardada' : 'Quitada de guardados'); render(); } }, p.saved ? '🔖 Guardado' : '🔖 Guardar')),
+      cm);
+  }
+
+  function sidebar(c) {
+    var y = state.cal.getFullYear(), m = state.cal.getMonth();
+    var first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    var cells = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(function (d) { return h('span', { class: 'dow' }, d); });
+    for (var i = 0; i < first; i++) cells.push(h('span'));
+    var _loop = function (d) {
+      var date = new Date(y, m, d), has = c.events.some(function (e) { return sameDay(e.date, date); }), wd = date.getDay();
+      cells.push(h('button', {
+        class: 'day' + (has ? ' has' : '') + (sameDay(date, TODAY) ? ' today' : '') + (state.day && sameDay(state.day, date) ? ' sel' : '') + (wd === 0 || wd === 6 ? ' wk' : ''),
+        type: 'button', 'aria-label': d + ' de ' + MONTHS[m] + (has ? ', hay eventos' : ''),
+        onclick: function () { if (has) { state.day = date; state.tab = 'events'; render(); } else toast('No hay eventos ese día'); }
+      }, String(d)));
+    };
+    for (var d = 1; d <= days; d++) _loop(d);
+    var upcoming = c.events.filter(function (e) { return e.date >= TODAY; }).sort(function (a, b) { return a.date - b.date || a.start.localeCompare(b.start); }).slice(0, 3);
+    var cal = h('section', { class: 'card cal' },
+      h('div', { class: 'cal-head' },
+        h('button', { type: 'button', 'aria-label': 'Mes anterior', onclick: function () { state.cal = new Date(y, m - 1, 1); render(); } }, '‹'),
+        h('h4', null, MONTHS[m].charAt(0).toUpperCase() + MONTHS[m].slice(1) + ' de ' + y),
+        h('button', { type: 'button', 'aria-label': 'Mes siguiente', onclick: function () { state.cal = new Date(y, m + 1, 1); render(); } }, '›')),
+      h('div', { class: 'cal-grid' }, cells),
+      h('p', { class: 'up-title' }, 'Próximos eventos'),
+      h('div', { class: 'up-list' },
+        upcoming.length ? upcoming.map(function (e) {
+          return h('button', { class: 'up', type: 'button', onclick: function () { state.day = null; state.tab = 'events'; render(); } },
+            dateBlock(e.date), h('span', null, h('b', { class: 't' }, e.title), h('span', { class: 's' }, e.start + ' · ' + e.place)));
+        }) : h('p', { class: 'when' }, 'No hay eventos próximos.'),
+        c.events.length ? h('button', { class: 'link', type: 'button', onclick: function () { state.day = null; state.tab = 'events'; render(); } }, 'Ver todos los eventos →') : null));
+    return h('aside', { class: 'stack side' },
+      h('section', { class: 'card' }, h('h3', null, 'Acerca de esta comunidad'), h('p', null, c.desc), h('p', { class: 'when' }, 'Comunidad abierta · Cualquiera puede unirse')),
+      cal,
+      h('section', { class: 'card' }, h('h3', null, 'Administradores'), c.admins.map(function (a) { return h('div', { class: 'admin-row' }, avatar(a), h('span', null, a)); })));
+  }
+  function dateBlock(d) { return h('span', { class: 'dateblk' }, h('small', null, MSHORT[d.getMonth()]), h('b', null, String(d.getDate()))); }
+
+  /* acerca de */
+  function aboutPanel(c) {
+    return h('div', { class: 'stack' },
+      h('section', { class: 'card' }, h('h3', null, 'Acerca de esta comunidad'), h('p', null, c.desc),
+        h('p', { class: 'when' }, 'Creada en ' + c.created + ' · Comunidad abierta · Cualquiera puede unirse' + (c.seg ? ' · ' + c.seg : '')),
+        h('div', { class: 'pills' },
+          h('button', { class: 'btn', type: 'button', onclick: invite }, 'Invitar a compañeros'),
+          c.joined ? h('button', { class: 'btn soft', type: 'button', onclick: function () { toggleJoin(c); render(); } }, 'Salir') : h('button', { class: 'btn solid', type: 'button', onclick: function () { toggleJoin(c); render(); } }, 'Unirse'))),
+      h('section', { class: 'card' }, h('h3', null, 'Normas de la comunidad'), h('ul', { class: 'rules' }, RULES.map(function (r) { return h('li', null, r); }))),
+      h('section', { class: 'card' }, h('h3', null, 'Administradores'), c.admins.map(function (a) { return h('div', { class: 'admin-row' }, avatar(a), h('span', null, a), h('span', { class: 'badge' }, 'Admin')); })));
+  }
+
+  /* miembros */
+  function membersPanel(c) {
+    var idx = COMMUNITIES.indexOf(c), rot = POOL.slice(idx % POOL.length).concat(POOL.slice(0, idx % POOL.length));
+    var rest = rot.filter(function (n) { return c.admins.indexOf(n) < 0; });
+    var all = [[ME, 'Tú']].concat(c.admins.map(function (a, i) { return [a, i === 0 ? 'Admin' : 'Moderador']; })).concat(rest.map(function (n) { return [n, 'Miembro']; }));
+    var q = norm(state.memberQ.trim());
+    var rows = all.filter(function (m) { return !q || norm(m[0]).indexOf(q) > -1; });
+    return h('div', { class: 'stack' },
+      h('input', { id: 'memberQ', class: 'field', type: 'search', placeholder: 'Buscar miembros…', 'aria-label': 'Buscar miembros', value: state.memberQ, oninput: function (e) { state.memberQ = e.target.value; state.focus = 'memberQ'; render(); } }),
+      rows.length ? rows.map(function (m) {
+        var me = m[1] === 'Tú';
+        return h('div', { class: 'row' }, avatar(m[0]), h('div', { class: 'grow' }, h('b', null, m[0], ' ', h('span', { class: 'badge' }, m[1]))),
+          me ? null : [
+            h('button', { class: 'btn sm toggle', type: 'button', 'aria-pressed': String(!!state.following[m[0]]), onclick: function () { state.following[m[0]] = !state.following[m[0]]; render(); } }, state.following[m[0]] ? 'Siguiendo' : 'Seguir'),
+            h('button', { class: 'btn sm soft', type: 'button', onclick: function () { toast('Abriendo chat con ' + m[0]); } }, 'Mensaje')]);
+      }) : h('p', { class: 'empty' }, 'No encontramos a nadie con ese nombre.'));
+  }
+
+  /* eventos */
+  function eventsPanel(c) {
+    var strip = h('div', { class: 'strip' }, [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+      var d = addDays(TODAY, i), has = c.events.some(function (e) { return sameDay(e.date, d); }), sel = state.day && sameDay(state.day, d);
+      return h('button', { type: 'button', class: (has ? 'has ' : '') + (sel ? 'sel' : ''), 'aria-label': dayLabel(d) + (has ? ', hay eventos' : ''), 'aria-pressed': String(!!sel), onclick: function () { state.day = sel ? null : d; render(); } },
+        h('small', null, DSHORT[d.getDay()]), h('b', null, String(d.getDate())), h('i', { class: 'dot' }));
+    }));
+    var list = c.events.filter(function (e) { return !state.day || sameDay(e.date, state.day); }).sort(function (a, b) { return a.date - b.date || a.start.localeCompare(b.start); });
+    return h('div', { class: 'stack' }, strip,
+      state.day ? h('p', { class: 'when' }, 'Mostrando: ' + dayLabel(state.day) + ' · ', h('button', { class: 'link', type: 'button', onclick: function () { state.day = null; render(); } }, 'Quitar filtro')) : null,
+      list.length ? list.map(function (e) {
+        return h('article', { class: 'ev' }, dateBlock(e.date),
+          h('div', { class: 'grow' }, h('b', null, e.title), h('span', null, e.start + ' – ' + e.end + ' · ' + e.place), h('span', null, nfmt(e.att) + (e.att === 1 ? ' asistente' : ' asistentes'))),
+          h('button', { class: e.going ? 'btn sm toggle' : 'btn sm dark', type: 'button', 'aria-pressed': String(e.going), onclick: function () { e.going = !e.going; e.att += e.going ? 1 : -1; toast(e.going ? 'Asistirás: ' + e.title : 'Cancelaste tu asistencia'); render(); } }, e.going ? '✓ Asistirás' : 'Asistiré'));
+      }) : h('p', { class: 'empty' }, state.day ? 'No hay eventos ese día.' : 'Todavía no hay eventos. Cuando haya uno nuevo lo verás aquí.'));
+  }
+
+  /* archivos */
+  function filesPanel(c) {
+    var icons = { pdf: '📕', docx: '📘', xlsx: '📗', zip: '🗂️' };
+    return h('div', { class: 'stack' }, c.files.length ? c.files.map(function (f) {
+      var ext = f.name.split('.').pop().toLowerCase();
+      return h('div', { class: 'row' }, h('span', { class: 'fileicon', 'aria-hidden': 'true' }, icons[ext] || '📄'),
+        h('div', { class: 'grow' }, h('b', null, f.name), h('span', null, f.size + ' · ' + f.by + ' · ' + f.when)),
+        h('button', { class: 'btn sm', type: 'button', onclick: function () { toast('Descargando ' + f.name + ' (demo)'); } }, '⬇ Descargar'));
+    }) : h('p', { class: 'empty' }, 'Todavía no hay archivos en esta comunidad.'));
+  }
+
+  /* páginas personalizadas */
+  function pagePanel(pg) {
+    return h('section', { class: 'card' }, h('h3', null, pg.title), h('p', { class: 'post-text', style: 'margin:0' }, pg.body));
+  }
+
+  /* ajustes / gestor */
+  function settingsPanel(c) {
+    if (!state.manager) {
+      return h('section', { class: 'card' }, h('h3', null, '⚙ Gestor de la comunidad'),
+        h('p', { class: 'when' }, 'Cambia a la vista de gestor para administrar páginas, eventos, miembros y publicaciones.'),
+        h('button', { class: 'btn dark', type: 'button', onclick: function () { state.manager = true; toast('Ahora actúas como gestor de la comunidad'); render(); } }, 'Actuar como gestor de la comunidad'));
+    }
+    var mg = state.mg;
+    if (mg.name == null) mg.name = c.name;
+    if (mg.desc == null) mg.desc = c.desc;
+    var week = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return h('option', { value: String(i), selected: mg.eDay === i }, dayLabel(addDays(TODAY, i))); });
+    return h('div', { class: 'stack mgr' },
+      h('section', { class: 'card' },
+        h('div', { class: 'post-head' }, h('h3', { style: 'flex:1;margin:0' }, '⚙ Gestor de la comunidad ', h('span', { class: 'badge pink' }, 'Vista de gestor')),
+          h('button', { class: 'btn sm soft', type: 'button', onclick: function () { state.manager = false; toast('Vista de gestor desactivada'); render(); } }, 'Salir de la vista de gestor'))),
+      h('section', { class: 'card' }, h('h3', null, 'Detalles de la comunidad'),
+        h('label', { for: 'mgName' }, 'Nombre'), h('input', { id: 'mgName', class: 'field', type: 'text', value: mg.name, oninput: function (e) { mg.name = e.target.value; } }),
+        h('label', { for: 'mgDesc' }, 'Descripción'), h('textarea', { id: 'mgDesc', value: mg.desc, oninput: function (e) { mg.desc = e.target.value; } }),
+        h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn dark', type: 'button', onclick: function () { if (!mg.name.trim()) { toast('El nombre no puede quedar vacío'); return; } c.name = mg.name.trim(); c.desc = mg.desc.trim(); toast('Cambios guardados'); render(); } }, 'Guardar cambios'))),
+      h('section', { class: 'card' }, h('h3', null, 'Páginas'),
+        c.pages.map(function (p, i) { return h('div', { class: 'mgr-row' }, h('span', null, '📄 ' + p.title), h('button', { class: 'btn sm danger', type: 'button', onclick: function () { c.pages.splice(i, 1); toast('Página eliminada'); render(); } }, 'Eliminar')); }),
+        h('label', { for: 'mgPT' }, 'Título de la página'), h('input', { id: 'mgPT', class: 'field', type: 'text', value: mg.pTitle, oninput: function (e) { mg.pTitle = e.target.value; } }),
+        h('label', { for: 'mgPB' }, 'Contenido de la página'), h('textarea', { id: 'mgPB', value: mg.pBody, oninput: function (e) { mg.pBody = e.target.value; } }),
+        h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn', type: 'button', onclick: function () { if (!mg.pTitle.trim()) { toast('Escribe un título para la página'); return; } c.pages.push({ id: uid(), title: mg.pTitle.trim(), body: mg.pBody.trim() }); mg.pTitle = ''; mg.pBody = ''; toast('Página añadida'); render(); } }, '＋ Añadir página'))),
+      h('section', { class: 'card' }, h('h3', null, 'Eventos'),
+        c.events.map(function (e, i) { return h('div', { class: 'mgr-row' }, h('span', null, '📅 ' + e.title + ' · ' + e.start), h('button', { class: 'btn sm danger', type: 'button', onclick: function () { c.events.splice(i, 1); toast('Evento eliminado'); render(); } }, 'Eliminar')); }),
+        h('label', { for: 'mgET' }, 'Título del evento'), h('input', { id: 'mgET', class: 'field', type: 'text', value: mg.eTitle, oninput: function (e) { mg.eTitle = e.target.value; } }),
+        h('div', { class: 'two' },
+          h('div', null, h('label', { for: 'mgED' }, 'Día'), h('select', { id: 'mgED', class: 'field', onchange: function (e) { mg.eDay = parseInt(e.target.value, 10); } }, week)),
+          h('div', null, h('label', { for: 'mgEH' }, 'Hora de inicio'), h('input', { id: 'mgEH', class: 'field', type: 'time', value: mg.eTime, oninput: function (e) { mg.eTime = e.target.value; } })),
+          h('div', null, h('label', { for: 'mgEP' }, 'Lugar'), h('input', { id: 'mgEP', class: 'field', type: 'text', placeholder: 'En línea', value: mg.ePlace, oninput: function (e) { mg.ePlace = e.target.value; } }))),
+        h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn', type: 'button', onclick: function () {
+          if (!mg.eTitle.trim()) { toast('Escribe un título para el evento'); return; }
+          var s = mg.eTime || '10:00', hh = parseInt(s.slice(0, 2), 10), endH = String((hh + 1) % 24).padStart(2, '0') + s.slice(2);
+          c.events.push(ev(mg.eTitle.trim(), mg.eDay, s, endH, mg.ePlace.trim() || 'En línea', 0));
+          mg.eTitle = ''; mg.ePlace = ''; toast('Evento añadido'); render();
+        } }, '＋ Añadir evento'))));
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
