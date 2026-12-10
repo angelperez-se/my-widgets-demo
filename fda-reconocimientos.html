@@ -273,6 +273,38 @@
     from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
+  /* ---------- Responsive ----------
+     Teléfono (< 440px): idéntico al diseño original, una columna, 4 recientes.
+     Intermedio (≥ 440px): la tarjeta ocupa todo el ancho, valores en una sola fila.
+     Desktop (≥ 680px): dos columnas — formulario a la izquierda, reconocimientos recientes a la derecha. */
+  .feed-item:nth-child(n+5) { display: none; }
+
+  @media (min-width: 440px) {
+    .card { max-width: none; }
+    .values-grid { grid-template-columns: repeat(4, 1fr); }
+    .value-btn:last-child:nth-child(odd) { grid-column: auto; }
+    .feed-item .feed-message { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  }
+
+  @media (min-width: 680px) {
+    .card { max-width: 1040px; padding: 22px 26px 24px; }
+    .title { font-size: 18px; }
+    .points-badge { font-size: 12.5px; padding: 7px 14px; }
+    .header-row { margin-bottom: 18px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    textarea.message-input { min-height: 150px; font-size: 14.5px; }
+    .submit-btn { font-size: 16px; padding: 14px 0; }
+    .feed-section { margin-top: 0; padding: 0 0 0 32px; border-top: none; border-left: 1px solid var(--border); }
+    .feed-title { font-size: 12.5px; margin-bottom: 12px; }
+    .feed-list { gap: 14px; }
+    .feed-item { gap: 10px; }
+    .feed-item img { width: 32px; height: 32px; }
+    .feed-item .feed-names { font-size: 13.5px; }
+    .feed-item .feed-time-inline { font-size: 12px; white-space: nowrap; }
+    .feed-item .feed-message { font-size: 12.5px; }
+    .feed-item:nth-child(n+5) { display: flex; }
+  }
 </style>
 </head>
 <body>
@@ -283,6 +315,9 @@
     <div class="title">🏆 Dar un reconocimiento</div>
     <div class="points-badge" id="pointsBadge">250 pts disponibles</div>
   </div>
+
+  <div class="layout">
+  <div class="col-main">
 
   <div class="form-view" id="formView">
 
@@ -322,10 +357,14 @@
     <button class="again-btn" id="againBtn">Dar otro reconocimiento</button>
   </div>
 
+  </div><!-- /col-main -->
+
   <div class="feed-section">
     <div class="feed-title">Reconocimientos recientes</div>
     <div class="feed-list" id="feedList"></div>
   </div>
+
+  </div><!-- /layout -->
 
 </div>
 
@@ -420,7 +459,10 @@
     { name: "María López", target: "Jorge Ramírez", value: "servicio", points: 5, time: "hace 2 h", message: "Gracias por atender con calma a un cliente que llegó con urgencia" },
     { name: "Diego Morales", target: "Ana Torres", value: "equipo", points: 5, time: "hace 5 h", message: "Gracias por cubrir mi turno y apoyar al equipo cuando más se necesitaba" },
     { name: "Mariana Ríos", target: "Alejandra González", value: "crecimiento", points: 5, time: "ayer", message: "Gracias por aprender tan rápido el protocolo de servicio en tu primera semana" },
-    { name: "Ana Torres", target: "Laura Fernández", value: "cuidado", points: 5, time: "hace 2 días", message: "Gracias por el cuidado con el que recibes a cada persona nueva en la sucursal" }
+    { name: "Ana Torres", target: "Laura Fernández", value: "cuidado", points: 5, time: "hace 2 días", message: "Gracias por el cuidado con el que recibes a cada persona nueva en la sucursal" },
+    // Los 2 siguientes solo se ven en desktop (en teléfono se muestran los 4 más recientes)
+    { name: "Jorge Ramírez", target: "Mariana Ríos", value: "equipo", points: 5, time: "hace 3 días", message: "Gracias por acompañar a todo el equipo durante la jornada de salud" },
+    { name: "Laura Fernández", target: "Diego Morales", value: "servicio", points: 5, time: "hace 4 días", message: "Gracias por resolver a tiempo el pedido urgente de una sucursal" }
   ];
 
   function renderFeedItem(item, isNew) {
@@ -540,7 +582,7 @@
     INITIAL_FEED.unshift({ name: "Tú", target: selectedPerson.name, value: selectedValue, points: POINTS_TO_GIVE, time: "ahora", message: messageInput.value.trim() });
     const newItem = renderFeedItem(INITIAL_FEED[0], true);
     feedList.insertBefore(newItem, feedList.firstChild);
-    if (feedList.children.length > 4) {
+    if (feedList.children.length > 6) {
       feedList.removeChild(feedList.lastChild);
     }
 
