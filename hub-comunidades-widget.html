@@ -230,7 +230,7 @@ textarea { min-height: 54px; }
 
   /* Portadas: una imagen por comunidad con el nombre comunidad-<id>.png (por ejemplo comunidad-cafe.png),
      alojada en GitHub Pages. Si la imagen no existe se muestra un degradado con el emoji de la comunidad. */
-  var ASSET_BASE = 'https://angelperez-se.github.io/my-widgets-demo/assets/comunidades/';
+  var ASSET_BASE = 'https://angelperez-se.github.io/my-widgets-demo/';
   var ME = 'Mariana';
 
   var MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -272,6 +272,8 @@ textarea { min-height: 54px; }
   function C(id, emoji, name, cat, members, joined, hue, desc, x) {
     x = x || {};
     var posts = (x.posts || []).concat(generic());
+    var cap = Math.max(2, Math.round(members * 0.4));
+    posts.forEach(function (p) { p.likes = Math.min(p.likes, cap); });
     var pages = [{ id: uid(), title: 'Primeros pasos', body: '1. Preséntate en el feed.\n2. Consulta la pestaña Eventos para ver lo que sigue.\n3. Descarga el material de bienvenida en Archivos.' }];
     return {
       id: id, emoji: emoji, name: name, cat: cat, members: members, joined: joined, hue: hue, desc: desc, seg: x.seg || '',
@@ -281,165 +283,165 @@ textarea { min-height: 54px; }
   }
 
   var COMMUNITIES = [
-    C('cafe', '☕', 'Amantes del café', 'comida', 1240, true, 28,
+    C('cafe', '☕', 'Amantes del café', 'comida', 86, true, 28,
       'Cafés de especialidad, métodos de preparación, cafeterías que valen la pena y el termo que nunca puede faltar.', {
         posts: [
-          post('Paola', 'hace 3 días', '¡Bienvenidos, amantes del café! Aquí compartimos métodos de preparación, granos que valen la pena y las mejores cafeterías de la ciudad. Preséntate abajo y cuéntanos cómo tomas tu café.', { pin: true, type: 'debate', likes: 142, comments: [['Chuy', 'Americano sin azúcar, a las 7 am y sin hablarme antes. ☕', 'hace 3 días'], ['Fernanda', 'Cold brew todo el año. Sí, incluso en diciembre.', 'hace 2 días']] }),
-          post('Ricardo', 'hace 5 horas', '¿Cómo preparan su café en casa?', { type: 'poll', likes: 38, poll: [['Cafetera de goteo', 118], ['Prensa francesa', 97], ['Moka', 63], ['V60 o Chemex', 48]], comments: [['Memo', 'Moka de toda la vida, con su sonidito al final.', 'hace 4 horas']] }),
-          post('Marisol', 'ayer', '¿Qué cafetería recomiendan por su zona? Cuéntennos qué piden.', { type: 'debate', likes: 64, comments: [['Citlali', 'Una de barrio con café de Chiapas y pan recién hecho. Pidan el capuchino.', 'ayer'], ['Beto', 'En el centro hay una que tuesta ahí mismo. Se huele desde la esquina.', 'ayer'], ['Karla', 'Si tienen café de olla, mejor todavía.', 'ayer']] }),
-          post('Paola', 'anteayer', 'Resumen: gracias a quienes vinieron a la cata de café de origen. Ya subimos la guía de métodos de preparación y las notas de cata a Archivos.', { type: 'announce', likes: 96, comments: [['Rodrigo', '¡Qué buena cata! Quiero otra de café de Oaxaca.', 'anteayer']] })
+          post('Paola', 'hace 3 días', '¡Bienvenidos, amantes del café! Aquí compartimos métodos de preparación, granos que valen la pena y las mejores cafeterías de la ciudad. Preséntate abajo y cuéntanos cómo tomas tu café.', { pin: true, type: 'debate', likes: 10, comments: [['Chuy', 'Americano sin azúcar, a las 7 am y sin hablarme antes. ☕', 'hace 3 días'], ['Fernanda', 'Cold brew todo el año. Sí, incluso en diciembre.', 'hace 2 días']] }),
+          post('Ricardo', 'hace 5 horas', '¿Cómo preparan su café en casa?', { type: 'poll', likes: 3, poll: [['Cafetera de goteo', 8], ['Prensa francesa', 7], ['Moka', 4], ['V60 o Chemex', 3]], comments: [['Memo', 'Moka de toda la vida, con su sonidito al final.', 'hace 4 horas']] }),
+          post('Marisol', 'ayer', '¿Qué cafetería recomiendan por su zona? Cuéntennos qué piden.', { type: 'debate', likes: 4, comments: [['Citlali', 'Una de barrio con café de Chiapas y pan recién hecho. Pidan el capuchino.', 'ayer'], ['Beto', 'En el centro hay una que tuesta ahí mismo. Se huele desde la esquina.', 'ayer'], ['Karla', 'Si tienen café de olla, mejor todavía.', 'ayer']] }),
+          post('Paola', 'anteayer', 'Resumen: gracias a quienes vinieron a la cata de café de origen. Ya subimos la guía de métodos de preparación y las notas de cata a Archivos.', { type: 'announce', likes: 7, comments: [['Rodrigo', '¡Qué buena cata! Quiero otra de café de Oaxaca.', 'anteayer']] })
         ],
         events: [
-          ev('Cata de café de origen: Chiapas y Oaxaca', 0, '15:00', '16:00', 'En línea', 212),
-          ev('Taller de latte art para principiantes', 2, '10:30', '11:30', 'Cafetería del centro', 36),
-          ev('Plática: del grano a la taza', 4, '13:00', '14:00', 'En línea', 178),
-          ev('Intercambio de granos', 6, '09:00', '09:45', 'Cafetería del centro', 94)
+          ev('Cata de café de origen: Chiapas y Oaxaca', 0, '15:00', '16:00', 'En línea', 15),
+          ev('Taller de latte art para principiantes', 2, '10:30', '11:30', 'Cafetería del centro', 6),
+          ev('Plática: del grano a la taza', 4, '13:00', '14:00', 'En línea', 12),
+          ev('Intercambio de granos', 6, '09:00', '09:45', 'Cafetería del centro', 7)
         ],
         files: [file('Guia_Metodos_de_Preparacion.pdf', '640 KB', 'Paola', 'hace 3 días'), file('Notas_de_Cata_Chiapas.pdf', '310 KB', 'Fernanda', 'hace 5 días'), file('Mapa_de_Cafeterias.pdf', '1.2 MB', 'Paola', 'ayer'), file('Tabla_Molienda_y_Tiempos.docx', '180 KB', 'Ricardo', 'hace 4 días'), file('Fotos_Cata_de_Origen.zip', '48 MB', 'Yaneli', 'anteayer')]
       }),
-    C('running', '🏃', 'Club de running', 'deportes', 780, true, 12,
+    C('running', '🏃', 'Club de running', 'deportes', 52, true, 12,
       'Salidas semanales, carreras en grupo y planes de entrenamiento para cualquier ritmo, del primer 5K al medio maratón.', {
         admins: ['Fernanda', 'Iván'],
         posts: [
-          post('Fernanda', 'hace 5 días', 'Salimos los domingos temprano. Todos los ritmos son bienvenidos y nadie se queda atrás.', { pin: true, type: 'announce', likes: 62 }),
-          post('Iván', 'hace 9 horas', '¿Qué distancia quieren para el reto de enero?', { type: 'poll', likes: 30, poll: [['5K', 64], ['10K', 49], ['21K', 17]] }),
-          post('Lupita', 'ayer', 'Tips para correr con calor: ¿cómo se hidratan antes y durante la salida?', { type: 'debate', likes: 35, comments: [['Fernanda', 'Agua desde la noche anterior y salir antes de las 7. Cambia mucho.', 'ayer']] })
+          post('Fernanda', 'hace 5 días', 'Salimos los domingos temprano. Todos los ritmos son bienvenidos y nadie se queda atrás.', { pin: true, type: 'announce', likes: 4 }),
+          post('Iván', 'hace 9 horas', '¿Qué distancia quieren para el reto de enero?', { type: 'poll', likes: 2, poll: [['5K', 4], ['10K', 3], ['21K', 1]] }),
+          post('Lupita', 'ayer', 'Tips para correr con calor: ¿cómo se hidratan antes y durante la salida?', { type: 'debate', likes: 2, comments: [['Fernanda', 'Agua desde la noche anterior y salir antes de las 7. Cambia mucho.', 'ayer']] })
         ],
-        events: [ev('Salida dominical en el parque', 3, '07:00', '08:30', 'Parque de la zona', 41), ev('Plan 5K: arranque', 6, '19:00', '19:45', 'En línea', 55), ev('Carrera de fin de año', 17, '08:00', '10:00', 'Por confirmar', 38)],
+        events: [ev('Salida dominical en el parque', 3, '07:00', '08:30', 'Parque de la zona', 6), ev('Plan 5K: arranque', 6, '19:00', '19:45', 'En línea', 6), ev('Carrera de fin de año', 17, '08:00', '10:00', 'Por confirmar', 6)],
         files: [file('Plan_5K_8_semanas.pdf', '320 KB', 'Fernanda', 'hace 5 días'), file('Calendario_de_Carreras_2027.pdf', '260 KB', 'Iván', 'hace 3 días')]
       }),
-    C('futbol', '⚽', 'Club de fútbol ' + CIUDAD, 'deportes', 1120, false, 130,
+    C('futbol', '⚽', 'Club de fútbol ' + CIUDAD, 'deportes', 41, false, 130,
       'Retas de los sábados, torneo interno y pronóstico de la jornada. Todos los niveles: del que juega de portero por obligación al crack.', {
         seg: 'Visible solo para ' + CIUDAD, admins: ['Chuy', 'Memo'],
         posts: [
-          post('Chuy', 'hace 2 días', 'Reta todos los sábados a las 8:00 am. Lleven su playera, agua y ganas. Si es su primera vez, avisen aquí para armar equipos parejos.', { pin: true, type: 'announce', likes: 75 }),
-          post('Memo', 'hace 7 horas', '¿Dónde jugamos el torneo del próximo mes?', { type: 'poll', likes: 29, poll: [['Cancha sintética del parque', 41], ['Canchas del club deportivo', 28]] }),
-          post('Beto', 'ayer', '¿Quién gana el clásico este fin de semana? Pronósticos sin groserías 😅', { type: 'debate', likes: 58, comments: [['Chuy', 'Yo no apuesto, pero ya me tocó perder la quiniela dos veces.', 'ayer'], ['Karla', 'Prometo no presumir si gana mi equipo. Bueno, no mucho.', 'ayer']] })
+          post('Chuy', 'hace 2 días', 'Reta todos los sábados a las 8:00 am. Lleven su playera, agua y ganas. Si es su primera vez, avisen aquí para armar equipos parejos.', { pin: true, type: 'announce', likes: 3 }),
+          post('Memo', 'hace 7 horas', '¿Dónde jugamos el torneo del próximo mes?', { type: 'poll', likes: 2, poll: [['Cancha sintética del parque', 2], ['Canchas del club deportivo', 1]] }),
+          post('Beto', 'ayer', '¿Quién gana el clásico este fin de semana? Pronósticos sin groserías 😅', { type: 'debate', likes: 2, comments: [['Chuy', 'Yo no apuesto, pero ya me tocó perder la quiniela dos veces.', 'ayer'], ['Karla', 'Prometo no presumir si gana mi equipo. Bueno, no mucho.', 'ayer']] })
         ],
-        events: [ev('Reta de los sábados', 2, '08:00', '10:00', 'Cancha sintética del parque', 24), ev('Junta del torneo interno', 5, '18:30', '19:00', 'En línea', 31), ev('Reta de los sábados', 9, '08:00', '10:00', 'Cancha sintética del parque', 22)],
+        events: [ev('Reta de los sábados', 2, '08:00', '10:00', 'Cancha sintética del parque', 6), ev('Junta del torneo interno', 5, '18:30', '19:00', 'En línea', 6), ev('Reta de los sábados', 9, '08:00', '10:00', 'Cancha sintética del parque', 6)],
         files: [file('Reglamento_Torneo.pdf', '180 KB', 'Memo', 'hace 1 semana'), file('Rol_de_Partidos.xlsx', '64 KB', 'Chuy', 'hace 2 días')]
       }),
-    C('lectura', '📚', 'Club de lectura', 'aficiones', 540, false, 285,
+    C('lectura', '📚', 'Club de lectura', 'aficiones', 38, false, 285,
       'Un libro al mes, café y buena plática. Recomendaciones, reseñas y la lectura del mes para quienes aman leer.', {
         admins: ['Citlali', 'Marisol'],
         posts: [
-          post('Citlali', 'hace 1 semana', 'Bienvenidos al club. Cada mes votamos un libro y nos juntamos en línea a platicar. Sin tareas ni presión.', { pin: true, type: 'announce', likes: 47 }),
-          post('Marisol', 'hace 10 horas', 'Libro de enero: ¿cuál votamos?', { type: 'poll', likes: 26, poll: [['Pedro Páramo (Juan Rulfo)', 58], ['Como agua para chocolate (Laura Esquivel)', 71], ['El laberinto de la soledad (Octavio Paz)', 29]] }),
-          post('Daniela', 'ayer', 'Recomendación rápida: ¿qué libro los hizo reír hasta en el camión de regreso a casa?', { type: 'debate', likes: 33, comments: [['Citlali', 'Voy anotando sus recomendaciones para la lista de 2027. ¡Sigan compartiendo!', 'ayer']] })
+          post('Citlali', 'hace 1 semana', 'Bienvenidos al club. Cada mes votamos un libro y nos juntamos en línea a platicar. Sin tareas ni presión.', { pin: true, type: 'announce', likes: 3 }),
+          post('Marisol', 'hace 10 horas', 'Libro de enero: ¿cuál votamos?', { type: 'poll', likes: 2, poll: [['Pedro Páramo (Juan Rulfo)', 4], ['Como agua para chocolate (Laura Esquivel)', 5], ['El laberinto de la soledad (Octavio Paz)', 2]] }),
+          post('Daniela', 'ayer', 'Recomendación rápida: ¿qué libro los hizo reír hasta en el camión de regreso a casa?', { type: 'debate', likes: 2, comments: [['Citlali', 'Voy anotando sus recomendaciones para la lista de 2027. ¡Sigan compartiendo!', 'ayer']] })
         ],
-        events: [ev('Charla del libro del mes', 8, '19:00', '20:00', 'En línea', 46), ev('Intercambio navideño de libros', 3, '14:00', '15:00', 'Cafetería del centro', 18)],
+        events: [ev('Charla del libro del mes', 8, '19:00', '20:00', 'En línea', 6), ev('Intercambio navideño de libros', 3, '14:00', '15:00', 'Cafetería del centro', 6)],
         files: [file('Lista_de_Lecturas_2027.pdf', '140 KB', 'Citlali', 'hace 1 semana')]
       }),
-    C('carpooling', '🚗', 'Carpooling y rutas compartidas', 'dia', 2090, false, 200,
+    C('carpooling', '🚗', 'Carpooling y rutas compartidas', 'dia', 164, false, 200,
       'Comparte el auto, ahorra en gasolina y llega más relajado. Rutas por zona y horarios para ir y volver juntos.', {
         seg: 'Visible por ciudad', admins: ['Ricardo', 'Iván'],
         posts: [
-          post('Ricardo', 'hace 1 semana', 'Aquí coordinamos rutas compartidas. Publica tu zona, tu horario y cuántos lugares tienes. Todos ponemos para la gasolina y todos llegamos más relajados.', { pin: true, type: 'announce', likes: 88 }),
-          post('Memo', 'hace 3 horas', '¿Qué horario de salida les acomoda más?', { type: 'poll', likes: 40, poll: [['6:30 a 7:30', 84], ['7:30 a 8:30', 131], ['Salida flexible', 47]] }),
-          post('Daniela', 'ayer', 'Tip de convivencia: ¿cómo se ponen de acuerdo para dividir gasolina y casetas?', { type: 'debate', likes: 53, comments: [['Iván', 'Una nota compartida con la cuenta del mes. Simple y sin pleitos.', 'ayer'], ['Karla', 'Rolamos el coche y cada quien pone la gasolina de su semana.', 'ayer']] })
+          post('Ricardo', 'hace 1 semana', 'Aquí coordinamos rutas compartidas. Publica tu zona, tu horario y cuántos lugares tienes. Todos ponemos para la gasolina y todos llegamos más relajados.', { pin: true, type: 'announce', likes: 7 }),
+          post('Memo', 'hace 3 horas', '¿Qué horario de salida les acomoda más?', { type: 'poll', likes: 3, poll: [['6:30 a 7:30', 7], ['7:30 a 8:30', 10], ['Salida flexible', 4]] }),
+          post('Daniela', 'ayer', 'Tip de convivencia: ¿cómo se ponen de acuerdo para dividir gasolina y casetas?', { type: 'debate', likes: 4, comments: [['Iván', 'Una nota compartida con la cuenta del mes. Simple y sin pleitos.', 'ayer'], ['Karla', 'Rolamos el coche y cada quien pone la gasolina de su semana.', 'ayer']] })
         ],
-        events: [ev('Junta de rutas: arma tu grupo', 2, '12:00', '12:30', 'En línea', 64), ev('Reglas de oro del carpooling', 5, '13:00', '13:30', 'En línea', 48)],
+        events: [ev('Junta de rutas: arma tu grupo', 2, '12:00', '12:30', 'En línea', 6), ev('Reglas de oro del carpooling', 5, '13:00', '13:30', 'En línea', 6)],
         files: [file('Mapa_de_Rutas_por_Zona.pdf', '1.1 MB', 'Ricardo', 'hace 1 semana'), file('Acuerdo_de_Convivencia.docx', '72 KB', 'Iván', 'hace 5 días')]
       }),
-    C('mercadito', '🛍️', 'Mercadito interno', 'dia', 3150, false, 330,
+    C('mercadito', '🛍️', 'Mercadito interno', 'dia', 238, false, 330,
       'Compra, vende o regala lo que ya no usas: ropa, libros, juguetes, muebles y hasta ese postre casero que sí se vende.', {
         admins: ['Yaneli', 'Toño'],
         posts: [
-          post('Yaneli', 'hace 5 días', 'Reglas del mercadito: fotos claras, precio visible y trato amable. Cada quien entrega en persona y en un lugar seguro.', { pin: true, type: 'announce', likes: 120 }),
-          post('Toño', 'hace 8 horas', '¿Qué compraron o vendieron aquí que les cambió la vida? Cuenten.', { type: 'debate', likes: 61, comments: [['Lupita', 'Compré una bici casi nueva a mitad de precio. Ya rodamos los domingos.', 'hace 7 horas'], ['Memo', 'Vendí mi consola vieja y compré la nueva. Todos ganamos.', 'hace 5 horas']] }),
-          post('Marisol', 'ayer', '¿Hacemos un mercadito presencial de fin de año?', { type: 'poll', likes: 57, poll: [['Sí, con puestos de comida', 109], ['Sí, solo trueque', 64], ['Mejor seguimos en línea', 22]] }),
-          post('Yaneli', 'anteayer', 'Recordatorio: si ya vendieron un artículo, márquenlo como vendido para evitar mensajes de más. ¡Gracias!', { type: 'announce', likes: 44 })
+          post('Yaneli', 'hace 5 días', 'Reglas del mercadito: fotos claras, precio visible y trato amable. Cada quien entrega en persona y en un lugar seguro.', { pin: true, type: 'announce', likes: 9 }),
+          post('Toño', 'hace 8 horas', '¿Qué compraron o vendieron aquí que les cambió la vida? Cuenten.', { type: 'debate', likes: 5, comments: [['Lupita', 'Compré una bici casi nueva a mitad de precio. Ya rodamos los domingos.', 'hace 7 horas'], ['Memo', 'Vendí mi consola vieja y compré la nueva. Todos ganamos.', 'hace 5 horas']] }),
+          post('Marisol', 'ayer', '¿Hacemos un mercadito presencial de fin de año?', { type: 'poll', likes: 4, poll: [['Sí, con puestos de comida', 8], ['Sí, solo trueque', 5], ['Mejor seguimos en línea', 2]] }),
+          post('Yaneli', 'anteayer', 'Recordatorio: si ya vendieron un artículo, márquenlo como vendido para evitar mensajes de más. ¡Gracias!', { type: 'announce', likes: 3 })
         ],
-        events: [ev('Mercadito navideño presencial', 6, '12:00', '15:00', 'Patio central', 150), ev('Taller: cómo tomar buenas fotos para vender', 3, '16:00', '16:45', 'En línea', 70)],
+        events: [ev('Mercadito navideño presencial', 6, '12:00', '15:00', 'Patio central', 11), ev('Taller: cómo tomar buenas fotos para vender', 3, '16:00', '16:45', 'En línea', 6)],
         files: [file('Guia_Para_Vender_Seguro.pdf', '420 KB', 'Yaneli', 'hace 5 días'), file('Tabla_de_Precios_Sugeridos.xlsx', '58 KB', 'Toño', 'hace 3 días')]
       }),
-    C('natacion', '🏊', 'Grupo de natación', 'deportes', 410, false, 190,
+    C('natacion', '🏊', 'Grupo de natación', 'deportes', 24, false, 190,
       'Nado en grupo, técnica y retos para quienes empiezan y para quienes ya cuentan vueltas. Carriles para todos los niveles.', {
         admins: ['Fernanda', 'Lupita'],
         posts: [
-          post('Fernanda', 'hace 4 días', 'Nadamos martes y jueves temprano. Hay carriles para quienes empiezan y para quienes ya cuentan vueltas.', { pin: true, type: 'announce', likes: 36 }),
-          post('Iván', 'hace 6 horas', '¿Qué horario prefieren para nadar?', { type: 'poll', likes: 18, poll: [['6:00 am', 33], ['7:00 pm', 58], ['Sábado por la mañana', 41]] }),
-          post('Lupita', 'ayer', 'Tips para respirar mejor al nadar: ¿qué les funcionó?', { type: 'debate', likes: 25, comments: [['Fernanda', 'Exhalar siempre bajo el agua. Me cambió la respiración por completo.', 'ayer']] })
+          post('Fernanda', 'hace 4 días', 'Nadamos martes y jueves temprano. Hay carriles para quienes empiezan y para quienes ya cuentan vueltas.', { pin: true, type: 'announce', likes: 2 }),
+          post('Iván', 'hace 6 horas', '¿Qué horario prefieren para nadar?', { type: 'poll', likes: 2, poll: [['6:00 am', 2], ['7:00 pm', 3], ['Sábado por la mañana', 2]] }),
+          post('Lupita', 'ayer', 'Tips para respirar mejor al nadar: ¿qué les funcionó?', { type: 'debate', likes: 2, comments: [['Fernanda', 'Exhalar siempre bajo el agua. Me cambió la respiración por completo.', 'ayer']] })
         ],
-        events: [ev('Nado en grupo', 1, '06:30', '07:30', 'Alberca del club deportivo', 18), ev('Clínica de técnica de crol', 6, '19:00', '20:00', 'Alberca del club deportivo', 24)],
+        events: [ev('Nado en grupo', 1, '06:30', '07:30', 'Alberca del club deportivo', 6), ev('Clínica de técnica de crol', 6, '19:00', '20:00', 'Alberca del club deportivo', 6)],
         files: [file('Rutina_Principiantes.pdf', '210 KB', 'Fernanda', 'hace 4 días')]
       }),
-    C('cocina', '🌮', 'Recetario de la banda', 'comida', 1180, false, 25,
+    C('cocina', '🌮', 'Recetario de la banda', 'comida', 77, false, 25,
       'Recetas de la abuela, antojitos de la esquina y el lunch que todos quieren probar. Comparte tu sazón con la banda.', {
         admins: ['Lupita', 'Chuy'],
         posts: [
-          post('Lupita', 'hace 4 días', 'Comparte tu receta con foto y lista de ingredientes. Se vale presumir.', { pin: true, type: 'announce', likes: 84 }),
-          post('Chuy', 'hace 5 horas', '¿Salsa verde o salsa roja?', { type: 'poll', likes: 58, poll: [['Verde', 133], ['Roja', 121], ['Las dos, y con habanero', 76]] }),
-          post('Marisol', 'ayer', 'Lunch para llevar: ¿qué preparan que no se vea triste al salir del microondas?', { type: 'debate', likes: 49, comments: [['Citlali', 'Chilaquiles en tupper separado: la salsa va aparte.', 'ayer']] })
+          post('Lupita', 'hace 4 días', 'Comparte tu receta con foto y lista de ingredientes. Se vale presumir.', { pin: true, type: 'announce', likes: 5 }),
+          post('Chuy', 'hace 5 horas', '¿Salsa verde o salsa roja?', { type: 'poll', likes: 4, poll: [['Verde', 9], ['Roja', 8], ['Las dos, y con habanero', 5]] }),
+          post('Marisol', 'ayer', 'Lunch para llevar: ¿qué preparan que no se vea triste al salir del microondas?', { type: 'debate', likes: 3, comments: [['Citlali', 'Chilaquiles en tupper separado: la salsa va aparte.', 'ayer']] })
         ],
-        events: [ev('Cocina en vivo: tamales para la posada', 5, '17:00', '18:00', 'En línea', 140), ev('Intercambio de recetas', 11, '13:00', '14:00', 'En línea', 52)],
+        events: [ev('Cocina en vivo: tamales para la posada', 5, '17:00', '18:00', 'En línea', 9), ev('Intercambio de recetas', 11, '13:00', '14:00', 'En línea', 6)],
         files: [file('Recetario_Colaborativo.pdf', '2.4 MB', 'Lupita', 'hace 1 semana')]
       }),
-    C('mascotas', '🐶', 'Perrhijos y gatitos', 'dia', 1460, false, 45,
+    C('mascotas', '🐶', 'Perrhijos y gatitos', 'dia', 133, false, 45,
       'Perros, gatos y algún perico muy serio de vez en cuando. Las fotos se agradecen mucho.', {
         admins: ['Karla', 'Daniela'],
         posts: [
-          post('Karla', 'hace 6 días', 'Regla de oro: mínimo una foto de tu mascota por semana. 🐾', { pin: true, type: 'announce', likes: 120 }),
-          post('Beto', 'hace 6 horas', '¿Cómo se llama su mascota y por qué? Los nombres más creativos se llevan la fama.', { type: 'debate', likes: 77, comments: [['Fernanda', 'Mi gata se llama Tortilla. Es redonda y calientita.', 'hace 5 horas'], ['Chuy', 'Mi perro es «Rayado». Ya se imaginan por qué.', 'hace 4 horas']] }),
-          post('Daniela', 'ayer', 'Perros vs. gatos: ¿quién gana en esta comunidad?', { type: 'poll', likes: 64, poll: [['Team perro', 142], ['Team gato', 97], ['Los dos, no me hagan elegir', 188]] })
+          post('Karla', 'hace 6 días', 'Regla de oro: mínimo una foto de tu mascota por semana. 🐾', { pin: true, type: 'announce', likes: 11 }),
+          post('Beto', 'hace 6 horas', '¿Cómo se llama su mascota y por qué? Los nombres más creativos se llevan la fama.', { type: 'debate', likes: 7, comments: [['Fernanda', 'Mi gata se llama Tortilla. Es redonda y calientita.', 'hace 5 horas'], ['Chuy', 'Mi perro es «Rayado». Ya se imaginan por qué.', 'hace 4 horas']] }),
+          post('Daniela', 'ayer', 'Perros vs. gatos: ¿quién gana en esta comunidad?', { type: 'poll', likes: 6, poll: [['Team perro', 13], ['Team gato', 9], ['Los dos, no me hagan elegir', 17]] })
         ],
-        events: [ev('Concurso de fotos de mascotas', 5, '12:00', '13:00', 'En línea', 96), ev('Charla: adopción responsable', 10, '17:00', '18:00', 'En línea', 61)],
+        events: [ev('Concurso de fotos de mascotas', 5, '12:00', '13:00', 'En línea', 9), ev('Charla: adopción responsable', 10, '17:00', '18:00', 'En línea', 6)],
         files: [file('Guia_Adopcion_Responsable.pdf', '600 KB', 'Daniela', 'hace 1 semana')]
       }),
-    C('posadas', '🎄', 'Posadas y fiestas', 'dia', 2670, false, 350,
+    C('posadas', '🎄', 'Posadas y fiestas', 'dia', 152, false, 350,
       'Ideas para organizar posadas: ponche, piñatas, intercambios y juegos. Que no falte nada en las fiestas de fin de año.', {
         admins: ['Yaneli', 'Paola'],
         posts: [
-          post('Yaneli', 'hace 2 días', '¡Ya es temporada de posadas! Compartan fotos, ideas de intercambio y presupuestos accesibles. Eso sí: nadie sin su ponche.', { pin: true, type: 'announce', likes: 188 }),
-          post('Toño', 'hace 4 horas', '¿Qué no puede faltar en la posada?', { type: 'poll', likes: 71, poll: [['Ponche calientito', 88], ['Piñata', 79], ['Intercambio de regalos', 102], ['Tamales', 134]] }),
-          post('Lupita', 'ayer', '¿Cuál es su canción o villancico infaltable de la posada?', { type: 'debate', likes: 52, comments: [['Memo', '«Los peces en el río», sin discusión.', 'ayer']] }),
-          post('Paola', 'hace 3 días', 'Recordatorio: confirmen asistencia en el evento y avisen con tiempo qué platillo llevan. Así no terminamos con diez ensaladas de manzana.', { type: 'announce', likes: 40 })
+          post('Yaneli', 'hace 2 días', '¡Ya es temporada de posadas! Compartan fotos, ideas de intercambio y presupuestos accesibles. Eso sí: nadie sin su ponche.', { pin: true, type: 'announce', likes: 11 }),
+          post('Toño', 'hace 4 horas', '¿Qué no puede faltar en la posada?', { type: 'poll', likes: 4, poll: [['Ponche calientito', 5], ['Piñata', 4], ['Intercambio de regalos', 6], ['Tamales', 8]] }),
+          post('Lupita', 'ayer', '¿Cuál es su canción o villancico infaltable de la posada?', { type: 'debate', likes: 3, comments: [['Memo', '«Los peces en el río», sin discusión.', 'ayer']] }),
+          post('Paola', 'hace 3 días', 'Recordatorio: confirmen asistencia en el evento y avisen con tiempo qué platillo llevan. Así no terminamos con diez ensaladas de manzana.', { type: 'announce', likes: 2 })
         ],
-        events: [ev('Taller de piñatas', 4, '17:00', '18:00', 'En línea', 83), ev('Cocina en vivo: ponche y tamales', 6, '16:00', '17:00', 'En línea', 120), ev('Concurso de nacimientos', 7, '12:00', '13:00', 'En línea', 64)],
+        events: [ev('Taller de piñatas', 4, '17:00', '18:00', 'En línea', 6), ev('Cocina en vivo: ponche y tamales', 6, '16:00', '17:00', 'En línea', 7), ev('Concurso de nacimientos', 7, '12:00', '13:00', 'En línea', 6)],
         files: [file('Ideas_Posada_Economica.pdf', '510 KB', 'Yaneli', 'hace 2 días'), file('Reglas_Intercambio.pdf', '90 KB', 'Toño', 'hace 3 días'), file('Recetas_Ponche_y_Tamales.pdf', '730 KB', 'Lupita', 'ayer')]
       }),
-    C('fotografia', '📷', 'Club de fotografía', 'aficiones', 690, false, 255,
+    C('fotografia', '📷', 'Club de fotografía', 'aficiones', 29, false, 255,
       'Salidas fotográficas, retos semanales y tips para sacarle provecho al celular o a la cámara.', {
         admins: ['Daniela', 'Rodrigo'],
         posts: [
-          post('Daniela', 'hace 5 días', 'Reto semanal: una foto, un tema. Con celular o con cámara, todo vale. Esta semana: «luz de la mañana».', { pin: true, type: 'announce', likes: 79 }),
-          post('Rodrigo', 'hace 7 horas', '¿Dónde hacemos la próxima salida fotográfica?', { type: 'poll', likes: 31, poll: [['Centro histórico', 52], ['Parque y jardín botánico', 47], ['Mercado y calle', 66]] }),
-          post('Iván', 'ayer', '¿Celular o cámara? Defiendan su postura.', { type: 'debate', likes: 45, comments: [['Daniela', 'Celular: la mejor cámara es la que traes contigo.', 'ayer'], ['Rodrigo', 'Cámara, pero no pienso discutir con nadie.', 'ayer']] })
+          post('Daniela', 'hace 5 días', 'Reto semanal: una foto, un tema. Con celular o con cámara, todo vale. Esta semana: «luz de la mañana».', { pin: true, type: 'announce', likes: 3 }),
+          post('Rodrigo', 'hace 7 horas', '¿Dónde hacemos la próxima salida fotográfica?', { type: 'poll', likes: 2, poll: [['Centro histórico', 2], ['Parque y jardín botánico', 2], ['Mercado y calle', 3]] }),
+          post('Iván', 'ayer', '¿Celular o cámara? Defiendan su postura.', { type: 'debate', likes: 2, comments: [['Daniela', 'Celular: la mejor cámara es la que traes contigo.', 'ayer'], ['Rodrigo', 'Cámara, pero no pienso discutir con nadie.', 'ayer']] })
         ],
-        events: [ev('Salida fotográfica: centro histórico', 5, '08:00', '10:30', 'Centro histórico', 28), ev('Taller: edición en el celular', 8, '18:00', '19:00', 'En línea', 74)],
+        events: [ev('Salida fotográfica: centro histórico', 5, '08:00', '10:30', 'Centro histórico', 6), ev('Taller: edición en el celular', 8, '18:00', '19:00', 'En línea', 6)],
         files: [file('Guia_Composicion_Basica.pdf', '1.8 MB', 'Daniela', 'hace 5 días'), file('Retos_Fotograficos_2027.pdf', '240 KB', 'Rodrigo', 'hace 2 días')]
       }),
-    C('ciclismo', '🚴', 'Ciclismo y rodadas', 'deportes', 520, false, 85,
+    C('ciclismo', '🚴', 'Ciclismo y rodadas', 'deportes', 36, false, 85,
       'Rodadas dominicales a ritmo tranquilo, rutas seguras y tips de mantenimiento. Casco puesto y nadie se queda atrás.', {
         admins: ['Chuy', 'Beto'],
         posts: [
-          post('Chuy', 'hace 3 días', 'Rodadas los domingos temprano, ritmo tranquilo y cero carreras. Casco obligatorio y nadie se queda atrás.', { pin: true, type: 'announce', likes: 58 }),
-          post('Beto', 'hace 10 horas', '¿Qué llevan en la mochila para una rodada? Hagamos una lista entre todos.', { type: 'debate', likes: 34, comments: [['Chuy', 'Cámara de repuesto, bomba y mucha agua.', 'hace 9 horas']] }),
-          post('Memo', 'ayer', '¿Qué distancia para la próxima rodada?', { type: 'poll', likes: 27, poll: [['20 km', 44], ['40 km', 37], ['60 km', 12]] })
+          post('Chuy', 'hace 3 días', 'Rodadas los domingos temprano, ritmo tranquilo y cero carreras. Casco obligatorio y nadie se queda atrás.', { pin: true, type: 'announce', likes: 4 }),
+          post('Beto', 'hace 10 horas', '¿Qué llevan en la mochila para una rodada? Hagamos una lista entre todos.', { type: 'debate', likes: 2, comments: [['Chuy', 'Cámara de repuesto, bomba y mucha agua.', 'hace 9 horas']] }),
+          post('Memo', 'ayer', '¿Qué distancia para la próxima rodada?', { type: 'poll', likes: 2, poll: [['20 km', 3], ['40 km', 3], ['60 km', 1]] })
         ],
-        events: [ev('Rodada dominical', 3, '07:00', '09:30', 'Ciclovía', 36), ev('Taller de mantenimiento básico de bici', 7, '18:00', '19:00', 'En línea', 45)],
+        events: [ev('Rodada dominical', 3, '07:00', '09:30', 'Ciclovía', 6), ev('Taller de mantenimiento básico de bici', 7, '18:00', '19:00', 'En línea', 6)],
         files: [file('Checklist_Rodada.pdf', '120 KB', 'Chuy', 'hace 3 días'), file('Rutas_Seguras_por_Zona.pdf', '1.5 MB', 'Beto', 'hace 1 semana')]
       }),
-    C('juegos', '🎮', 'Juegos y sobremesa', 'aficiones', 960, false, 305,
+    C('juegos', '🎮', 'Juegos y sobremesa', 'aficiones', 47, false, 305,
       'Noches de lotería, dominó, consolas y juegos de mesa. Todos los niveles; se vale decir «solo una más».', {
         admins: ['Iván', 'Daniela'],
         posts: [
-          post('Iván', 'hace 4 días', 'Noches de lotería, dominó, consolas y juegos de mesa. Todos los niveles; se vale decir «solo una más».', { pin: true, type: 'announce', likes: 66 }),
-          post('Daniela', 'hace 5 horas', '¿Qué jugamos en la próxima noche?', { type: 'poll', likes: 42, poll: [['Lotería', 88], ['Dominó', 61], ['Juegos de mesa', 79], ['Consola', 54]] }),
-          post('Toño', 'ayer', '¿Cuál es el juego de mesa en el que nadie les gana?', { type: 'debate', likes: 39, comments: [['Marisol', 'Turista. Y no, no pienso prestar mi tablero.', 'ayer'], ['Beto', 'Dominó. Ya les llevo ventaja por años de práctica.', 'ayer']] })
+          post('Iván', 'hace 4 días', 'Noches de lotería, dominó, consolas y juegos de mesa. Todos los niveles; se vale decir «solo una más».', { pin: true, type: 'announce', likes: 3 }),
+          post('Daniela', 'hace 5 horas', '¿Qué jugamos en la próxima noche?', { type: 'poll', likes: 2, poll: [['Lotería', 4], ['Dominó', 3], ['Juegos de mesa', 4], ['Consola', 3]] }),
+          post('Toño', 'ayer', '¿Cuál es el juego de mesa en el que nadie les gana?', { type: 'debate', likes: 2, comments: [['Marisol', 'Turista. Y no, no pienso prestar mi tablero.', 'ayer'], ['Beto', 'Dominó. Ya les llevo ventaja por años de práctica.', 'ayer']] })
         ],
-        events: [ev('Noche de lotería', 4, '19:00', '21:00', 'En línea', 66), ev('Torneo de dominó', 9, '18:00', '20:00', 'Espacio comunitario', 40)],
+        events: [ev('Noche de lotería', 4, '19:00', '21:00', 'En línea', 6), ev('Torneo de dominó', 9, '18:00', '20:00', 'Espacio comunitario', 6)],
         files: [file('Reglas_Loteria_Moderna.pdf', '95 KB', 'Iván', 'hace 4 días'), file('Lista_de_Juegos_de_Mesa.xlsx', '47 KB', 'Daniela', 'hace 1 semana')]
       }),
-    C('voluntariado', '🤝', 'Voluntariado y causas', 'dia', 640, false, 160,
+    C('voluntariado', '🤝', 'Voluntariado y causas', 'dia', 73, false, 160,
       'Jornadas de voluntariado, colectas y causas cerca de ti. Cada manita cuenta.', {
         admins: ['Paola', 'Citlali'],
         posts: [
-          post('Paola', 'hace 6 días', 'Aquí encontrarás jornadas de voluntariado, colectas y causas cerca de ti. Cada manita cuenta.', { pin: true, type: 'announce', likes: 96 }),
-          post('Citlali', 'hace 9 horas', '¿Qué jornada prefieren para el próximo mes?', { type: 'poll', likes: 48, poll: [['Colecta de cobijas', 77], ['Reforestación', 91], ['Limpieza de parque', 58]] }),
-          post('Paola', 'ayer', 'Gracias a quienes participaron en la colecta de juguetes. Se entregaron más de 300 regalos. ¡Qué orgullo!', { type: 'announce', likes: 210, comments: [['Yaneli', '¡Se sintió increíble ver las caras de los niños!', 'ayer']] })
+          post('Paola', 'hace 6 días', 'Aquí encontrarás jornadas de voluntariado, colectas y causas cerca de ti. Cada manita cuenta.', { pin: true, type: 'announce', likes: 11 }),
+          post('Citlali', 'hace 9 horas', '¿Qué jornada prefieren para el próximo mes?', { type: 'poll', likes: 5, poll: [['Colecta de cobijas', 9], ['Reforestación', 10], ['Limpieza de parque', 7]] }),
+          post('Paola', 'ayer', 'Gracias a quienes participaron en la colecta de juguetes. Se entregaron más de 300 regalos. ¡Qué orgullo!', { type: 'announce', likes: 24, comments: [['Yaneli', '¡Se sintió increíble ver las caras de los niños!', 'ayer']] })
         ],
-        events: [ev('Jornada de reforestación', 5, '08:00', '12:00', 'Parque de la zona', 54), ev('Colecta de cobijas: punto de entrega', 3, '10:00', '18:00', 'Recepción', 33)],
+        events: [ev('Jornada de reforestación', 5, '08:00', '12:00', 'Parque de la zona', 6), ev('Colecta de cobijas: punto de entrega', 3, '10:00', '18:00', 'Recepción', 6)],
         files: [file('Guia_Voluntariado_Seguro.pdf', '380 KB', 'Paola', 'hace 6 días'), file('Lista_de_Causas_Aliadas.pdf', '150 KB', 'Citlali', 'hace 1 semana')]
       })
   ];
