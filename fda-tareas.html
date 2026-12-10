@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="widget-name" content="FDA - Avance de tareas por ciudad (gerente)">
+<meta name="widget-description" content="Dashboard para gerentes: porcentaje de tareas completadas por ciudad donde opera Farmacias del Ahorro (CDMX, Guadalajara, Monterrey, Puebla, Querétaro, León, Mérida y Tijuana). Al tocar una ciudad muestra sus tareas pendientes (vencidas, de hoy y próximas) con la sucursal responsable, y alerta si hay tareas de cumplimiento vencidas. Datos ficticios para demo.">
+<meta name="widget-tags" content="Reports & Dashboards, Operations">
+<title>Avance de tareas por ciudad</title>
+<style>
+  :root {
+    color-scheme: only light;
+    --primary: var(--sb-brand, #0A4EA3);
+    --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+    --text: #1B2540; --text-light: #6b7280; --bg: #ffffff; --bg-gray: #f5f8fd; --border: #e5e9f2;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; color: inherit; }
+  .widget { width: 100%; max-width: 480px; margin: 0 auto; }
+
+  .cw-heading { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--text-light); text-transform: uppercase; margin-bottom: 12px; }
+
+  /* ── Vista principal ── */
+  .cw-overall { background: var(--bg-gray); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .cw-overall-label { font-size: 13px; color: var(--text-light); margin-bottom: 2px; }
+  .cw-overall-counts { font-size: 13px; font-weight: 500; }
+  .cw-overall-pct { font-size: 28px; font-weight: 700; line-height: 1; }
+
+  .center-row { display: block; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; cursor: pointer; }
+  .center-row:last-of-type { border-bottom: 0; }
+  .center-row:hover .center-name, .center-row:focus-visible .center-name { color: var(--primary); }
+  .center-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+  .center-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+  .center-name { font-size: 13.5px; font-weight: 500; transition: color .15s; }
+  .center-region { margin-top: 1px; font-size: 11px; color: var(--text-light); }
+  .center-right { flex-shrink: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .center-count { font-size: 11px; color: var(--text-light); }
+  .center-pct { font-size: 13px; font-weight: 700; }
+  .center-chev { color: var(--text-light); font-size: 14px; }
+  .bar { height: 5px; border-radius: 3px; background: #e5e7eb; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: 3px; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+  .bar.thick { height: 8px; border-radius: 4px; }
+  .c-ok { color: var(--success); } .c-mid { color: var(--warning); } .c-low { color: var(--danger); }
+  .f-ok { background: var(--success); } .f-mid { background: var(--warning); } .f-low { background: var(--danger); }
+
+  .cw-link { display: inline-block; margin-top: 16px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 500; color: var(--primary); text-decoration: underline; cursor: pointer; }
+
+  /* ── Vista de detalle ── */
+  .cw-back { display: inline-block; margin: 0 0 14px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 500; color: var(--primary); cursor: pointer; }
+  .detail-title { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+  .detail-sub { font-size: 12px; color: var(--text-light); margin-bottom: 10px; }
+  .alert { display: flex; gap: 8px; margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #fef2f2; color: #991b1b; font-size: 12px; line-height: 1.4; }
+  .alert b { font-weight: 700; }
+
+  .chips { display: flex; gap: 6px; margin: 16px 0 14px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; padding: 6px 11px; border: 1px solid var(--border); border-radius: 16px; background: #fff; font-size: 12px; font-weight: 500; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .chip.on { background: var(--text); border-color: var(--text); color: #fff; }
+
+  .task { padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .task:last-child { border-bottom: 0; }
+  .task-name { font-size: 13.5px; line-height: 1.35; }
+  .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; margin-top: 4px; font-size: 11px; color: var(--text-light); }
+  .badge { padding: 1px 7px; border-radius: 9px; font-size: 10.5px; font-weight: 600; }
+  .b-late { background: #fee2e2; color: #b91c1c; } .b-today { background: #fef3c7; color: #b45309; } .b-next { background: #f3f4f6; color: #4b5563; }
+  .task-store { color: var(--text); opacity: .7; }
+  .empty { padding: 28px 0; text-align: center; font-size: 13px; color: var(--text-light); }
+</style>
+</head>
+<body>
+<div class="widget" id="app"></div>
+
+<script>
+  // ── Demo conceptual: datos ficticios. Las ciudades corresponden a plazas donde opera Farmacias del Ahorro.
+
+  // [nombre, categoría] de tareas típicas de una farmacia (cumplimiento sanitario, inventario, comercial, etc.)
+  const POOL = [
+    ['Libro de control de psicotrópicos y estupefacientes', 'Cumplimiento'],
+    ['Registro de temperatura de refrigeradores (cadena de frío)', 'Calidad'],
+    ['Revisión de caducidades y retiro de producto', 'Inventario'],
+    ['Bitácora de antibióticos con receta retenida', 'Cumplimiento'],
+    ['Planograma de la campaña de temporada', 'Comercial'],
+    ['Sanitización de mostrador y consultorio', 'Limpieza'],
+    ['Arqueo de caja y depósito en tienda', 'Operaciones'],
+    ['Revisión de extintores y botiquín', 'Seguridad'],
+    ['Actualización de precios y ofertas de la quincena', 'Comercial'],
+    ['Registro de dosis en campaña de vacunación', 'Salud'],
+    ['Licencia sanitaria y aviso de responsable visibles', 'Cumplimiento'],
+    ['Capacitación: farmacovigilancia y reacciones adversas', 'Capacitación'],
+    ['Conteo de merma y producto dañado', 'Inventario'],
+    ['Revisión de pedidos a domicilio rezagados', 'Operaciones'],
+    ['Conteo cíclico de medicamentos controlados', 'Inventario']
+  ];
+
+  // late/today/next = cuántas de las tareas pendientes están vencidas, son de hoy o próximas.
+  const CITIES = [
+    { id: 'cdmx', name: 'Ciudad de México (CDMX)', region: 'Región Centro',   total: 52, done: 47, late: 1, today: 2, next: 2,
+      stores: ['Roma Norte', 'Coyoacán Centro', 'Polanco', 'Narvarte', 'Del Valle'] },
+    { id: 'gdl',  name: 'Guadalajara (JAL)',       region: 'Región Occidente', total: 44, done: 36, late: 2, today: 3, next: 3,
+      stores: ['Chapultepec', 'Providencia', 'Zapopan Centro', 'Tlaquepaque', 'Tonalá'] },
+    { id: 'mty',  name: 'Monterrey (NL)',          region: 'Región Noreste',   total: 48, done: 45, late: 0, today: 1, next: 2,
+      stores: ['San Pedro', 'Cumbres', 'Centro', 'San Nicolás'] },
+    { id: 'pue',  name: 'Puebla (PUE)',            region: 'Región Centro-Sur', total: 40, done: 31, late: 3, today: 3, next: 3,
+      stores: ['Angelópolis', 'Centro Histórico', 'La Paz', 'San Manuel'] },
+    { id: 'qro',  name: 'Querétaro (QRO)',         region: 'Región Bajío',     total: 38, done: 35, late: 0, today: 2, next: 1,
+      stores: ['Juriquilla', 'Centro', 'Milenio III', 'El Refugio'] },
+    { id: 'leon', name: 'León (GTO)',              region: 'Región Bajío',     total: 36, done: 29, late: 2, today: 2, next: 3,
+      stores: ['Centro', 'Plaza Mayor', 'Campestre', 'San Isidro'] },
+    { id: 'mid',  name: 'Mérida (YUC)',            region: 'Región Sureste',   total: 34, done: 24, late: 3, today: 4, next: 3,
+      stores: ['Montejo', 'Centro', 'Altabrisa', 'Francisco de Montejo'] },
+    { id: 'tij',  name: 'Tijuana (BC)',            region: 'Región Noroeste',  total: 32, done: 20, late: 5, today: 4, next: 3,
+      stores: ['Zona Río', 'Playas', 'Otay', 'Cacho'] }
+  ];
+
+  const STATUS = {
+    late:  { label: 'Vencida', cls: 'b-late',  order: 0 },
+    today: { label: 'Hoy',     cls: 'b-today', order: 1 },
+    next:  { label: 'Próxima', cls: 'b-next',  order: 2 }
+  };
+
+  // Genera, de forma determinista, la lista de tareas pendientes de cada ciudad
+  CITIES.forEach((c, ci) => {
+    c.pct = Math.round(c.done / c.total * 100);
+    c.pending = [];
+    let k = 0;
+    ['late', 'today', 'next'].forEach(st => {
+      for (let i = 0; i < c[st]; i++, k++) {
+        const p = POOL[(k * 2 + ci * 3) % POOL.length];
+        c.pending.push({ name: p[0], cat: p[1], status: st, store: c.stores[(k + ci) % c.stores.length], city: c.name, cityId: c.id });
+      }
+    });
+  });
+
+  const tone = pct => pct >= 85 ? 'ok' : pct >= 70 ? 'mid' : 'low';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // Página de Staffbase a la que lleva "Ver todas las tareas"
+  const ALL_TASKS_URL = 'https://fahorro.staffbase.rocks/content/page/6b1ac1785e5097502689c181';
+
+  const state = { view: 'main', filter: 'all' };
+  const app = document.getElementById('app');
+
+  function barHTML(pct, thick) { return '<div class="bar' + (thick ? ' thick' : '') + '"><i class="f-' + tone(pct) + '" data-w="' + pct + '"></i></div>'; }
+
+  function taskHTML(t) {
+    const S = STATUS[t.status];
+    return '<div class="task"><div class="task-name">' + esc(t.name) + '</div><div class="task-meta"><span>' + esc(t.cat) + '</span><span class="badge ' + S.cls + '">' + S.label + '</span>' +
+      '<span class="task-store">Suc. ' + esc(t.store) + '</span></div></div>';
+  }
+
+  function chipsHTML(list) {
+    const n = k => list.filter(t => t.status === k).length;
+    const chip = (f, label, cnt) => '<button class="chip' + (state.filter === f ? ' on' : '') + '" data-filter="' + f + '" type="button">' + label + ' (' + cnt + ')</button>';
+    return '<div class="chips">' + chip('all', 'Todas', list.length) + chip('late', 'Vencidas', n('late')) + chip('today', 'Hoy', n('today')) + chip('next', 'Próximas', n('next')) + '</div>';
+  }
+
+  function renderMain() {
+    const total = CITIES.reduce((a, c) => a + c.total, 0), done = CITIES.reduce((a, c) => a + c.done, 0), pct = Math.round(done / total * 100);
+    app.innerHTML =
+      '<div class="cw-heading">Tareas — por ciudad</div>' +
+      '<div class="cw-overall"><div><div class="cw-overall-label">General</div><div class="cw-overall-counts">' + done + ' / ' + total + ' tareas</div></div><div class="cw-overall-pct c-' + tone(pct) + '">' + pct + '%</div></div>' +
+      CITIES.map(c =>
+        '<button class="center-row" data-city="' + c.id + '" type="button"><div class="center-top"><div><div class="center-name">' + esc(c.name) + '</div><div class="center-region">' + esc(c.region) + '</div></div>' +
+        '<div class="center-right"><span class="center-count">' + c.done + '/' + c.total + ' tareas</span><span class="center-pct c-' + tone(c.pct) + '">' + c.pct + '%</span><span class="center-chev">›</span></div></div>' + barHTML(c.pct) + '</button>').join('') +
+      '<a class="cw-link" data-all="1" href="' + ALL_TASKS_URL + '" target="_top">Ver todas las tareas →</a>';
+    animateBars();
+  }
+
+  function renderDetail() {
+    const c = CITIES.find(x => x.id === state.view);
+    const list = c.pending.slice().sort((a, b) => STATUS[a.status].order - STATUS[b.status].order);
+    const shown = state.filter === 'all' ? list : list.filter(t => t.status === state.filter);
+    const lateCompliance = list.filter(t => t.status === 'late' && t.cat === 'Cumplimiento');
+
+    app.innerHTML =
+      '<button class="cw-back" data-back="1" type="button">← Volver</button>' +
+      '<div class="cw-heading">Tareas — por ciudad</div>' +
+      '<div class="detail-title">' + esc(c.name) + '</div>' +
+      '<div class="detail-sub">' + esc(c.region) + ' · ' + c.done + '/' + c.total + ' tareas · <b class="c-' + tone(c.pct) + '">' + c.pct + '%</b></div>' +
+      barHTML(c.pct, true) +
+      (lateCompliance.length ? '<div class="alert"><span>⚠️</span><span><b>' + lateCompliance.length + ' tarea' + (lateCompliance.length > 1 ? 's' : '') + ' de cumplimiento vencida' + (lateCompliance.length > 1 ? 's' : '') + '.</b> Conviene darles seguimiento hoy con las sucursales responsables.</span></div>' : '') +
+      chipsHTML(list) +
+      '<div class="cw-heading" style="margin-bottom:2px">Tareas pendientes</div>' +
+      (shown.length ? shown.map(taskHTML).join('') : '<div class="empty">No hay tareas en esta categoría 🎉</div>');
+    animateBars();
+  }
+
+  function animateBars() {
+    requestAnimationFrame(() => requestAnimationFrame(() => { app.querySelectorAll('.bar > i').forEach(i => { i.style.width = i.dataset.w + '%'; }); reportHeight(); }));
+  }
+
+  function render() { state.view === 'main' ? renderMain() : renderDetail(); reportHeight(); }
+
+  app.addEventListener('click', e => {
+    const city = e.target.closest('[data-city]'), all = e.target.closest('[data-all]'), back = e.target.closest('[data-back]'), f = e.target.closest('[data-filter]');
+    if (city) { state.view = city.dataset.city; state.filter = 'all'; render(); window.scrollTo(0, 0); }
+    else if (all) {
+      // Abre la página de tareas de Staffbase en la ventana principal (el widget vive dentro de un iframe).
+      // Si el iframe no permite navegar la ventana superior, se abre en una pestaña nueva.
+      e.preventDefault();
+      try { window.top.location.href = ALL_TASKS_URL; } catch (err) { window.open(ALL_TASKS_URL, '_blank', 'noopener'); }
+    }
+    else if (back) { state.view = 'main'; render(); }
+    else if (f) { state.filter = f.dataset.filter; renderDetail(); }
+  });
+
+  function reportHeight() { window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*'); }
+  new ResizeObserver(reportHeight).observe(document.body);
+  render();
+</script>
+</body>
+</html>
