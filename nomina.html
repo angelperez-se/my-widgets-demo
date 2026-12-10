@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="widget-name" content="Mis recibos de nómina">
+<meta name="widget-description" content="Consulta el historial de pagos, sueldo neto, percepciones y deducciones de cada quincena, en pesos mexicanos (MXN).">
+<meta name="widget-tags" content="Finance, HR Data">
+<title>Mis recibos de nómina</title>
+
+<script>
+/* Tema: color de marca con ?brand=%230A4EA3 (por defecto azul Farmacias del Ahorro), idioma con ?locale=es-MX|en-US y modo oscuro con ?theme=dark */
+(function () {
+  var params = new URLSearchParams(location.search);
+  var requestedLocale = params.get("locale");
+  function supportedLocale(value) {
+    try {
+      var canonical = Intl.getCanonicalLocales(value.replace(/_/g, "-"))[0];
+      return canonical && /^(en|es)(-|$)/.test(canonical) ? canonical : undefined;
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      return undefined;
+    }
+  }
+  var locale = requestedLocale ? supportedLocale(requestedLocale) : undefined;
+  document.documentElement.lang = locale || "es-MX";
+  var requested = params.get("brand");
+  var brand = "#0A4EA3";
+  if (requested && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(requested)) {
+    brand = requested.length === 4
+      ? "#" + requested.slice(1).split("").map(function (c) { return c + c; }).join("")
+      : requested;
+  }
+  var dark = params.get("theme") === "dark";
+  if (dark) document.documentElement.dataset.theme = "dark";
+
+  function luminance(rgb) {
+    return rgb.map(function (c) {
+      c /= 255;
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }).reduce(function (sum, c, i) { return sum + c * [0.2126, 0.7152, 0.0722][i]; }, 0);
+  }
+  function contrast(a, b) {
+    var x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  var rgb = brand.slice(1).match(/../g).map(function (c) { return parseInt(c, 16); });
+  var surface = dark ? [32, 38, 41] : [238, 240, 241];
+  var target = dark ? 255 : 0;
+  var ink = rgb;
+  for (var step = 1; contrast(ink, surface) < 4.5 && step <= 25; step++) {
+    ink = rgb.map(function (c) { return Math.round(c + (target - c) * step / 25); });
+  }
+  var style = document.documentElement.style;
+  style.setProperty("--sb-brand", brand, "important");
+  style.setProperty("--sb-brand-ink", "rgb(" + ink.join(",") + ")", "important");
+  style.setProperty("--sb-on-brand",
+    contrast(rgb, [0, 0, 0]) >= contrast(rgb, [255, 255, 255]) ? "#000000" : "#ffffff", "important");
+})();
+</script>
+
+<style>
+    :root {
+        --primary: var(--sb-brand, #0A4EA3);
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --text: #1f2937;
+        --text-light: #6b7280;
+        --bg: #ffffff;
+        --bg-gray: #f9fafb;
+        --border: #e5e7eb;
+        /* Forest green for money figures — darker/less glare-y than --success */
+        --money: #166534;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            /* Widget is designed to always sit on a white surface, so the
+               background and text stay in the light palette even in dark mode. */
+            --primary: var(--sb-brand, #0A4EA3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --bg: #ffffff;
+            --bg-gray: #f9fafb;
+            --border: #e5e7eb;
+            --money: #166534;
+        }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+    }
+
+    .widget {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        background: var(--bg);
+        border-radius: 14px;
+        padding: 16px;
+        overflow-x: hidden;
+    }
+
+    .widget h2 {
+        margin: 0 0 10px 0;
+        font-size: clamp(17px, 5vw, 20px);
+        letter-spacing: -0.01em;
+    }
+
+    /* --- Privacy toggle --- */
+    .privacy-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0 0 16px 0;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .privacy-icon-circle {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1.5px solid var(--primary);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .privacy-icon-circle svg { width: 14px; height: 14px; }
+    .privacy-label {
+        color: var(--primary);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    /* --- Full privacy screen (blur + centered "tap to view") --- */
+    .privacy-content { transition: filter 0.2s ease; }
+    .widget.private .privacy-content {
+        filter: blur(7px);
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .privacy-overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        text-align: center;
+        padding: 24px;
+        border: none;
+        border-radius: 14px;
+        background: transparent;
+        cursor: pointer;
+        font-family: inherit;
+        z-index: 5;
+    }
+    .widget.private .privacy-overlay { display: flex; }
+    .privacy-overlay:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: -3px;
+    }
+
+    .privacy-overlay-text {
+        font-size: clamp(20px, 6vw, 26px);
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.25;
+    }
+    .privacy-eye-btn {
+        flex: 0 0 auto;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        border: 2px solid var(--primary);
+        background: var(--bg);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .privacy-eye-btn svg { width: 28px; height: 28px; }
+    .privacy-overlay:hover .privacy-eye-btn { filter: brightness(0.97); }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    /* --- Period tabs --- */
+    .widget .cw-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .cw-tabs::-webkit-scrollbar { height: 4px; }
+    .cw-tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .cw-tab {
+        flex: 0 0 auto;
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: inherit;
+    }
+    .cw-tab.active {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--bg-gray);
+    }
+
+    /* --- Summary card --- */
+    .summary-card {
+        background: var(--bg-gray);
+        border-radius: 12px;
+        padding: clamp(14px, 4vw, 20px);
+        margin-bottom: 20px;
+    }
+
+    .net-pay-block {
+        text-align: center;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 16px;
+    }
+
+    .cw-icon-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--text-light);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        margin: 0 auto 8px;
+    }
+
+    .cw-stat-label {
+        font-size: 13px;
+        color: var(--text-light);
+        margin-bottom: 4px;
+    }
+
+    .net-pay-amount {
+        font-size: clamp(22px, 7vw, 28px);
+        font-weight: 700;
+        color: var(--money);
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .summary-col { text-align: center; padding: 0 8px; min-width: 0; }
+    .summary-col:first-child { border-right: 1px solid var(--border); }
+    .summary-value {
+        font-size: clamp(14px, 4vw, 16px);
+        font-weight: 700;
+        color: var(--text);
+        overflow-wrap: break-word;
+    }
+
+    /* --- Payslip list --- */
+    .cw-section-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 10px 2px;
+    }
+
+    .payslip-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .payslip-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--bg-gray);
+        border-radius: 10px;
+        padding: 12px 14px;
+        cursor: pointer;
+        border: none;
+        width: 100%;
+        text-align: left;
+        font-family: inherit;
+        color: inherit;
+    }
+    .payslip-row:hover { filter: brightness(0.97); }
+
+    .payslip-icon { flex: 0 0 auto; width: 26px; height: 26px; }
+    .payslip-date {
+        flex: 1;
+        min-width: 0;
+        font-size: 14px;
+        color: var(--text);
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .payslip-amount { flex: 0 0 auto; font-size: 15px; font-weight: 700; color: var(--money); }
+    .payslip-chevron { flex: 0 0 auto; width: 16px; height: 16px; color: var(--text-light); }
+
+    /* --- Modal --- */
+    .cw-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.15s ease;
+    }
+    .cw-modal-overlay.open { opacity: 1; visibility: visible; }
+
+    .cw-modal {
+        background: var(--bg);
+        border-radius: 14px;
+        width: calc(100% - 32px);
+        max-width: 440px;
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .cw-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+        font-size: clamp(15px, 4vw, 16px);
+    }
+
+    .cw-modal-close {
+        background: none;
+        border: none;
+        font-size: 22px;
+        line-height: 1;
+        color: var(--text-light);
+        cursor: pointer;
+        padding: 0 4px;
+    }
+
+    .cw-modal-body { padding: 16px; overflow-y: auto; flex: 1; }
+
+    .cw-banner {
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 10px;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+    }
+    .cw-banner-info { background: #eff6ff; color: #1d4ed8; }
+    .cw-banner-warning { background: #fffbeb; color: #92400e; }
+
+    .modal-summary-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 6px 0 16px;
+    }
+    .modal-net-pay { font-size: clamp(19px, 6vw, 22px); font-weight: 700; color: var(--money); }
+    .modal-pay-period { font-size: clamp(13px, 4vw, 15px); font-weight: 700; color: var(--text); text-align: right; }
+
+    .cw-table-wrap { width: 100%; overflow-x: auto; margin-bottom: 16px; }
+    .cw-table { width: 100%; min-width: 320px; border-collapse: collapse; font-size: clamp(12.5px, 3.6vw, 14px); }
+    .cw-table th {
+        text-align: left;
+        background: var(--bg-gray);
+        padding: 8px 10px;
+        font-size: 12px;
+        color: var(--text-light);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .cw-table th:last-child, .cw-table td:last-child { text-align: right; }
+    .cw-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .cw-table tr.total-row td { font-weight: 700; color: var(--money); border-bottom: none; }
+
+    .cw-modal-footer {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+    }
+    .cw-modal-footer .cw-btn { width: auto; padding: 10px 20px; }
+
+    .cw-btn {
+        padding: 12px 14px;
+        font-size: 15px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-family: inherit;
+        width: 100%;
+    }
+    .cw-btn:hover { filter: brightness(0.93); }
+
+    /* --- Small-screen tightening --- */
+    @media (max-width: 360px) {
+        .widget { padding: 12px; }
+        .summary-col { padding: 0 4px; }
+        .cw-icon-circle { width: 34px; height: 34px; font-size: 16px; }
+        .cw-modal-header, .cw-modal-body, .cw-modal-footer { padding-left: 12px; padding-right: 12px; }
+    }
+</style>
+<style>
+/* --- Variante "glass": superficies translúcidas sobre el fondo de la página --- */
+:root, html {
+  --primary: var(--sb-brand, #0A4EA3) !important;
+
+  --money: var(--sb-brand, #0A4EA3) !important;
+  --success: var(--sb-brand, #0A4EA3) !important;
+  --text: #2b2f33 !important;
+  --text-light: #5c6660 !important;
+  --bg: transparent !important;
+  --bg-gray: rgba(255,255,255,0.40) !important;
+  --border: rgba(96,112,124,0.16) !important;
+  color-scheme: light !important;
+}
+html, body { background: transparent !important; }
+.widget {
+  background: transparent !important;
+  max-width: none !important;
+}
+.widget h2 { font-size: 17px !important; font-weight: 600 !important; color: #2b2f33 !important; }
+.privacy-overlay-text { font-size: 19px !important; font-weight: 600 !important; }
+.privacy-eye-btn {
+  width: 54px !important;
+  height: 54px !important;
+  border: 2px solid var(--sb-brand, #0A4EA3) !important;
+  background: rgba(255,255,255,0.55) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  color: var(--sb-brand, #0A4EA3) !important;
+}
+.privacy-eye-btn svg { width: 22px !important; height: 22px !important; }
+.summary-card {
+  background: rgba(255,255,255,0.42) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  border-radius: 18px !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.55), 0 10px 26px rgba(28,40,50,0.08) !important;
+  margin-bottom: 16px !important;
+}
+.payslip-row {
+  background: rgba(255,255,255,0.38) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-radius: 14px !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.50) !important;
+  padding: 10px 14px !important;
+}
+.cw-tab {
+  background: rgba(255,255,255,0.38) !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.52) !important;
+  font-size: 13px !important;
+}
+.cw-tab.active { background: var(--sb-brand, #0A4EA3) !important; color: #ffffff !important; box-shadow: none !important; }
+.cw-section-title { font-size: 13px !important; }
+.net-pay-amount { color: var(--sb-brand, #0A4EA3) !important; }
+.payslip-amount { color: var(--sb-brand, #0A4EA3) !important; font-size: 14px !important; }
+.payslip-date { font-size: 13px !important; }
+.cw-modal {
+  background: rgba(248,250,250,0.97) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+}
+.cw-btn { background: var(--sb-brand, #0A4EA3) !important; }
+</style>
+
+<style>
+html[data-theme="dark"] {
+  color-scheme: dark !important;
+  --primary: var(--sb-brand, #0A4EA3) !important;
+
+  --success: var(--sb-brand, #0A4EA3) !important;
+  --money: var(--sb-brand, #0A4EA3) !important;
+  --text: #e8ecea !important;
+  --text-light: #9aa5ab !important;
+  --bg: transparent !important;
+  --bg-gray: rgba(255,255,255,0.06) !important;
+  --border: rgba(255,255,255,0.12) !important;
+  --icon-bg: color-mix(in srgb, var(--sb-brand, #0A4EA3) 16%, transparent) !important;
+  --badge-bg: color-mix(in srgb, var(--sb-brand, #0A4EA3) 18%, transparent) !important;
+  --badge-text: var(--sb-brand-ink, #0A4EA3) !important;
+  --shadow: 0 18px 44px rgba(0,0,0,0.40) !important;
+}
+html[data-theme="dark"], html[data-theme="dark"] body { background: transparent !important; color: #e8ecea !important; }
+html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3 { color: #e8ecea !important; }
+</style>
+
+<style>
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .payslip-row {
+  background: rgba(255,255,255,0.085) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.10) !important;
+}
+html[data-theme="dark"] .cw-tab {
+  background: rgba(255,255,255,0.07) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.12) !important;
+  color: #e8ecea !important;
+}
+html[data-theme="dark"] .cw-tab.active { background: var(--sb-brand, #0A4EA3) !important; color: #fff !important; }
+html[data-theme="dark"] .privacy-eye-btn {
+  background: rgba(255,255,255,0.10) !important;
+  border-color: var(--sb-brand, #0A4EA3) !important;
+  color: var(--sb-brand, #0A4EA3) !important;
+}
+html[data-theme="dark"] .cw-modal { background: #1b2126 !important; }
+</style>
+
+<style>
+/* --- Tema compartido: contraste de color de marca, foco y botones --- */
+html {
+  --primary: var(--sb-brand, #0A4EA3) !important;
+  --money: var(--sb-brand-ink, #0A4EA3) !important;
+  --success: var(--sb-brand, #0A4EA3) !important;
+  --warning: #875400 !important;
+  --danger: #b42318 !important;
+}
+
+html[data-theme="dark"] {
+  --warning: #fbbf24 !important;
+  --danger: #fda29b !important;
+}
+
+::selection {
+  background: var(--sb-brand, #0A4EA3);
+  color: var(--sb-on-brand, #fff);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sb-brand-ink, #0A4EA3);
+  outline-offset: 3px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.cw-btn,
+.cw-btn-submit,
+.cw-tab.active,
+.cw-tab.is-active {
+  color: var(--sb-on-brand, #fff) !important;
+}
+
+.net-pay-amount,
+.payslip-amount {
+  color: var(--sb-brand-ink, #0A4EA3) !important;
+}
+
+@media (max-width: 480px) {
+  .cw-tabs {
+    flex-wrap: wrap;
+  }
+
+  .cw-tab,
+  .cw-btn,
+  .cw-btn-submit {
+    min-height: 44px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="widget private" id="widget">
+    <div class="privacy-content" id="privacyContent" inert>
+        <h2 data-i18n="title"></h2>
+        <p class="sr-only" data-i18n="description"></p>
+
+        <button type="button" class="privacy-toggle" id="privacyToggle">
+            <span class="privacy-icon-circle" id="privacyIcon" aria-hidden="true"></span>
+            <span class="privacy-label" id="privacyLabel"></span>
+        </button>
+
+        <div class="cw-tabs" id="periodTabs"></div>
+
+        <div class="summary-card">
+            <div class="net-pay-block">
+                <div class="cw-icon-circle" aria-hidden="true">$</div>
+                <div class="cw-stat-label" data-i18n="netPay"></div>
+                <div class="net-pay-amount" id="netPayAmount"></div>
+            </div>
+            <div class="summary-grid">
+                <div class="summary-col">
+                    <div class="cw-stat-label" data-i18n="grossPay"></div>
+                    <div class="summary-value" id="grossPayAmount"></div>
+                </div>
+                <div class="summary-col">
+                    <div class="cw-stat-label" data-i18n="deductions"></div>
+                    <div class="summary-value" id="deductionsAmount"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cw-section-title" data-i18n="payslips"></div>
+        <div class="payslip-list" id="payslipList"></div>
+    </div>
+
+    <button type="button" class="privacy-overlay" id="privacyOverlay">
+        <span class="privacy-overlay-text" data-i18n="tapToView"></span>
+        <span class="privacy-eye-btn" id="privacyEye" aria-hidden="true"></span>
+    </button>
+</div>
+
+<div class="cw-modal-overlay" id="modalOverlay">
+    <div class="cw-modal" role="dialog" aria-modal="true">
+        <div class="cw-modal-header">
+            <span data-i18n="yourPayslip"></span>
+            <button type="button" class="cw-modal-close" id="modalClose" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="cw-modal-body">
+            <div class="cw-banner cw-banner-info">
+                <span aria-hidden="true">&#9432;</span>
+                <span data-i18n="privateNotice"></span>
+            </div>
+            <div class="cw-banner cw-banner-warning">
+                <span aria-hidden="true">&#9888;</span>
+                <span data-i18n="unofficialNotice"></span>
+            </div>
+            <div class="modal-summary-row">
+                <div>
+                    <div class="cw-stat-label" data-i18n="netPay"></div>
+                    <div class="modal-net-pay" id="modalNetPay"></div>
+                </div>
+                <div>
+                    <div class="cw-stat-label" data-i18n="payPeriod"></div>
+                    <div class="modal-pay-period" id="modalPayPeriod"></div>
+                </div>
+            </div>
+            <div class="cw-table-wrap">
+                <table class="cw-table">
+                    <thead>
+                        <tr><th data-i18n="earnings"></th><th data-i18n="amount"></th></tr>
+                    </thead>
+                    <tbody id="earningsBody"></tbody>
+                </table>
+            </div>
+            <div class="cw-table-wrap">
+                <table class="cw-table">
+                    <thead>
+                        <tr><th data-i18n="employeeDeductions"></th><th data-i18n="amount"></th></tr>
+                    </thead>
+                    <tbody id="deductionsBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cw-modal-footer">
+            <button type="button" class="cw-btn" id="modalCloseBtn" data-i18n="close"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Demo conceptual: nómina ficticia en pesos mexicanos (MXN), pago quincenal (días 15 y último de cada mes).
+    const LOCALE = document.documentElement.lang;
+    const LANG = LOCALE.startsWith('en') ? 'en' : 'es';
+    const CURRENCY = 'MXN';
+
+    const currencyFormatter = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY });
+    const monthYearFormatter = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
+    const dateFormatter = new Intl.DateTimeFormat(LOCALE, { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+    // --- Translations ---
+    const T = {
+        es: {
+            title: "Mis recibos de nómina",
+            description: "Consulta tu historial de pagos, sueldo neto y el detalle de tus percepciones y deducciones.",
+            tapToHide: "Toca para ocultar",
+            tapToView: "Toca para ver tus recibos de nómina",
+            netPay: "Sueldo neto",
+            grossPay: "Percepciones",
+            deductions: "Deducciones",
+            payslips: "Recibos de nómina",
+            yourPayslip: "Tu recibo de nómina",
+            close: "Cerrar",
+            privateNotice: "Esta información solo es visible para ti.",
+            unofficialNotice: "Este es solo un resumen de tu recibo de nómina. No es un CFDI ni un documento oficial.",
+            payPeriod: "Periodo de pago",
+            earnings: "Percepciones",
+            employeeDeductions: "Deducciones",
+            amount: "Importe",
+            total: "Total",
+            quincena: "Quincena",
+            earn_sueldo: "Sueldo",
+            earn_puntualidad: "Premio de puntualidad",
+            earn_asistencia: "Premio de asistencia",
+            earn_despensa: "Vales de despensa",
+            earn_aguinaldo: "Aguinaldo",
+            ded_isr: "ISR (impuesto sobre la renta)",
+            ded_isrAguinaldo: "ISR sobre aguinaldo",
+            ded_imssEnf: "IMSS – Enfermedad y maternidad",
+            ded_imssInv: "IMSS – Invalidez y vida",
+            ded_imssCes: "IMSS – Cesantía y vejez",
+            ded_ahorro: "Fondo de ahorro (empleado)",
+            ded_compras: "Compras de empleado",
+        },
+        en: {
+            title: "My payslips",
+            description: "View your pay history, net pay, and the detail of your earnings and deductions.",
+            tapToHide: "Tap to hide",
+            tapToView: "Tap to view your payslips",
+            netPay: "Net pay",
+            grossPay: "Earnings",
+            deductions: "Deductions",
+            payslips: "Payslips",
+            yourPayslip: "Your payslip",
+            close: "Close",
+            privateNotice: "This information is only visible to you.",
+            unofficialNotice: "This is only a summary of your payslip. It is not an official document.",
+            payPeriod: "Pay period",
+            earnings: "Earnings",
+            employeeDeductions: "Employee deductions",
+            amount: "Amount",
+            total: "Total",
+            quincena: "Pay period",
+            earn_sueldo: "Base salary",
+            earn_puntualidad: "Punctuality bonus",
+            earn_asistencia: "Attendance bonus",
+            earn_despensa: "Food vouchers",
+            earn_aguinaldo: "Year-end bonus (aguinaldo)",
+            ded_isr: "Income tax (ISR)",
+            ded_isrAguinaldo: "Income tax on year-end bonus",
+            ded_imssEnf: "IMSS – Sickness and maternity",
+            ded_imssInv: "IMSS – Disability and life",
+            ded_imssCes: "IMSS – Retirement and old age",
+            ded_ahorro: "Savings fund (employee)",
+            ded_compras: "Employee purchases",
+        },
+    };
+    const t = T[LANG];
+
+    // --- Privacy screen (blurs the whole widget; hidden by default) ---
+    const EYE_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>' +
+        '</svg>';
+    const EYE_SLASH_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a18.6 18.6 0 0 1 4.22-5.94"/>' +
+            '<path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a18.6 18.6 0 0 1-2.16 3.19"/>' +
+            '<path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>' +
+        '</svg>';
+
+    // Data is private by default; the whole widget is blurred behind the overlay.
+    let dataHidden = true;
+
+    // Amounts are always the real value — privacy is handled by the CSS blur, not by masking.
+    function money(amount) {
+        return currencyFormatter.format(amount);
+    }
+
+    function updatePrivacyState() {
+        document.getElementById('widget').classList.toggle('private', dataHidden);
+        document.getElementById('privacyContent').inert = dataHidden;
+        // Top toggle only appears when data is visible — it always offers "hide".
+        document.getElementById('privacyIcon').innerHTML = EYE_SLASH_SVG;
+        document.getElementById('privacyLabel').textContent = t.tapToHide;
+        document.getElementById('privacyEye').innerHTML = EYE_SVG;
+    }
+
+    function applyTranslations() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.dataset.i18n;
+            if (t[key] !== undefined) el.textContent = t[key];
+        });
+        document.getElementById('modalClose').setAttribute('aria-label', t.close);
+    }
+
+    // --- Nómina ficticia (las fechas siempre se calculan a partir de "hoy") ---
+    function round2(n) { return Math.round(n * 100) / 100; }
+
+    // Perfil de ejemplo: sueldo mensual de $12,500 (quincena de $6,250), con premios de puntualidad y
+    // asistencia (10 % cada uno) y vales de despensa (8 %), como es habitual en retail.
+    const SUELDO_Q = 6250;
+    const UMA = 117.31;                 // Unidad de Medida y Actualización diaria (aprox. 2026)
+    const FACTOR_INTEGRACION = 1.0493;  // aguinaldo 15 días + vacaciones + prima vacacional
+
+    // Tarifa mensual del ISR (aprox.). Para quincena se usa la mitad de cada límite y cuota.
+    const ISR_TABLE = [
+        [0.01, 0, 0.0192], [844.60, 16.22, 0.0640], [7168.52, 420.95, 0.1088], [12598.03, 1011.68, 0.16],
+        [14644.65, 1339.14, 0.1792], [17533.65, 1856.84, 0.2136], [35362.84, 5632.65, 0.2352], [55736.69, 10425.72, 0.30]
+    ];
+    function isr(base, divisor) {
+        let row = ISR_TABLE[0];
+        for (const r of ISR_TABLE) if (base >= r[0] / divisor) row = r;
+        return row[1] / divisor + (base - row[0] / divisor) * row[2];
+    }
+
+    // Patrones de ejemplo para que cada quincena no sea idéntica (retardos, compras de empleado)
+    const COMPRAS = [180, 0, 240, 95, 180, 60, 150, 320, 180, 0, 210, 120];
+    const PUNTUALIDAD = [1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1];
+
+    function buildPayslip(payDate, periodStart, periodEnd, qNum, seed) {
+        // Percepciones
+        const earnings = [{ code: 'sueldo', amount: SUELDO_Q }];
+        const puntualidad = PUNTUALIDAD[seed % PUNTUALIDAD.length] ? round2(SUELDO_Q * 0.10) : 0;
+        if (puntualidad) earnings.push({ code: 'puntualidad', amount: puntualidad });
+        const asistencia = round2(SUELDO_Q * 0.10);
+        earnings.push({ code: 'asistencia', amount: asistencia });
+        earnings.push({ code: 'despensa', amount: round2(SUELDO_Q * 0.08) });  // exento de ISR
+        const gravable = SUELDO_Q + puntualidad + asistencia;
+
+        // Aguinaldo (15 días de sueldo) con la nómina del 15 de diciembre
+        const esAguinaldo = payDate.getMonth() === 11 && payDate.getDate() === 15;
+        let isrAguinaldo = 0;
+        if (esAguinaldo) {
+            const aguinaldo = round2(SUELDO_Q / 15 * 15);
+            earnings.push({ code: 'aguinaldo', amount: aguinaldo });
+            const exento = 30 * UMA;
+            const grav = Math.max(0, aguinaldo - exento);
+            const mensual = gravable * 2, extra = grav / 365 * 30.4;
+            isrAguinaldo = round2((isr(mensual + extra, 1) - isr(mensual, 1)) / extra * grav);
+        }
+
+        // Deducciones
+        const sbc = gravable / 15 * FACTOR_INTEGRACION;               // salario base de cotización diario
+        const excedente = Math.max(0, sbc - 3 * UMA) * 0.004;
+        const deductions = [{ code: 'isr', amount: round2(isr(gravable, 2)) }];
+        if (isrAguinaldo) deductions.push({ code: 'isrAguinaldo', amount: isrAguinaldo });
+        deductions.push(
+            { code: 'imssEnf', amount: round2((sbc * 0.00625 + excedente) * 15) },
+            { code: 'imssInv', amount: round2(sbc * 0.00625 * 15) },
+            { code: 'imssCes', amount: round2(sbc * 0.01125 * 15) },
+            { code: 'ahorro', amount: round2(SUELDO_Q * 0.05) }
+        );
+        const compras = COMPRAS[seed % COMPRAS.length];
+        if (compras) deductions.push({ code: 'compras', amount: compras });
+
+        const gross = round2(earnings.reduce((s, e) => s + e.amount, 0));
+        const totalDed = round2(deductions.reduce((s, d) => s + d.amount, 0));
+        return { payDate, periodStart, periodEnd, qNum, earnings, deductions, gross, totalDed, net: round2(gross - totalDed) };
+    }
+
+    // Quincenas pagadas en los últimos 12 meses, agrupadas por mes (la más reciente primero)
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const months = [];
+    for (let m = 0; months.length < 12; m++) {
+        const first = new Date(today.getFullYear(), today.getMonth() - m, 1);
+        const y = first.getFullYear(), mo = first.getMonth();
+        const lastDay = new Date(y, mo + 1, 0).getDate();
+        const slips = [];
+        [[16, lastDay, lastDay, 2], [1, 15, 15, 1]].forEach(([from, to, payDay, half]) => {
+            const payDate = new Date(y, mo, payDay);
+            if (payDate <= today) {
+                const seed = y * 24 + mo * 2 + half;
+                slips.push(buildPayslip(payDate, new Date(y, mo, from), new Date(y, mo, to), mo * 2 + half, seed));
+            }
+        });
+        if (slips.length) {
+            const sum = k => round2(slips.reduce((s, p) => s + p[k], 0));
+            months.push({ date: first, slips, gross: sum('gross'), net: sum('net'), totalDed: sum('totalDed') });
+        }
+    }
+
+    let selectedIndex = 0;
+
+    // --- Rendering ---
+    function renderTabs() {
+        const el = document.getElementById('periodTabs');
+        el.innerHTML = '';
+        months.forEach((p, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cw-tab' + (i === selectedIndex ? ' active' : '');
+            btn.textContent = monthYearFormatter.format(p.date);
+            btn.addEventListener('click', () => {
+                selectedIndex = i;
+                renderTabs();
+                renderPeriod();
+            });
+            el.appendChild(btn);
+        });
+    }
+
+    function renderPeriod() {
+        const p = months[selectedIndex];
+        document.getElementById('netPayAmount').innerHTML = money(p.net);
+        document.getElementById('grossPayAmount').innerHTML = money(p.gross);
+        document.getElementById('deductionsAmount').innerHTML = money(p.totalDed);
+        renderPayslipList();
+    }
+
+    function renderPayslipList() {
+        const month = months[selectedIndex];
+        const list = document.getElementById('payslipList');
+        list.innerHTML = '';
+        month.slips.forEach(p => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'payslip-row';
+            row.innerHTML =
+                '<svg class="payslip-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
+                    '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fdece7" stroke="#e2664e" stroke-width="1.3"/>' +
+                    '<path d="M15 2v5h5" stroke="#e2664e" stroke-width="1.3" fill="none"/>' +
+                '</svg>' +
+                '<span class="payslip-date">' + t.quincena + ' ' + p.qNum + ' · ' + dateFormatter.format(p.payDate) + '</span>' +
+                '<span class="payslip-amount">' + money(p.net) + '</span>' +
+                '<svg class="payslip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>';
+            row.addEventListener('click', () => openModal(p));
+            list.appendChild(row);
+        });
+    }
+
+    function openModal(p) {
+        document.getElementById('modalNetPay').innerHTML = money(p.net);
+        document.getElementById('modalPayPeriod').textContent =
+            dateFormatter.format(p.periodStart) + ' - ' + dateFormatter.format(p.periodEnd);
+
+        document.getElementById('earningsBody').innerHTML =
+            p.earnings.map(e => '<tr><td>' + t['earn_' + e.code] + '</td><td>' + money(e.amount) + '</td></tr>').join('') +
+            '<tr class="total-row"><td>' + t.total + '</td><td>' + money(p.gross) + '</td></tr>';
+
+        document.getElementById('deductionsBody').innerHTML =
+            p.deductions.map(d => '<tr><td>' + t['ded_' + d.code] + '</td><td>' + money(d.amount) + '</td></tr>').join('') +
+            '<tr class="total-row"><td>' + t.total + '</td><td>' + money(p.totalDed) + '</td></tr>';
+
+        document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    function setPrivacy(hidden) {
+        dataHidden = hidden;
+        // Re-hiding while the detail modal is open would leak figures — close it first.
+        if (hidden) closeModal();
+        updatePrivacyState();
+        document.getElementById(hidden ? 'privacyOverlay' : 'privacyToggle').focus({ preventScroll: true });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        applyTranslations();
+        updatePrivacyState();
+        renderTabs();
+        renderPeriod();
+        document.getElementById('privacyOverlay').addEventListener('click', () => setPrivacy(false));
+        document.getElementById('privacyToggle').addEventListener('click', () => setPrivacy(true));
+        document.getElementById('modalClose').addEventListener('click', closeModal);
+        document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modalOverlay') closeModal();
+        });
+    });
+</script>
+
+</body>
+</html>
