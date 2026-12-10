@@ -1,1077 +1,617 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Integración de aprendizaje Sigma University</title>
-    <style>
-        /* Paleta Sigma Foods (sigmafoods.com): azul marino #081435 · rojo #D50032 · dorado #FFC72C · crema #EEEEE9 */
-        :root {
-            --primary: #D50032;
-            --primary-light: #FDEEF1;
-            --navy: #081435;
-            --gold: #FFC72C;
-            --text-dark: #2A2826;
-            --text-grey: #575351;
-            --bg-light: #EEEEE9;
-            --white: #FFFFFF;
-            --border-radius: 12px;
-            --shadow: 0 4px 12px rgba(8,20,53,0.08);
-            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dar un Reconocimiento</title>
+<style>
+  /* Paleta Farmacias del Ahorro: azul #0A4EA3 · azul profundo #082F6B · rojo #E4202D */
+  :root {
+    --brand: #0A4EA3;
+    --brand-deep: #082F6B;
+    --brand-light: #1479D9;
+    --accent: #E4202D;
+    --text-dark: #1B2540;
+    --text-muted: #5B6784;
+    --border: #E3EAF6;
+    --bg-soft: #F1F6FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: transparent;
+  }
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px rgba(8,47,107,0.10);
+    border: 1px solid var(--border);
+    padding: 16px;
+    max-width: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  /* ---------- Header ---------- */
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-deep);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .points-badge {
+    background: linear-gradient(135deg, var(--brand-deep), var(--brand-light));
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
 
-        body {
-            background-color: #e0e0dc;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+  /* ---------- Search ---------- */
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .search-wrap { position: relative; margin-bottom: 14px; }
+  .search-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px 11px 36px;
+    font-size: 14.5px;
+    color: var(--text-dark);
+    background: var(--bg-soft);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--brand); background: #fff; }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(8,47,107,0.14);
+    overflow: hidden;
+    z-index: 20;
+    display: none;
+  }
+  .dropdown.open { display: block; }
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+  .dropdown-item:hover,
+  .dropdown-item:active { background: var(--bg-soft); }
+  .dropdown-item + .dropdown-item { border-top: 1px solid var(--border); }
+  .dropdown-item img { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
+  .dropdown-item .name { font-size: 13.5px; font-weight: 600; color: var(--text-dark); }
+  .dropdown-item .role { font-size: 11.5px; color: var(--text-muted); }
+  .dropdown-empty { padding: 12px; font-size: 13px; color: var(--text-muted); text-align: center; }
 
-        /* Mobile Container Simulation */
-        .app-container {
-            width: 375px;
-            height: 812px;
-            background-color: var(--white);
-            border-radius: 0;
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 20px 40px rgba(8,20,53,0.2);
-            display: flex;
-            flex-direction: column;
-        }
+  /* ---------- Selected person chip ---------- */
+  .selected-chip {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-bottom: 14px;
+  }
+  .selected-chip.open { display: flex; }
+  .selected-chip img { width: 36px; height: 36px; border-radius: 50%; }
+  .selected-chip .info { flex: 1; min-width: 0; }
+  .selected-chip .name { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+  .selected-chip .role { font-size: 11.5px; color: var(--text-muted); }
+  .selected-chip .remove {
+    background: none; border: none; font-size: 18px; color: var(--text-muted);
+    cursor: pointer; padding: 4px 6px; line-height: 1;
+  }
 
-        /* Header */
-        header {
-            padding: 44px 20px 10px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--white);
-        }
+  /* ---------- Values selector ---------- */
+  .values-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .value-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .value-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .value-btn .value-icon { font-size: 15px; line-height: 1; }
+  .value-btn.active {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+  }
 
-        .brand {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 3px;
-        }
+  /* ---------- Message ---------- */
+  .message-wrap { margin-bottom: 14px; }
+  textarea.message-input {
+    width: 100%;
+    min-height: 64px;
+    resize: none;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--text-dark);
+    background: var(--bg-soft);
+    outline: none;
+    line-height: 1.4;
+  }
+  textarea.message-input:focus { border-color: var(--brand); background: #fff; }
 
-        /* Wordmark con ícono (sin imágenes) */
-        .brand-mark {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            height: 38px;
-        }
+  /* ---------- Submit ---------- */
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 0;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .submit-btn:active { opacity: 0.85; }
+  .submit-btn.shake { animation: shake 0.35s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
 
-        .brand-logo-box { background: var(--navy); border-radius: 10px; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; }
+  /* ---------- Success state ---------- */
+  .success-view {
+    display: none;
+    text-align: center;
+    padding: 10px 4px 4px;
+  }
+  .success-view.open { display: block; }
+  .success-check {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #e8f7ee; color: #1a9850;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin: 0 auto 10px;
+  }
+  .success-title { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+  .success-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+  .success-sub strong { color: var(--text-dark); }
+  .new-balance {
+    background: var(--bg-soft);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--text-dark);
+    margin-bottom: 14px;
+  }
+  .new-balance b { color: var(--brand); font-size: 15px; }
+  .again-btn {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid var(--brand);
+    color: var(--brand);
+    border-radius: 12px;
+    padding: 11px 0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
 
-        .brand-logo { height: 20px; width: auto; display: block; }
+  .form-view { display: block; }
+  .form-view.hidden { display: none; }
 
-        .brand-fallback { display: none; align-items: center; gap: 8px; }
+  /* ---------- Recent feed ---------- */
+  .feed-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .feed-title {
+    font-size: 12px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.03em;
+    margin-bottom: 8px;
+  }
+  .feed-list { display: flex; flex-direction: column; gap: 10px; }
+  .feed-item { display: flex; align-items: flex-start; gap: 8px; }
+  .feed-item img { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; }
+  .feed-item .feed-text-wrap { flex: 1; min-width: 0; }
+  .feed-item .feed-names { font-size: 12px; color: var(--text-dark); line-height: 1.3; }
+  .feed-item .feed-names b { font-weight: 700; }
+  .feed-item .feed-time-inline { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+  .feed-item .feed-message {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feed-item.new { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-        .brand-ico {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--navy);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-        }
+  /* ---------- Responsive ----------
+     Teléfono (< 440px): idéntico al diseño original, una columna, 4 recientes.
+     Intermedio (≥ 440px): la tarjeta ocupa todo el ancho, valores en una sola fila.
+     Desktop (≥ 680px): dos columnas — formulario a la izquierda, reconocimientos recientes a la derecha. */
+  .feed-item:nth-child(n+5) { display: none; }
 
-        .brand-name {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--navy);
-            letter-spacing: -0.5px;
-        }
+  @media (min-width: 440px) {
+    .card { max-width: none; }
+    .values-grid { grid-template-columns: repeat(4, 1fr); }
+    .value-btn:last-child:nth-child(odd) { grid-column: auto; }
+    .feed-item .feed-message { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  }
 
-        .brand-tag {
-            background: var(--primary);
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 3px 7px;
-            border-radius: 4px;
-            letter-spacing: 0.06em;
-        }
-
-        .brand .powered-by {
-            font-size: 9px;
-            font-weight: 400;
-            color: #7a7a75;
-            letter-spacing: 0.02em;
-        }
-
-        .user-actions {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .avatar {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background-color: var(--navy);
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            letter-spacing: 0.02em;
-        }
-
-        /* Tabs */
-        .tabs {
-            display: flex;
-            padding: 0 20px;
-            border-bottom: 1px solid #eee;
-            margin-bottom: 16px;
-        }
-
-        .tab-btn {
-            background: none;
-            border: none;
-            padding: 12px 0;
-            margin-right: 24px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-grey);
-            cursor: pointer;
-            position: relative;
-        }
-
-        .tab-btn.active {
-            color: var(--navy);
-            font-weight: 600;
-        }
-
-        .tab-btn.active::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background-color: var(--primary);
-        }
-
-        /* Scrollable Content */
-        .content-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 0 20px 20px 20px;
-            scrollbar-width: none;
-        }
-
-        .content-area::-webkit-scrollbar { display: none; }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .section-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
-        .filter-btn {
-            font-size: 12px;
-            color: var(--text-grey);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-        }
-
-        /* Course Grid */
-        .course-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .course-card {
-            background: var(--white);
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .course-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .card-img-wrap {
-            height: 100px;
-            width: 100%;
-            background-color: var(--bg-light);
-            border-radius: 8px;
-            margin-bottom: 8px;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px;
-        }
-
-        .status-badge {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 600;
-            color: white;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(4px);
-        }
-
-        .status-required { background: rgba(8, 20, 53, 0.9); }
-        .status-inprogress { background: var(--gold); color: var(--navy); }
-
-        .card-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-dark);
-            margin-bottom: 4px;
-            line-height: 1.3;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .card-meta {
-            font-size: 11px;
-            color: var(--text-grey);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            margin-bottom: 2px;
-        }
-
-        .card-due {
-            font-size: 11px;
-            color: var(--text-grey);
-        }
-
-        /* Modal / Detail View */
-        .modal-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(8,20,53,0.35);
-            z-index: 100;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
-        }
-
-        .modal-content {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 92%;
-            background: var(--white);
-            border-radius: 20px 20px 0 0;
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-            z-index: 101;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .modal-active .modal-overlay { opacity: 1; pointer-events: auto; }
-        .modal-active .modal-content { transform: translateY(0); }
-
-        .modal-header {
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: var(--text-dark);
-        }
-
-        .close-btn {
-            font-size: 24px;
-            cursor: pointer;
-            background: none;
-            border: none;
-            color: var(--text-grey);
-        }
-
-        .modal-scroll {
-            overflow-y: auto;
-            padding: 0 20px 100px 20px;
-            flex: 1;
-        }
-
-        .hero-img {
-            width: 100%;
-            height: 180px;
-            background: var(--bg-light);
-            border-radius: 12px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 64px;
-        }
-
-        .detail-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 8px;
-        }
-
-        .detail-meta {
-            display: flex;
-            gap: 16px;
-            font-size: 13px;
-            color: var(--text-grey);
-            margin-bottom: 24px;
-            padding-bottom: 24px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .detail-desc-title {
-            font-weight: 600;
-            color: var(--text-dark);
-            margin-bottom: 8px;
-        }
-
-        .detail-desc {
-            font-size: 14px;
-            color: var(--text-grey);
-            line-height: 1.5;
-            margin-bottom: 24px;
-        }
-
-        .detail-desc ul {
-            padding-left: 20px;
-            margin-top: 8px;
-        }
-
-        .cta-container {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            padding: 20px;
-            background: var(--white);
-            border-top: 1px solid #eee;
-        }
-
-        .cta-btn {
-            width: 100%;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .cta-btn:disabled { opacity: .5; cursor: not-allowed; }
-
-        /* Sigma Market: acordeones nativos con <details>, sin JS */
-        #screen-market summary { list-style: none; cursor: pointer; outline: none; }
-        #screen-market summary::-webkit-details-marker { display: none; }
-        #screen-market summary::marker { content: ""; }
-        #screen-market details[open] > .reveal { animation: sigmaReveal .35s ease; }
-        @keyframes sigmaReveal { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-        #screen-market .chev, #screen-market .plus { transition: transform .3s ease; display: inline-block; }
-        #screen-market details[open] .chev { transform: rotate(180deg); }
-        #screen-market details[open] .plus { transform: rotate(45deg); }
-        #screen-market { animation: marketSlideIn .32s ease-out; }
-        @keyframes marketSlideIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
-        #screen-courses.reentering { animation: coursesSlideIn .28s ease-out; }
-        @keyframes coursesSlideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
-    </style>
+  @media (min-width: 680px) {
+    .card { max-width: 1040px; padding: 22px 26px 24px; }
+    .title { font-size: 18px; }
+    .points-badge { font-size: 12.5px; padding: 7px 14px; }
+    .header-row { margin-bottom: 18px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    textarea.message-input { min-height: 150px; font-size: 14.5px; }
+    .submit-btn { font-size: 16px; padding: 14px 0; }
+    .feed-section { margin-top: 0; padding: 0 0 0 32px; border-top: none; border-left: 1px solid var(--border); }
+    .feed-title { font-size: 12.5px; margin-bottom: 12px; }
+    .feed-list { gap: 14px; }
+    .feed-item { gap: 10px; }
+    .feed-item img { width: 32px; height: 32px; }
+    .feed-item .feed-names { font-size: 13.5px; }
+    .feed-item .feed-time-inline { font-size: 12px; white-space: nowrap; }
+    .feed-item .feed-message { font-size: 12.5px; }
+    .feed-item:nth-child(n+5) { display: flex; }
+  }
+</style>
 </head>
 <body>
 
-    <div class="app-container">
+<div class="card">
 
-        <div id="screen-courses" style="display:flex; flex-direction:column; flex:1; min-height:0;">
-        <header>
-            <div class="brand">
-                <div class="brand-mark">
-                    <span class="brand-logo-box"><img class="brand-logo" src="https://angelperez-se.github.io/my-widgets-demo/SigmaFoods_logo.png" alt="Sigma Foods"
-                         onerror="this.parentNode.style.display='none'; this.parentNode.nextElementSibling.style.display='flex';"></span>
-                    <span class="brand-fallback"><span class="brand-ico">🎓</span><span class="brand-name">Sigma</span></span>
-                    <span class="brand-tag">UNIVERSITY</span>
-                </div>
-                <span class="powered-by">Powered by Cornerstone</span>
-            </div>
-            <div class="user-actions">
-                <div style="position: relative;">
-                    🔔
-                    <div style="position:absolute; top:-2px; right:-2px; width:8px; height:8px; background:#D50032; border-radius:50%;"></div>
-                </div>
-                <div class="avatar">AG</div>
-            </div>
-        </header>
-
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('learnings')">Mis cursos</button>
-            <button class="tab-btn" onclick="switchTab('recommended')">Recomendados</button>
-        </div>
-
-        <div class="content-area" id="main-content">
-        </div>
-
-        <div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
-        <div class="modal-content" id="modal-content">
-            <div class="modal-header">
-                <h3>Detalles de la capacitación</h3>
-                <button class="close-btn" onclick="closeModal()">×</button>
-            </div>
-            <div class="modal-scroll" id="modal-body">
-            </div>
-            <div class="cta-container" id="cta-container">
-                <button class="cta-btn">Iniciar capacitación</button>
-            </div>
-        </div>
-        </div>
-
-        <!-- ============ PANTALLA: SIGMA MARKET (puntos) ============ -->
-        <div id="screen-market" style="display:none; flex:1; overflow-y:auto; background:#EEEEE9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-
-          <div style="padding:12px 16px; background:#fff; border-bottom:1px solid #eee;">
-            <button onclick="hideMarket()" style="background:none; border:none; color:#D50032; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; padding:0;">← Volver a mis cursos</button>
-          </div>
-
-          <div style="width:100%; margin:0 auto; background:#EEEEE9;">
-
-  <!-- HEADER -->
-  <div style="background: #081435; padding: 16px 22px 24px; position: relative; overflow: hidden;">
-    <div style="position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; background: radial-gradient(circle,rgba(213,0,50,0.35) 0%,transparent 70%); pointer-events: none;"></div>
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; position: relative; z-index: 1;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <div style="display: inline-flex; align-items: center;"><img src="https://angelperez-se.github.io/my-widgets-demo/SigmaFoods_logo.png" alt="Sigma Foods" style="height: 24px; width: auto; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span style="display: none; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">Sigma</span></div>
-        <span style="background: #D50032; color: #ffffff; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 4px; letter-spacing: 0.06em;">MARKET</span>
-      </div>
-      <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; position: relative;"><span style="position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; background: #FFC72C; border-radius: 50%; border: 1.5px solid #081435;"></span></div>
-    </div>
-    <div style="position: relative; z-index: 1;">
-      <p style="font-size: 12px; color: rgba(255,255,255,0.65); margin: 0 0 3px 0;">Bienvenida de vuelta</p>
-      <p style="font-size: 22px; font-weight: bold; color: #ffffff; letter-spacing: -0.5px; margin: 0 0 18px 0;">Alejandra González 👋</p>
-    </div>
-    <div style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 12px 16px; position: relative; z-index: 1;">
-      <div style="width: 36px; height: 36px; background: linear-gradient(135deg,#FFC72C 0%,#EF9600 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">⭐</div>
-      <div style="flex: 1;">
-        <p style="font-size: 10px; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 2px 0;">Puntos disponibles</p>
-        <p style="font-size: 17px; font-weight: bold; color: #ffffff; letter-spacing: -0.3px; margin: 0;">1,250 pts</p>
-      </div>
-    </div>
+  <div class="header-row">
+    <div class="title">🏆 Dar un reconocimiento</div>
+    <div class="points-badge" id="pointsBadge">250 pts disponibles</div>
   </div>
 
-  <!-- BODY -->
-  <div style="padding: 20px 16px 48px;">
+  <div class="layout">
+  <div class="col-main">
 
-    <!-- chips -->
-    <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
-      <div style="flex-shrink: 0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: #081435; color: #ffffff;">Todos</div>
-      <div style="flex-shrink: 0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; background: #FFFFFF; color: #2A2826; border: 1.5px solid #D9D9D2;">Telecom</div>
-      <div style="flex-shrink: 0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; background: #FFFFFF; color: #2A2826; border: 1.5px solid #D9D9D2;">Cine</div>
-      <div style="flex-shrink: 0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; background: #FFFFFF; color: #2A2826; border: 1.5px solid #D9D9D2;">Moda</div>
-      <div style="flex-shrink: 0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; background: #FFFFFF; color: #2A2826; border: 1.5px solid #D9D9D2;">Restaurantes</div>
-      <div style="flex-shrink: 0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; background: #FFFFFF; color: #2A2826; border: 1.5px solid #D9D9D2;">Salud</div>
+  <div class="form-view" id="formView">
+
+    <label class="field-label">¿A quién quieres reconocer?</label>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Escribe un nombre...">
+      <div class="dropdown" id="dropdown"></div>
     </div>
 
-    <!-- FEATURED -->
-    <p style="font-size: 11px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 22px 0 12px 0;">Oferta destacada</p>
-    <details style="background: #081435; border-radius: 20px; overflow: hidden; margin-bottom: 4px; position: relative;">
-      <div style="position: absolute; right: -30px; bottom: -30px; width: 160px; height: 160px; background: radial-gradient(circle,rgba(213,0,50,0.50) 0%,transparent 65%); border-radius: 50%; pointer-events: none;"></div>
-      <div style="position: absolute; right: 24px; top: 46px; font-size: 52px; opacity: 0.85; pointer-events: none;">📱</div>
-      <summary style="padding: 20px 22px; position: relative; z-index: 1;">
-        <span style="display: inline-block; background: #FFC72C; color: #081435; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 20px; margin-bottom: 12px;">Exclusivo Sigma</span>
-        <p style="color: #ffffff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin: 0 0 6px 0;">20% de descuento<br>en Telcel</p>
-        <p style="color: rgba(255,255,255,0.72); font-size: 13px; margin: 0 0 16px 0; line-height: 1.5;">Recargas y planes de datos. Solo para colaboradores.</p>
-        <span style="display: inline-flex; align-items: center; gap: 8px; background: #D50032; border-radius: 20px; padding: 10px 20px;"><span style="color: #ffffff; font-size: 13px; font-weight: bold;">Ver cupón</span> <span class="chev" style="color: #ffffff; font-size: 13px;">▼</span></span>
-      </summary>
-      <div class="reveal" style="position: relative; z-index: 1;">
-        <div style="padding: 0 22px 22px;">
-          <div style="border: 2px dashed rgba(255,199,44,0.6); border-radius: 12px; padding: 16px; text-align: center; background: rgba(255,199,44,0.10); position: relative;">
-            <div style="position: absolute; width: 16px; height: 16px; background: #081435; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid rgba(255,199,44,0.5);"></div>
-            <div style="position: absolute; width: 16px; height: 16px; background: #081435; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid rgba(255,199,44,0.5);"></div>
-            <p style="font-size: 9px; font-weight: bold; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-            <p style="font-size: 26px; font-weight: 900; color: #FFC72C; letter-spacing: 4px; margin: 0 0 6px 0;">SIGMA20TEL</p>
-            <p style="font-size: 11px; color: rgba(255,255,255,0.65); margin: 0;">Muestra en tienda o ingresa en telcel.com</p>
-          </div>
-          <p style="font-size: 11px; color: rgba(255,255,255,0.6); text-align: center; margin: 10px 0 0 0;">⏱ Válido hasta el 31 de diciembre de 2026</p>
-        </div>
+    <div class="selected-chip" id="selectedChip">
+      <img id="selectedAvatar" src="" alt="">
+      <div class="info">
+        <div class="name" id="selectedName"></div>
+        <div class="role" id="selectedRole"></div>
       </div>
-    </details>
-
-    <!-- GRID -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px 0;">
-      <p style="font-size: 11px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0;">Descuentos para ti</p>
-      <span style="font-size: 12px; color: #D50032; font-weight: 600;">Ver todos</span>
-    </div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-
-      <!-- Cinépolis -->
-      <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden;">
-        <summary>
-          <div style="height: 76px; background: #FFF8DC; display: flex; align-items: center; justify-content: center; font-size: 34px; position: relative;">🎬 <span style="position: absolute; top: 8px; right: 8px; background: #081435; color: #ffffff; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 20px;">2×1</span></div>
-          <div style="padding: 10px 12px 12px;">
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 3px 0;">Cinépolis</p>
-            <p style="font-size: 12px; font-weight: 600; color: #2A2826; line-height: 1.3; margin: 0 0 4px 0;">2×1 boletos miércoles</p>
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <p style="font-size: 15px; font-weight: 800; color: #D50032; margin: 0;">2×1</p>
-              <span class="plus" style="font-size: 14px; color: #575351;">＋</span>
-            </div>
-            <p style="font-size: 9px; color: #575351; margin: 3px 0 0 0;">Vence 31 dic</p>
-          </div>
-        </summary>
-        <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-          <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-            <p style="font-size: 16px; font-weight: 900; color: #D50032; letter-spacing: 1px; margin: 0 0 6px 0; word-break: break-word;">SIGMACINE2X1</p>
-            <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0 0 12px 0;">Presenta en taquilla o en cinepolis.com</p>
-            <a href="https://www.cinepolis.com" target="_blank" rel="noopener" style="display: inline-block; background: #D50032; color: #ffffff; text-decoration: none; font-size: 12px; font-weight: bold; padding: 8px 18px; border-radius: 20px;">Ir a Cinépolis →</a>
-          </div>
-          <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Válido hasta el 31 de diciembre de 2026</p>
-        </div>
-      </details>
-
-      <!-- Liverpool -->
-      <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden;">
-        <summary>
-          <div style="height: 76px; background: #EEF3FF; display: flex; align-items: center; justify-content: center; font-size: 34px; position: relative;">🛍️ <span style="position: absolute; top: 8px; right: 8px; background: #081435; color: #ffffff; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 20px;">15%</span></div>
-          <div style="padding: 10px 12px 12px;">
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 3px 0;">Liverpool</p>
-            <p style="font-size: 12px; font-weight: 600; color: #2A2826; line-height: 1.3; margin: 0 0 4px 0;">15% ropa y accesorios</p>
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <p style="font-size: 15px; font-weight: 800; color: #D50032; margin: 0;">15% off</p>
-              <span class="plus" style="font-size: 14px; color: #575351;">＋</span>
-            </div>
-            <p style="font-size: 9px; color: #575351; margin: 3px 0 0 0;">Vence 15 dic</p>
-          </div>
-        </summary>
-        <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-          <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-            <p style="font-size: 16px; font-weight: 900; color: #D50032; letter-spacing: 1px; margin: 0 0 6px 0; word-break: break-word;">SIGMALIV15</p>
-            <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0;">Presenta en caja o al pagar en línea</p>
-          </div>
-          <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Válido hasta el 15 de diciembre de 2026</p>
-        </div>
-      </details>
-
-      <!-- OXXO -->
-      <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden;">
-        <summary>
-          <div style="height: 76px; background: #FFF5E6; display: flex; align-items: center; justify-content: center; font-size: 34px; position: relative;">🏪 <span style="position: absolute; top: 8px; right: 8px; background: #081435; color: #ffffff; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 20px;">10%</span></div>
-          <div style="padding: 10px 12px 12px;">
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 3px 0;">OXXO</p>
-            <p style="font-size: 12px; font-weight: 600; color: #2A2826; line-height: 1.3; margin: 0 0 4px 0;">10% bebidas y snacks</p>
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <p style="font-size: 15px; font-weight: 800; color: #D50032; margin: 0;">10% off</p>
-              <span class="plus" style="font-size: 14px; color: #575351;">＋</span>
-            </div>
-            <p style="font-size: 9px; color: #575351; margin: 3px 0 0 0;">Vence 31 dic</p>
-          </div>
-        </summary>
-        <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-          <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-            <p style="font-size: 16px; font-weight: 900; color: #D50032; letter-spacing: 1px; margin: 0 0 6px 0; word-break: break-word;">SIGMAOXXO10</p>
-            <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0;">Muestra al cajero antes de pagar</p>
-          </div>
-          <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Válido hasta el 31 de diciembre de 2026</p>
-        </div>
-      </details>
-
-      <!-- Sam's Club -->
-      <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden;">
-        <summary>
-          <div style="height: 76px; background: #E6F7FF; display: flex; align-items: center; justify-content: center; font-size: 34px; position: relative;">🛒 <span style="position: absolute; top: 8px; right: 8px; background: #081435; color: #ffffff; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 20px;">$200</span></div>
-          <div style="padding: 10px 12px 12px;">
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 3px 0;">Sam's Club</p>
-            <p style="font-size: 12px; font-weight: 600; color: #2A2826; line-height: 1.3; margin: 0 0 4px 0;">$200 off membresía</p>
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <p style="font-size: 15px; font-weight: 800; color: #D50032; margin: 0;">$200 off</p>
-              <span class="plus" style="font-size: 14px; color: #575351;">＋</span>
-            </div>
-            <p style="font-size: 9px; color: #575351; margin: 3px 0 0 0;">Vence 31 dic</p>
-          </div>
-        </summary>
-        <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-          <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-            <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-            <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-            <p style="font-size: 16px; font-weight: 900; color: #D50032; letter-spacing: 1px; margin: 0 0 6px 0; word-break: break-word;">SIGMASAMS200</p>
-            <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0;">Presenta en el módulo de membresías</p>
-          </div>
-          <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Válido hasta el 31 de diciembre de 2026</p>
-        </div>
-      </details>
-
+      <button class="remove" id="removeSelected" aria-label="Quitar">✕</button>
     </div>
 
-    <!-- LIST -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px 0;">
-      <p style="font-size: 11px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0;">Más beneficios</p>
-      <span style="font-size: 12px; color: #D50032; font-weight: 600;">Ver todos</span>
+    <label class="field-label">¿Qué valor estás reconociendo?</label>
+    <!-- Los botones se generan desde la lista VALUES del script (abajo). -->
+    <div class="values-grid" id="valuesGrid"></div>
+
+    <label class="field-label">Tu mensaje</label>
+    <div class="message-wrap">
+      <textarea class="message-input" id="messageInput" placeholder="Escribe un mensaje breve y genuino..."></textarea>
     </div>
 
-    <!-- Spotify -->
-    <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden; margin-bottom: 10px;">
-      <summary style="display: flex; align-items: center; gap: 12px; padding: 12px 14px;">
-        <div style="width: 48px; height: 48px; border-radius: 12px; background: #E8F8EE; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">🎵</div>
-        <div style="flex: 1;">
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0;">Spotify</p>
-          <p style="font-size: 14px; font-weight: 600; color: #2A2826; margin: 2px 0 3px 0;">3 meses Premium gratis</p>
-          <p style="font-size: 12px; font-weight: bold; color: #D50032; margin: 0;">Gratis 3 meses</p>
-        </div>
-        <span class="plus" style="font-size: 18px; color: #575351;">＋</span>
-      </summary>
-      <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-        <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-          <p style="font-size: 24px; font-weight: 900; color: #D50032; letter-spacing: 4px; margin: 0 0 6px 0;">SIGMASPOT3M</p>
-          <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0;">Ingresa en spotify.com/redeem</p>
-        </div>
-        <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Válido hasta el 31 de diciembre de 2026</p>
-      </div>
-    </details>
-
-    <!-- VIPS -->
-    <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden; margin-bottom: 10px;">
-      <summary style="display: flex; align-items: center; gap: 12px; padding: 12px 14px;">
-        <div style="width: 48px; height: 48px; border-radius: 12px; background: #FFF5E6; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">🍽️</div>
-        <div style="flex: 1;">
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0;">VIPS</p>
-          <p style="font-size: 14px; font-weight: 600; color: #2A2826; margin: 2px 0 3px 0;">20% en tu cuenta los lunes</p>
-          <p style="font-size: 12px; font-weight: bold; color: #D50032; margin: 0;">20% off lunes</p>
-        </div>
-        <span class="plus" style="font-size: 18px; color: #575351;">＋</span>
-      </summary>
-      <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-        <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-          <p style="font-size: 24px; font-weight: 900; color: #D50032; letter-spacing: 4px; margin: 0 0 6px 0;">SIGMAVIPS20L</p>
-          <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0;">Muestra al mesero antes de pedir la cuenta</p>
-        </div>
-        <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Lunes de noviembre y diciembre 2026</p>
-      </div>
-    </details>
-
-    <!-- Farmacias del Ahorro -->
-    <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden; margin-bottom: 10px;">
-      <summary style="display: flex; align-items: center; gap: 12px; padding: 12px 14px;">
-        <div style="width: 48px; height: 48px; border-radius: 12px; background: #F3EEFF; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">💊</div>
-        <div style="flex: 1;">
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0;">Farmacias del Ahorro</p>
-          <p style="font-size: 14px; font-weight: 600; color: #2A2826; margin: 2px 0 3px 0;">12% en medicamentos</p>
-          <p style="font-size: 12px; font-weight: bold; color: #D50032; margin: 0;">12% off</p>
-        </div>
-        <span class="plus" style="font-size: 18px; color: #575351;">＋</span>
-      </summary>
-      <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-        <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-          <p style="font-size: 24px; font-weight: 900; color: #D50032; letter-spacing: 4px; margin: 0 0 6px 0;">SIGMAFARMA12</p>
-          <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0;">Menciona al farmacéutico antes de pagar</p>
-        </div>
-        <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Válido hasta el 31 de diciembre de 2026</p>
-      </div>
-    </details>
-
-    <!-- Uber -->
-    <details style="background: #FFFFFF; border-radius: 14px; box-shadow: 0 2px 10px rgba(8,20,53,0.08); overflow: hidden; margin-bottom: 10px;">
-      <summary style="display: flex; align-items: center; gap: 12px; padding: 12px 14px;">
-        <div style="width: 48px; height: 48px; border-radius: 12px; background: #EEEEE9; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">🚗</div>
-        <div style="flex: 1;">
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.07em; margin: 0;">Uber</p>
-          <p style="font-size: 14px; font-weight: 600; color: #2A2826; margin: 2px 0 3px 0;">$50 de crédito al mes</p>
-          <p style="font-size: 12px; font-weight: bold; color: #D50032; margin: 0;">$50 mensual</p>
-        </div>
-        <span class="plus" style="font-size: 18px; color: #575351;">＋</span>
-      </summary>
-      <div class="reveal" style="padding: 0 14px 16px 14px; border-top: 1px solid rgba(8,20,53,0.08);">
-        <div style="border: 2px dashed #D50032; border-radius: 12px; padding: 16px; text-align: center; background: #FDEEF1; position: relative; margin: 10px 0;">
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); left: -9px; border: 2px solid #D50032;"></div>
-          <div style="position: absolute; width: 16px; height: 16px; background: #FFFFFF; border-radius: 50%; top: 50%; transform: translateY(-50%); right: -9px; border: 2px solid #D50032;"></div>
-          <p style="font-size: 9px; font-weight: bold; color: #575351; text-transform: uppercase; letter-spacing: 0.09em; margin: 0 0 8px 0;">Tu código de descuento</p>
-          <p style="font-size: 24px; font-weight: 900; color: #D50032; letter-spacing: 4px; margin: 0 0 6px 0;">SIGMAUBER50</p>
-          <p style="font-size: 11px; color: #575351; line-height: 1.4; margin: 0;">Agrega en Uber &gt; Pago &gt; Agregar código</p>
-        </div>
-        <p style="font-size: 11px; color: #575351; text-align: center; margin: 0;">⏱ Se renueva el 1 de cada mes</p>
-      </div>
-    </details>
-
+    <button class="submit-btn" id="submitBtn">Enviar reconocimiento 🎉</button>
   </div>
 
+  <div class="success-view" id="successView">
+    <div class="success-check">✓</div>
+    <div class="success-title">¡Reconocimiento enviado!</div>
+    <div class="success-sub" id="successSub"></div>
+    <div class="new-balance">Tu nuevo saldo es: <b id="newBalanceText"></b></div>
+    <button class="again-btn" id="againBtn">Dar otro reconocimiento</button>
+  </div>
+
+  </div><!-- /col-main -->
+
+  <div class="feed-section">
+    <div class="feed-title">Reconocimientos recientes</div>
+    <div class="feed-list" id="feedList"></div>
+  </div>
+
+  </div><!-- /layout -->
+
+</div>
+
+<script>
+(function() {
+  // ============================================================
+  // VALORES DE FDA
+  // Provisionales: salen de lo que Yeimmy comentó (experiencia positiva,
+  // servicio homogéneo, reconocimiento, acompañamiento del líder).
+  // Reemplazar con los valores oficiales cuando los comparta. Acepta 2, 3, 4 o más.
+  // ============================================================
+  const VALUES = [
+    { key: "servicio",    label: "Servicio",    icon: "🤝" },
+    { key: "cuidado",     label: "Cuidado",     icon: "💙" },
+    { key: "equipo",      label: "Equipo",      icon: "🙌" },
+    { key: "crecimiento", label: "Crecimiento", icon: "🌱" }
+  ];
+
+  const PEOPLE = [
+    { name: "Alejandra González", role: "Auxiliar de Farmacia · Monterrey", color: "0A4EA3", photo: "https://angelperez-se.github.io/my-widgets-demo/Alejandra_Gonzalez.png" },
+    { name: "Mariana Ríos", role: "Gerente de Sucursal · CDMX", color: "E4202D", photo: null },
+    { name: "Jorge Ramírez", role: "Farmacéutico · Guadalajara", color: "0E8A6D", photo: null },
+    { name: "Laura Fernández", role: "Coordinadora de RR.HH.", color: "8B5CF6", photo: null },
+    { name: "Diego Morales", role: "Gerente de Zona · Norte", color: "F59E0B", photo: null },
+    { name: "Ana Torres", role: "Líder de Capacitación", color: "0891B2", photo: null },
+    { name: "María López", role: "Gerente de Sucursal · Puebla", color: "082F6B", photo: null }
+  ];
+
+  const VALUE_LABELS = Object.fromEntries(VALUES.map(v => [v.key, v.label]));
+  const VALUE_ICONS = Object.fromEntries(VALUES.map(v => [v.key, v.icon]));
+
+  // Foto por convención: fda-persona-<nombre-apellido>.png (ej. fda-persona-mariana-rios.png).
+  // Si no existe, el listener de abajo cambia a un avatar con iniciales.
+  const slug = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, '-');
+
+  function uiAvatarUrl(person, size) {
+    const encoded = encodeURIComponent(person.name);
+    return `https://ui-avatars.com/api/?name=${encoded}&background=${person.color}&color=fff&bold=true&size=${size || 128}&rounded=true`;
+  }
+
+  function avatarUrl(person, size) {
+    return person.photo || ('https://angelperez-se.github.io/my-widgets-demo/fda-persona-' + slug(person.name) + '.png');
+  }
+
+  document.addEventListener('error', function (e) {
+    const t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    const m = /fda-persona-([^./]+)\.png/.exec(t.src);
+    const p = m && PEOPLE.find(x => slug(x.name) === m[1]);
+    if (p) t.src = uiAvatarUrl(p, 96);
+  }, true);
+
+  function feedAvatarUrl(name, size) {
+    const match = PEOPLE.find(p => p.name === name);
+    if (match) return avatarUrl(match, size);
+    const encoded = encodeURIComponent(name);
+    return `https://ui-avatars.com/api/?name=${encoded}&background=9CA3AF&color=fff&bold=true&size=${size || 128}&rounded=true`;
+  }
+
+  const POINTS_TO_GIVE = 5;
+  const POINTS_EARNED = POINTS_TO_GIVE * 2;
+
+  let balance = 250;
+  let selectedPerson = null;
+  let selectedValue = null;
+
+  const searchInput = document.getElementById('searchInput');
+  const dropdown = document.getElementById('dropdown');
+  const selectedChip = document.getElementById('selectedChip');
+  const selectedAvatar = document.getElementById('selectedAvatar');
+  const selectedName = document.getElementById('selectedName');
+  const selectedRole = document.getElementById('selectedRole');
+  const removeSelected = document.getElementById('removeSelected');
+  const valuesGrid = document.getElementById('valuesGrid');
+  const messageInput = document.getElementById('messageInput');
+  const submitBtn = document.getElementById('submitBtn');
+  const formView = document.getElementById('formView');
+  const successView = document.getElementById('successView');
+  const successSub = document.getElementById('successSub');
+  const newBalanceText = document.getElementById('newBalanceText');
+  const againBtn = document.getElementById('againBtn');
+  const pointsBadge = document.getElementById('pointsBadge');
+  const feedList = document.getElementById('feedList');
+
+  // Botones de valores (generados desde VALUES)
+  valuesGrid.innerHTML = VALUES.map(v =>
+    `<button class="value-btn" data-value="${v.key}"><span class="value-icon">${v.icon}</span> ${v.label}</button>`
+  ).join('');
+  const valueBtns = document.querySelectorAll('.value-btn');
+
+  const INITIAL_FEED = [
+    { name: "María López", target: "Jorge Ramírez", value: "servicio", points: 5, time: "hace 2 h", message: "Gracias por atender con calma a un cliente que llegó con urgencia" },
+    { name: "Diego Morales", target: "Ana Torres", value: "equipo", points: 5, time: "hace 5 h", message: "Gracias por cubrir mi turno y apoyar al equipo cuando más se necesitaba" },
+    { name: "Mariana Ríos", target: "Alejandra González", value: "crecimiento", points: 5, time: "ayer", message: "Gracias por aprender tan rápido el protocolo de servicio en tu primera semana" },
+    { name: "Ana Torres", target: "Laura Fernández", value: "cuidado", points: 5, time: "hace 2 días", message: "Gracias por el cuidado con el que recibes a cada persona nueva en la sucursal" },
+    // Los 2 siguientes solo se ven en desktop (en teléfono se muestran los 4 más recientes)
+    { name: "Jorge Ramírez", target: "Mariana Ríos", value: "equipo", points: 5, time: "hace 3 días", message: "Gracias por acompañar a todo el equipo durante la jornada de salud" },
+    { name: "Laura Fernández", target: "Diego Morales", value: "servicio", points: 5, time: "hace 4 días", message: "Gracias por resolver a tiempo el pedido urgente de una sucursal" }
+  ];
+
+  function renderFeedItem(item, isNew) {
+    const el = document.createElement('div');
+    el.className = 'feed-item' + (isNew ? ' new' : '');
+    const icon = VALUE_ICONS[item.value] || '';
+    el.innerHTML = `
+      <img src="${feedAvatarUrl(item.name, 64)}" alt="">
+      <div class="feed-text-wrap">
+        <div class="feed-names"><b>${item.name}</b> → <b>${item.target}</b> <span class="feed-time-inline">· ${item.time}</span></div>
+        <div class="feed-message">${icon} "${item.message}"</div>
+      </div>
+    `;
+    return el;
+  }
+
+  function renderFeed() {
+    feedList.innerHTML = '';
+    INITIAL_FEED.forEach(item => feedList.appendChild(renderFeedItem(item, false)));
+  }
+  renderFeed();
+
+  function updateBadge() {
+    pointsBadge.textContent = `${balance} pts disponibles`;
+  }
+
+  function renderDropdown(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) { dropdown.classList.remove('open'); dropdown.innerHTML = ''; return; }
+    const matches = PEOPLE.filter(p => p.name.toLowerCase().includes(q));
+    dropdown.innerHTML = '';
+    if (matches.length === 0) {
+      dropdown.innerHTML = '<div class="dropdown-empty">No se encontró a nadie con ese nombre</div>';
+    } else {
+      matches.slice(0, 4).forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'dropdown-item';
+        item.innerHTML = `
+          <img src="${avatarUrl(p, 64)}" alt="">
+          <div>
+            <div class="name">${p.name}</div>
+            <div class="role">${p.role}</div>
           </div>
-        </div>
+        `;
+        item.addEventListener('click', () => selectPerson(p));
+        dropdown.appendChild(item);
+      });
+    }
+    dropdown.classList.add('open');
+  }
 
-    </div>
+  function selectPerson(p) {
+    selectedPerson = p;
+    selectedAvatar.src = avatarUrl(p, 96);
+    selectedName.textContent = p.name;
+    selectedRole.textContent = p.role;
+    selectedChip.classList.add('open');
+    searchInput.value = '';
+    dropdown.classList.remove('open');
+    dropdown.innerHTML = '';
+  }
 
-    <script>
-        // --- DATA ---
-        // Sin imágenes: cada curso usa un ícono (emojiTile) sobre un color de fondo (tileColor).
-        const myLearningsData = [
-            {
-                id: 10,
-                title: "Nuestros Principios de Negocio: Introducción",
-                emojiTile: "🧭",
-                tileColor: "#E6E9F2",
-                status: "Obligatorio",
-                type: "En línea",
-                duration: "3 min",
-                dueDate: "Sin fecha límite",
-                description: "Conoce el programa que guía cómo pensamos y trabajamos como negocio: principios prácticos sobre gestión, liderazgo, cultura y más.",
-                modules: ["Qué son nuestros principios", "Cómo se integran a tu día a día", "Qué sigue después de esta introducción"],
-                isInteractive: true,
-                // URL del video del curso. Si se cambia a "REEMPLAZAR_URL_VIDEO" se muestra un espacio reservado en su lugar.
-                videoUrl: "https://angelperez-se.github.io/my-widgets-demo/cursos.mp4",
-                points: 250,
-                pointsCategory: "desarrollo",
-                // Sin uso en el código actual. Reemplaza el ID cuando exista la página de puntos en Sigma.
-                pointsLink: "https://sigma.staffbase.rocks/openlink/content/page/REEMPLAZAR_ID_PAGINA"
-            },
-            {
-                id: 11,
-                title: "Gestión: Prioriza y decide con impacto",
-                emojiTile: "🎯",
-                tileColor: "#FDEEF1",
-                status: "Obligatorio",
-                type: "En línea",
-                duration: "20 min",
-                dueDate: "Vence en 5 días",
-                description: "Herramientas prácticas para priorizar lo importante, tomar decisiones con datos y ejecutar sin perder tiempo.",
-                modules: ["Matriz de prioridades", "Toma de decisiones basada en datos", "Delegar con confianza"]
-            },
-            {
-                id: 12,
-                title: "Desarrollo: Aprende algo nuevo cada semana",
-                emojiTile: "🌱",
-                tileColor: "#FFF4D6",
-                status: "En progreso",
-                type: "En línea",
-                duration: "25 min",
-                dueDate: "Sin fecha límite",
-                description: "El crecimiento no se detiene. Construye el hábito de aprender constantemente y comparte lo que sabes con tu equipo.",
-                modules: ["Mentalidad de crecimiento", "Plan de desarrollo personal", "Aprendizaje entre pares"]
-            },
-            {
-                id: 13,
-                title: "Liderazgo: Da el ejemplo primero",
-                emojiTile: "🏆",
-                tileColor: "#E6E9F2",
-                status: "Obligatorio",
-                type: "En línea",
-                duration: "30 min",
-                dueDate: "Vence en 3 días",
-                description: "Liderar es primero una decisión personal. Aprende a inspirar con el ejemplo antes de pedirlo a los demás.",
-                modules: ["Liderazgo con el ejemplo", "Comunicación clara", "Dar y recibir feedback"]
-            },
-            {
-                id: 14,
-                title: "Obsesión por el Cliente: Todo empieza y termina con ellos",
-                emojiTile: "🤝",
-                tileColor: "#FDEEF1",
-                status: null,
-                type: "En línea",
-                duration: "20 min",
-                dueDate: "Opcional",
-                description: "Cada decisión debe pasar por una pregunta: ¿esto le sirve al cliente? Aprende a poner al cliente en el centro de todo lo que haces.",
-                modules: ["Escuchar antes de responder", "Resolver desde la raíz", "Superar expectativas"]
-            },
-            {
-                id: 15,
-                title: "Cultura: Vivimos nuestros valores todos los días",
-                emojiTile: "💛",
-                tileColor: "#FFF4D6",
-                status: null,
-                type: "En línea",
-                duration: "20 min",
-                dueDate: "Opcional",
-                description: "Nuestra cultura no vive en un cartel, vive en cómo actuamos todos los días. Conoce los valores que nos definen y cómo se ven en la práctica.",
-                modules: ["Nuestros valores en acción", "Historias que nos representan", "Cómo reconocer la cultura en el día a día"]
-            }
-        ];
+  removeSelected.addEventListener('click', () => {
+    selectedPerson = null;
+    selectedChip.classList.remove('open');
+  });
 
-        const recommendedData = [
-            {
-                id: 5,
-                title: "Privacidad de datos 2026",
-                emojiTile: "🔒",
-                tileColor: "#E6E9F2",
-                status: "En progreso",
-                type: "En línea",
-                duration: "1 h",
-                dueDate: "Vence en 3 días",
-                description: "Aprende a manejar datos personales de forma responsable y comprende los principios clave de GDPR y CCPA para proteger la privacidad y cumplir con la normativa.",
-                modules: ["Datos personales", "Responsabilidades de GDPR y CCPA", "Buenas prácticas de privacidad"]
-            },
-            {
-                id: 6,
-                title: "Seguridad de la información",
-                emojiTile: "🛡️",
-                tileColor: "#FDEEF1",
-                status: null,
-                type: "En línea",
-                duration: "45 min",
-                dueDate: "20 de enero",
-                description: "Protección de los activos de la empresa frente a amenazas cibernéticas. Phishing, seguridad de contraseñas e ingeniería social.",
-                modules: ["Concientización sobre phishing", "Higiene de contraseñas", "Reporte de incidentes"]
-            },
-            {
-                id: 7,
-                title: "Excel avanzado",
-                emojiTile: "📊",
-                tileColor: "#FFF4D6",
-                status: "Nuevo",
-                type: "En línea",
-                duration: "2 h",
-                dueDate: "Opcional",
-                description: "Lleva tus hojas de cálculo al siguiente nivel con tablas dinámicas, BUSCARV y macros.",
-                modules: ["Fórmulas", "Tablas dinámicas", "Macros"]
-            }
-        ];
+  searchInput.addEventListener('input', (e) => renderDropdown(e.target.value));
+  searchInput.addEventListener('focus', (e) => { if (e.target.value) renderDropdown(e.target.value); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrap')) {
+      dropdown.classList.remove('open');
+    }
+  });
 
-        // --- RENDER LOGIC ---
+  valueBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      valueBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedValue = btn.dataset.value;
+    });
+  });
 
-        function renderGrid(data, title) {
-            let html = `
-                <div class="section-header">
-                    <div class="section-title">${title}</div>
-                    <div class="filter-btn">Filtrar ▾</div>
-                </div>
-                <div class="course-grid">
-            `;
+  function flashMissing(el) {
+    el.style.borderColor = '#E4202D';
+    setTimeout(() => { el.style.borderColor = ''; }, 900);
+  }
 
-            data.forEach(course => {
-                let badgeHtml = '';
-                if (course.status) {
-                    const badgeClass = course.status === 'Obligatorio' ? 'status-required' : 'status-inprogress';
-                    badgeHtml = `<span class="status-badge ${badgeClass}">${course.status}</span>`;
-                }
+  submitBtn.addEventListener('click', () => {
+    let valid = true;
+    if (!selectedPerson) {
+      flashMissing(searchInput);
+      valid = false;
+    }
+    if (!selectedValue) {
+      valueBtns.forEach(b => flashMissing(b));
+      valid = false;
+    }
+    if (!messageInput.value.trim()) {
+      flashMissing(messageInput);
+      valid = false;
+    }
+    if (!valid) {
+      submitBtn.classList.remove('shake');
+      void submitBtn.offsetWidth;
+      submitBtn.classList.add('shake');
+      return;
+    }
 
-                html += `
-                    <div class="course-card" onclick="openDetails(${course.id})">
-                        <div class="card-img-wrap" style="background:${course.tileColor};">
-                            ${course.emojiTile}
-                            ${badgeHtml}
-                        </div>
-                        <div class="card-title">${course.title}</div>
-                        <div class="card-meta">
-                            <span>🎧 ${course.type}</span> • <span>${course.duration}</span>
-                        </div>
-                        <div class="card-due">${course.dueDate}</div>
-                    </div>
-                `;
-            });
+    balance += POINTS_EARNED;
+    updateBadge();
 
-            html += `</div>`;
-            return html;
-        }
+    const firstName = selectedPerson.name.split(' ')[0];
+    successSub.innerHTML = `<strong>${selectedPerson.name}</strong> recibió <strong>${POINTS_TO_GIVE} puntos</strong> tuyos por <strong>${VALUE_LABELS[selectedValue]}</strong>, y tú ganaste <strong>${POINTS_EARNED} puntos</strong> por reconocer a ${firstName} 🎉`;
+    newBalanceText.textContent = `${balance} puntos`;
 
-        function switchTab(tabName) {
-            const buttons = document.querySelectorAll('.tab-btn');
-            buttons.forEach(btn => btn.classList.remove('active'));
+    INITIAL_FEED.unshift({ name: "Tú", target: selectedPerson.name, value: selectedValue, points: POINTS_TO_GIVE, time: "ahora", message: messageInput.value.trim() });
+    const newItem = renderFeedItem(INITIAL_FEED[0], true);
+    feedList.insertBefore(newItem, feedList.firstChild);
+    if (feedList.children.length > 6) {
+      feedList.removeChild(feedList.lastChild);
+    }
 
-            const container = document.getElementById('main-content');
+    formView.classList.add('hidden');
+    successView.classList.add('open');
+  });
 
-            if (tabName === 'learnings') {
-                buttons[0].classList.add('active');
-                container.innerHTML = renderGrid(myLearningsData, "Mis cursos");
-            } else {
-                buttons[1].classList.add('active');
-                container.innerHTML = renderGrid(recommendedData, "Cursos recomendados");
-            }
-        }
+  againBtn.addEventListener('click', () => {
+    selectedPerson = null;
+    selectedValue = null;
+    selectedChip.classList.remove('open');
+    valueBtns.forEach(b => b.classList.remove('active'));
+    messageInput.value = '';
+    searchInput.value = '';
+    successView.classList.remove('open');
+    formView.classList.remove('hidden');
+  });
 
-        // --- MODAL: cursos normales ---
+  // Report height to Staffbase parent iframe
+  function reportHeight() {
+    const height = document.body.scrollHeight;
+    window.parent.postMessage({ type: 'resize', height: height }, '*');
+  }
+  window.addEventListener('load', reportHeight);
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+})();
+</script>
 
-        function buildStandardModalBody(course) {
-            const modulesHtml = course.modules.map(mod => `
-                <li style="margin-bottom: 8px; color: #555;">${mod}</li>
-            `).join('');
-
-            return `
-                <div class="hero-img" style="background:${course.tileColor};">${course.emojiTile}</div>
-                <h2 class="detail-title">${course.title}</h2>
-                <div class="detail-meta">
-                    <span>🎧 ${course.type}</span>
-                    <span>⏱ ${course.duration}</span>
-                    <span>📅 ${course.dueDate}</span>
-                </div>
-
-                <div class="detail-desc-title">Acerca del curso</div>
-                <div class="detail-desc">
-                    ${course.description}
-                    <ul>${modulesHtml}</ul>
-                    <div style="text-align:right; margin-top:8px; color:var(--primary); font-weight:600;">Ver todo</div>
-                </div>
-
-                <div class="detail-desc-title">Resumen de la sesión</div>
-                 <div style="display:flex; gap:12px; margin-top:12px;">
-                    <div style="display:flex; flex-direction:column; align-items:center;">
-                        <div style="width:24px; height:24px; background:#ccc; border-radius:50%; color:white; display:flex; justify-content:center; align-items:center; font-size:12px;">1</div>
-                        <div style="width:1px; height:30px; background:#eee;"></div>
-                    </div>
-                    <div>
-                        <div style="font-weight:600; font-size:14px;">Introducción</div>
-                        <div style="font-size:12px; color:#7a7a75;">5 min</div>
-                    </div>
-                 </div>
-            `;
-        }
-
-        // --- MODAL: curso interactivo (video + progreso + puntos) ---
-
-        function buildInteractiveModalBody(course) {
-            const hasRealVideo = course.videoUrl && !course.videoUrl.startsWith('REEMPLAZAR');
-            const mediaHtml = hasRealVideo
-                ? `<video controls preload="metadata" style="width:100%; height:180px; border-radius:12px; margin-bottom:20px; background:#000; object-fit:cover;">
-                       <source src="${course.videoUrl}" type="video/mp4">
-                   </video>`
-                : `<div style="height:180px; border-radius:12px; margin-bottom:20px; background: repeating-linear-gradient(135deg, rgba(8,20,53,.07) 0 14px, rgba(8,20,53,.025) 14px 28px), #E6E9F2; border:2px dashed #AEB6D1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#081435;">
-                       <div style="font-size:30px;">🎬</div>
-                       <div style="font-size:12.5px; font-weight:700;">Espacio para el video</div>
-                       <div style="font-size:10.5px; color:#575351;">pendiente de subir a Staffbase</div>
-                   </div>`;
-
-            return `
-                ${mediaHtml}
-                <h2 class="detail-title">${course.title}</h2>
-                <div class="detail-meta">
-                    <span>🎧 ${course.type}</span>
-                    <span>⏱ ${course.duration}</span>
-                    <span>📅 ${course.dueDate}</span>
-                </div>
-
-                <div class="detail-desc-title">Progreso del curso</div>
-                <div style="background:#e2e2dc; border-radius:20px; height:8px; overflow:hidden; margin-bottom:6px;">
-                    <div id="loto-progress-fill" style="background:var(--primary); width:0%; height:8px; border-radius:20px; transition:width .35s ease;"></div>
-                </div>
-                <div id="loto-progress-text" style="font-size:12px; color:#7a7a75; margin-bottom:20px;">0% completado</div>
-
-                <button class="cta-btn" id="interactive-start-btn" onclick="startInteractiveTraining()" style="margin-bottom:20px;">Comenzar formación</button>
-
-                <div id="loto-complete-panel" style="display:none; text-align:center; padding:20px; background:var(--primary-light); border-radius:12px;">
-                    <div style="width:50px; height:50px; border-radius:50%; background:#E4F7EF; color:#1FA55C; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:24px;">✓</div>
-                    <div style="font-weight:700; margin-bottom:6px; color:var(--text-dark);">¡Capacitación completada!</div>
-                    <div style="font-size:13px; color:#575351; margin-bottom:14px;">Tu constancia ya está disponible en Cornerstone.</div>
-                    <div style="display:inline-flex; align-items:center; gap:6px; background:#FFF4D6; color:#6B4E00; font-size:13px; font-weight:800; padding:7px 16px; border-radius:20px; margin-bottom:14px;">🎉 Ganaste ${course.points} puntos de ${course.pointsCategory || 'desarrollo'}</div>
-                    <div>
-                        <button onclick="showMarket()" style="display:inline-block; background:var(--primary); color:#fff; border:none; font-size:14px; font-weight:700; padding:11px 22px; border-radius:10px; cursor:pointer; font-family:inherit;">Ver mis puntos →</button>
-                    </div>
-                </div>
-                <div style="height:220px;"></div>
-            `;
-        }
-
-        function startInteractiveTraining() {
-            const btn = document.getElementById('interactive-start-btn');
-            if (btn) btn.disabled = true;
-            const fill = document.getElementById('loto-progress-fill');
-            const text = document.getElementById('loto-progress-text');
-            let pct = 0;
-            const interval = setInterval(() => {
-                pct += 20;
-                fill.style.width = pct + '%';
-                text.textContent = pct + '% completado';
-                if (pct >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        document.getElementById('loto-complete-panel').style.display = 'block';
-                        document.getElementById('cta-container').style.display = 'none';
-                    }, 400);
-                }
-            }, 450);
-        }
-
-        // --- ABRIR / CERRAR MODAL ---
-
-        function openDetails(id) {
-            const course = [...myLearningsData, ...recommendedData].find(c => c.id === id);
-            if (!course) return;
-
-            const modalBody = document.getElementById('modal-body');
-            const ctaContainer = document.getElementById('cta-container');
-            ctaContainer.style.display = 'block';
-
-            if (course.isInteractive) {
-                modalBody.innerHTML = buildInteractiveModalBody(course);
-                ctaContainer.style.display = 'none';
-            } else {
-                modalBody.innerHTML = buildStandardModalBody(course);
-                ctaContainer.innerHTML = '<button class="cta-btn">Iniciar capacitación</button>';
-            }
-
-            document.body.classList.add('modal-active');
-        }
-
-        function closeModal() {
-            document.body.classList.remove('modal-active');
-        }
-
-        function showMarket() {
-            document.body.classList.remove('modal-active');
-            document.getElementById('screen-courses').style.display = 'none';
-            document.getElementById('screen-market').style.display = 'block';
-            reportHeight();
-        }
-
-        function hideMarket() {
-            document.getElementById('screen-market').style.display = 'none';
-            const courses = document.getElementById('screen-courses');
-            courses.style.display = 'flex';
-            courses.classList.remove('reentering');
-            void courses.offsetWidth; // fuerza el reflow para que la animación se repita
-            courses.classList.add('reentering');
-            reportHeight();
-        }
-
-        // Initialize
-        switchTab('learnings');
-
-        // Le avisa a Staffbase qué tan alto es este widget, para que el iframe
-        // no se quede recortado en una altura más chica que la del mockup fijo.
-        function reportHeight() {
-            window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*');
-        }
-        new ResizeObserver(reportHeight).observe(document.body);
-        window.addEventListener('load', reportHeight);
-    </script>
 </body>
 </html>
