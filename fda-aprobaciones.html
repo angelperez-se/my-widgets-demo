@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="widget-name" content="FDA - Solicitudes del equipo (gerente de sucursal)">
+<meta name="widget-description" content="Widget en formato movil para que el gerente de sucursal apruebe o rechace solicitudes de cambio de turno y de vacaciones de todo su equipo (farmaceuticos, auxiliares, caja, piso de venta, almacen y servicio a domicilio). Revisa cobertura minima por puesto (siempre un farmaceutico), descanso, horas semanales, saldo de vacaciones y ausencias ya aprobadas, y sugiere alternativas. Una sola columna, pensada para colocarse en un lateral. Datos ficticios para demo.">
+<title>Solicitudes del equipo</title>
+<style>
+  /* Paleta Farmacias del Ahorro: azul #0A4EA3 · azul profundo #082F6B · rojo #E4202D */
+  :root {
+    --brand: #0A4EA3; --deep: #082F6B; --light: #1479D9; --red: #E4202D;
+    --ink: #1B2540; --muted: #5B6784; --line: #E3EAF6; --soft: #F1F6FF; --soft2: #EAF2FF;
+    --ok: #1E7A4A; --ok-bg: #E7F6EC; --warn: #9A6B06; --warn-bg: #FFF4D6; --bad: #D61F2C; --bad-bg: #FDE9EA;
+    --vac: #0E6B55; --vac-bg: #E2F5EF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; color: var(--ink); font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+
+  /* Una sola columna tipo móvil: se adapta de 300 a 440 px y no crece más */
+  .outer { max-width: 440px; margin: 0 auto; padding: 10px; }
+  .card { background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 4px 24px rgba(8,47,107,.12); }
+
+  /* ---------- Header ---------- */
+  .hd { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--brand) 0%, var(--deep) 100%); padding: 18px 18px 16px; color: #fff; }
+  .hd::before { content: ""; position: absolute; top: -50px; right: -40px; width: 150px; height: 150px; border-radius: 50%; background: rgba(228,32,45,.28); }
+  .hd::after { content: ""; position: absolute; bottom: -70px; left: -40px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .hd > * { position: relative; z-index: 1; }
+  .hd-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: rgba(255,255,255,.75); }
+  .hd h1 { margin: 4px 0 3px; font-size: 20px; font-weight: 800; }
+  .hd p { font-size: 12.5px; color: rgba(255,255,255,.85); line-height: 1.4; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 12px 14px 4px; }
+  .kpi { padding: 9px 4px; border-radius: 14px; background: var(--soft); text-align: center; }
+  .kpi b { display: block; font-size: 20px; font-weight: 800; color: var(--deep); line-height: 1.1; }
+  .kpi span { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 700; color: var(--muted); line-height: 1.2; }
+  .kpi.warn b { color: var(--warn); } .kpi.red b { color: var(--red); } .kpi.vac b { color: var(--vac); }
+
+  .tabs { display: flex; gap: 6px; padding: 10px 14px 0; }
+  .tab { flex: 1; border: none; background: #F2F5FB; color: var(--muted); font-size: 12.5px; font-weight: 800; padding: 10px 6px; border-radius: 10px; }
+  .tab.on { background: linear-gradient(135deg, var(--brand), var(--deep)); color: #fff; }
+
+  .filters { display: flex; gap: 6px; padding: 10px 14px 4px; overflow-x: auto; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; border: 1.5px solid var(--line); background: #fff; border-radius: 20px; padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .chip.on { background: var(--deep); border-color: var(--deep); color: #fff; }
+
+  .banner { margin: 8px 14px 0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.4; font-weight: 600; animation: pop .3s ease; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); } .banner.no { background: #EEF0F5; color: #4A5470; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Lista ---------- */
+  .list { padding: 8px 14px 14px; }
+  .rq { margin-bottom: 8px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+  .rq.open { border-color: #8FB0E6; box-shadow: 0 4px 14px rgba(10,78,163,.10); }
+  .rq-main { width: 100%; display: flex; align-items: center; gap: 11px; padding: 11px 12px; border: none; background: transparent; text-align: left; }
+  .av { position: relative; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 800; }
+  .av i { position: absolute; right: -4px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(8,47,107,.3); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; }
+  .rq-body { flex: 1; min-width: 0; }
+  .rq-name { display: block; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rq-role { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rq-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px; font-size: 12px; font-weight: 600; }
+  .date { font-size: 10.5px; font-weight: 800; color: var(--deep); background: var(--soft2); padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
+  .date.urgent { background: var(--red); color: #fff; }
+  .date.vac { background: var(--vac-bg); color: var(--vac); }
+  .date.vac.urgent { background: var(--red); color: #fff; }
+  .st { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+  .st.ok { background: var(--ok-bg); color: var(--ok); } .st.warn { background: var(--warn-bg); color: var(--warn); } .st.bad { background: var(--bad-bg); color: var(--bad); }
+  .chev { flex-shrink: 0; width: 16px; color: var(--muted); font-size: 14px; transition: transform .2s; text-align: center; }
+  .rq.open .chev { transform: rotate(180deg); }
+
+  /* ---------- Detalle ---------- */
+  .dt { padding: 4px 14px 16px; border-top: 1px solid var(--line); }
+  .dt-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; }
+  .dt-h b { font-size: 14px; color: var(--deep); }
+  .badge { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 8px; white-space: nowrap; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); } .badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .dt-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .facts { display: grid; gap: 8px; margin: 12px 0 4px; }
+  .fact { display: flex; gap: 9px; font-size: 12.5px; line-height: 1.4; }
+  .fact span:first-child { flex-shrink: 0; width: 18px; text-align: center; }
+  .fact b { color: var(--deep); }
+  .pend { color: var(--warn); font-weight: 700; } .acc { color: var(--ok); font-weight: 700; }
+
+  .sec { margin: 14px 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+  .chk { display: flex; gap: 9px; padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; }
+  .chk.ok { background: var(--ok-bg); } .chk.warn { background: var(--warn-bg); } .chk.bad { background: var(--bad-bg); }
+  .chk-ic { flex-shrink: 0; font-weight: 800; font-size: 13px; line-height: 1.3; }
+  .chk.ok .chk-ic { color: var(--ok); } .chk.warn .chk-ic { color: var(--warn); } .chk.bad .chk-ic { color: var(--bad); }
+  .chk b { display: block; font-size: 12.5px; color: var(--ink); line-height: 1.3; }
+  .chk span { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+  /* Cobertura por turno (cambios de turno) */
+  table.cov { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 11px; }
+  table.cov th { font-size: 9.5px; font-weight: 800; color: var(--muted); text-align: center; line-height: 1.25; padding-bottom: 2px; }
+  table.cov th small { display: block; font-weight: 600; }
+  table.cov td.role { text-align: left; font-weight: 700; color: var(--ink); white-space: nowrap; padding-right: 4px; }
+  table.cov td.cv { text-align: center; border-radius: 9px; padding: 5px 2px; background: var(--soft); line-height: 1.15; }
+  table.cov td.cv b { font-size: 13px; color: var(--deep); }
+  table.cov td.cv small { display: block; font-size: 8.5px; font-weight: 700; color: var(--muted); }
+  table.cov td.cv s { color: #98A3BC; font-size: 11px; margin-right: 1px; }
+  table.cov td.cv.hi { background: #EAF6EF; } table.cov td.cv.hi b { color: var(--ok); }
+  table.cov td.cv.bad { background: var(--bad-bg); } table.cov td.cv.bad b { color: var(--bad); }
+  table.cov td.cv.none { background: transparent; color: #B5BED2; }
+  table.cov td.cv.chg { box-shadow: inset 0 0 0 2px var(--brand); }
+  table.cov td.cv.bad.chg { box-shadow: inset 0 0 0 2px var(--bad); }
+
+  /* Saldo de vacaciones */
+  .bal-bar { display: flex; height: 12px; border-radius: 8px; overflow: hidden; background: #E8EDF7; }
+  .bal-bar i { display: block; height: 100%; }
+  .b-used { background: #B9C4DB; } .b-req { background: var(--brand); } .b-req.over { background: var(--red); }
+  .bal-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 11.5px; color: var(--muted); }
+  .bal-leg b { color: var(--ink); }
+  .bal-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -0.5px; }
+
+  /* Disponibles por día (vacaciones) */
+  .strip { display: flex; gap: 4px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: thin; }
+  .dc { flex: 1 0 34px; text-align: center; border-radius: 10px; padding: 5px 0; background: var(--soft); line-height: 1.1; }
+  .dc small { display: block; font-size: 9px; font-weight: 700; color: var(--muted); }
+  .dc em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink); margin: 1px 0 3px; }
+  .dc b { display: block; font-size: 14px; color: var(--deep); }
+  .dc.hi { background: #EAF6EF; } .dc.hi b { color: var(--ok); }
+  .dc.tight { background: var(--warn-bg); } .dc.tight b { color: var(--warn); }
+  .dc.bad { background: var(--bad-bg); } .dc.bad b { color: var(--bad); }
+  .strip-note { margin-top: 3px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .oth { display: inline-block; margin: 7px 6px 0 0; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 9px; background: #F0F3FA; color: var(--muted); }
+
+  .sg { display: flex; gap: 10px; padding: 11px; border-radius: 14px; border: 1.5px dashed #9FBDE8; background: linear-gradient(120deg, #fff, #E9F1FE); }
+  .sg-tx { flex: 1; min-width: 0; }
+  .sg-tx b { display: block; font-size: 13px; color: var(--deep); }
+  .sg-tx span { display: block; margin: 2px 0 8px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .btn { border: none; border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 800; }
+  .btn.sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+  .btn.pri { background: var(--brand); color: #fff; }
+  .btn.good { background: #1F9D5B; color: #fff; }
+  .btn.dng { background: var(--red); color: #fff; }
+  .btn.ghost { background: #fff; border: 1.5px solid var(--line); color: var(--ink); }
+  .btn.warnb { background: var(--warn-bg); color: var(--warn); border: 1.5px solid #F0D27A; }
+
+  .acts { display: flex; gap: 8px; margin-top: 14px; }
+  .acts .btn { flex: 1; }
+  .confirm { margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--bad-bg); border: 1.5px solid #F3B3B8; }
+  .confirm.neutral { background: #F6F7FB; border-color: var(--line); }
+  .confirm p { font-size: 12.5px; line-height: 1.4; color: var(--ink); margin-bottom: 10px; }
+  .confirm .acts { margin-top: 0; }
+  .reasons { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; border-radius: 10px; }
+  .reasons .chip.on { background: var(--red); border-color: var(--red); }
+
+  .empty { padding: 28px 10px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .empty b { display: block; font-size: 30px; margin-bottom: 4px; }
+
+  .hist { display: flex; gap: 11px; padding: 11px 4px; border-bottom: 1px solid #F0F3FA; }
+  .hist:last-child { border-bottom: none; }
+  .hist-body { flex: 1; min-width: 0; }
+  .hist-body b { font-size: 13px; }
+  .hist-body span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+  .foot { padding: 4px 16px 16px; text-align: center; font-size: 11px; color: #8A93A8; }
+</style>
+</head>
+<body>
+
+<div class="outer">
+  <div class="card">
+
+    <div class="hd">
+      <div class="hd-eyebrow" id="hd-date">—</div>
+      <h1>📋 Solicitudes del equipo</h1>
+      <p>Turnos y vacaciones · Sucursal Roma Norte · CDMX<br>Renata Salcido, Gerente de Sucursal</p>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="tabs">
+      <button class="tab on" id="tab-pending" type="button"></button>
+      <button class="tab" id="tab-history" type="button">Historial</button>
+    </div>
+
+    <div class="filters" id="filters"></div>
+    <div id="banner"></div>
+
+    <div class="list" id="list"></div>
+
+    <p class="foot">Los cambios se reflejan en Workday: rol de turnos y saldo de vacaciones</p>
+  </div>
+</div>
+
+<script>
+  // ── Demo conceptual: datos ficticios en memoria, nada se envía ni se guarda.
+
+  // Turnos de la sucursal (horario 7:00 a 23:00)
+  const SHIFTS = {
+    M: { label: 'Matutino',   hrs: '7–15'  },
+    I: { label: 'Intermedio', hrs: '11–19' },
+    V: { label: 'Vespertino', hrs: '15–23' }
+  };
+
+  // No todo el equipo es de farmacia: cada puesto tiene sus propios mínimos de cobertura.
+  const ROLES = {
+    qf:   { label: 'Químico Farmacéutico',               short: 'Farmacia',      icon: '⚕️', color: '#0A4EA3' },
+    aux:  { label: 'Auxiliar de Farmacia',                short: 'Auxiliares',    icon: '💊', color: '#1479D9' },
+    caj:  { label: 'Cajero/a',                            short: 'Caja',          icon: '🧾', color: '#B7791F' },
+    piso: { label: 'Piso de venta · Perfumería y dermo',  short: 'Piso de venta', icon: '🛍️', color: '#7C4DDB' },
+    alm:  { label: 'Surtido y almacén',                   short: 'Almacén',       icon: '📦', color: '#0E8A6D' },
+    dom:  { label: 'Servicio a domicilio',                short: 'Domicilio',     icon: '🛵', color: '#E4202D' }
+  };
+
+  // Cobertura de un día típico por turno: min = mínimo requerido, now = personas programadas.
+  // La sucursal siempre necesita un Químico Farmacéutico (responsable sanitario) mientras está abierta.
+  const BASE = {
+    qf:   { M: { min: 1, now: 1 }, I: { min: 0, now: 0 }, V: { min: 1, now: 1 } },
+    aux:  { M: { min: 1, now: 2 }, I: { min: 0, now: 1 }, V: { min: 1, now: 1 } },
+    caj:  { M: { min: 1, now: 2 }, I: { min: 0, now: 0 }, V: { min: 1, now: 2 } },
+    piso: { M: { min: 1, now: 1 }, I: { min: 0, now: 0 }, V: { min: 1, now: 1 } },
+    alm:  { M: { min: 1, now: 1 }, I: { min: 0, now: 1 }, V: { min: 0, now: 1 } },
+    dom:  { M: { min: 0, now: 1 }, I: { min: 0, now: 0 }, V: { min: 1, now: 1 } }
+  };
+
+  // Para vacaciones: plantilla por puesto y personas mínimas que deben estar disponibles cada día.
+  const TEAM = {
+    qf:   { staff: 4, need: 2 },
+    aux:  { staff: 5, need: 3 },
+    caj:  { staff: 5, need: 3 },
+    piso: { staff: 3, need: 2 },
+    alm:  { staff: 3, need: 2 },
+    dom:  { staff: 3, need: 1 }
+  };
+
+  // Vacaciones ya aprobadas (días a partir de hoy). Al aprobar una nueva, se suma aquí.
+  const ABSENT = [
+    { who: 'Ivonne Barrera', role: 'qf',  from: 16, to: 20 },
+    { who: 'Héctor Salgado', role: 'qf',  from: 17, to: 19 },
+    { who: 'Rocío Ibarra',   role: 'aux', from: 21, to: 23 }
+  ];
+  const NOTICE_DAYS = 7; // política: avisar con al menos 7 días de anticipación
+
+  const TYPE_LABEL = { move: 'Cambio de turno', swap: 'Intercambio de turno', cover: 'Cobertura de turno', off: 'Día libre', vac: 'Vacaciones' };
+  const REASONS = {
+    shift: ['Falta de cobertura', 'Descanso insuficiente', 'Excede horas', 'Otro motivo'],
+    vac:   ['Falta de cobertura', 'Saldo insuficiente', 'Periodo restringido', 'Otro motivo']
+  };
+
+  const ok   = (title, detail) => ({ t: 'ok', title, detail });
+  const warn = (title, detail) => ({ t: 'warn', title, detail });
+  const val  = (x, r) => typeof x === 'function' ? x(r) : x;
+
+  // off = días desde hoy (en vacaciones, el primer día) · moves = cambios en la plantilla del día (null = no trabaja)
+  // suggestions: alternativas con apply(r) que modifican la solicitud al aceptarlas
+  const REQUESTS = [
+    { id: 'r7', who: 'Karla Duarte', role: 'caj', type: 'move', off: 1, from: 'V', to: 'M',
+      reason: 'Recoger a su hija de la escuela por la tarde', ago: 'hace 12 min',
+      moves: [{ role: 'caj', from: 'V', to: 'M' }],
+      checks: [ok('Mismo puesto', 'Cajera en ambos turnos'), ok('Descanso entre turnos', '16 h desde su turno anterior'), ok('Horas semanales', '40 de 48 h')],
+      suggestions: [] },
+
+    { id: 'r1', who: 'Ivonne Barrera', role: 'qf', type: 'move', off: 1, from: 'V', to: 'M',
+      reason: 'Cita médica por la tarde', ago: 'hace 25 min',
+      moves: [{ role: 'qf', from: 'V', to: 'M' }],
+      checks: [ok('Puesto regulado', 'Químico Farmacéutico · cédula vigente'), ok('Descanso entre turnos', '16 h'), ok('Horas semanales', '40 de 48 h')],
+      suggestions: [{
+        who: 'Héctor Salgado', role: 'qf',
+        title: 'Intercambiar con Héctor Salgado',
+        note: 'Mismo puesto y cédula vigente. Ivonne pasa al matutino y Héctor al vespertino; descansa 16 h.',
+        btn: 'Proponer intercambio',
+        done: 'Propuesta enviada a Héctor. Con este cambio hay farmacéutico en ambos turnos.',
+        apply: r => { r.moves = []; r.type = 'swap'; r.counter = { name: 'Héctor Salgado', accepted: false }; r.summary = 'Intercambio con Héctor (Vespertino ↔ Matutino)'; r.checks.push(ok('Intercambio con Héctor Salgado', 'Mismo puesto · siempre hay farmacéutico en ambos turnos')); }
+      }] },
+
+    { id: 'r2', who: 'Paola Reséndiz', role: 'caj', type: 'swap', off: 2, from: 'M', to: 'V',
+      reason: 'Evento familiar por la mañana', ago: 'hace 1 h',
+      counter: { name: 'Omar Lagunas', accepted: true, when: 'hace 1 h' },
+      summary: 'Intercambio con Omar (Matutino ↔ Vespertino)',
+      moves: [],
+      checks: [ok('Mismo puesto', 'Cajeros en ambos turnos'), ok('Descanso entre turnos', 'Mínimo 12 h para ambos'), ok('Horas semanales', 'Sin cambio: 40 h cada uno')],
+      suggestions: [] },
+
+    { id: 'r5', who: 'Joaquín Esquivel', role: 'aux', type: 'move', off: 2, from: 'I', to: 'M',
+      reason: 'Salir a las 15:00 a un compromiso familiar', ago: 'hace 2 h',
+      moves: [{ role: 'aux', from: 'I', to: 'M' }],
+      checks: [warn('Descanso corto', 'Solo 8 h entre el cierre del día anterior (23:00) y su entrada a las 7:00.'), ok('Mismo puesto', 'Auxiliar de Farmacia'), ok('Horas semanales', '42 de 48 h')],
+      suggestions: [] },
+
+    { id: 'r3', who: 'Fernanda Olvera', role: 'piso', type: 'move', off: 3, from: 'V', to: 'M',
+      reason: 'Trámite escolar de su hijo', ago: 'hace 3 h',
+      moves: [{ role: 'piso', from: 'V', to: 'M' }],
+      checks: [ok('Mismo puesto', 'Perfumería y dermocosmética'), ok('Descanso entre turnos', '16 h'), ok('Horas semanales', '40 de 48 h')],
+      suggestions: [{
+        who: 'Lucero Zepeda', role: 'alm',
+        title: 'Cubrir el vespertino con Lucero Zepeda',
+        note: 'Es de Surtido y almacén, pero está capacitada en piso de venta y libre ese día. No genera horas extra.',
+        btn: 'Proponer cobertura',
+        done: 'Propuesta enviada a Lucero. Con este cambio la cobertura queda completa.',
+        apply: r => { r.moves = [{ role: 'piso', from: 'V', to: 'M' }, { role: 'piso', from: null, to: 'V' }]; r.type = 'cover'; r.counter = { name: 'Lucero Zepeda', accepted: false }; r.summary = 'Pasa a matutino · Lucero cubre su vespertino'; r.checks.push(ok('Cobertura con Lucero Zepeda', 'Polivalente en piso de venta · sin horas extra')); }
+      }] },
+
+    { id: 'r4', who: 'Lucero Zepeda', role: 'alm', type: 'cover', off: 4, from: 'V', to: null,
+      reason: 'Cita médica; Gael se ofreció a cubrirla', ago: 'hace 5 h',
+      counter: { name: 'Gael Quiroz', accepted: true, when: 'hace 4 h' },
+      summary: 'Gael cubre su turno vespertino',
+      moves: [{ role: 'alm', from: 'V', to: null }, { role: 'alm', from: null, to: 'V' }],
+      checks: [warn('Horas extra para Gael Quiroz', 'Llegaría a 52 h semanales (+4 h sobre el límite de 48 h).'), ok('Mismo puesto', 'Surtido y almacén'), ok('Descanso entre turnos', 'Mínimo 12 h para ambos')],
+      suggestions: [] },
+
+    { id: 'r6', who: 'Héctor Salgado', role: 'qf', type: 'off', off: 5, from: 'M', to: null,
+      reason: 'Trámite personal (día de descanso adicional)', ago: 'ayer',
+      moves: [{ role: 'qf', from: 'M', to: null }],
+      checks: [ok('Aviso con anticipación', '5 días antes')],
+      suggestions: [{
+        who: 'Arturo Maldonado', role: 'qf',
+        title: 'Pedir apoyo a Sucursal Del Valle',
+        note: 'Químico Farmacéutico con cédula vigente, a 2.4 km. Disponible ese día según el rol de la zona.',
+        btn: 'Solicitar apoyo',
+        done: 'Apoyo solicitado a Del Valle. Si confirman, el matutino queda cubierto.',
+        apply: r => { r.moves = [{ role: 'qf', from: 'M', to: null }, { role: 'qf', from: null, to: 'M' }]; r.counter = { name: 'Arturo Maldonado (Del Valle)', accepted: false }; r.summary = 'Día libre · apoyo de Del Valle en el matutino'; r.checks.push(ok('Apoyo de zona solicitado', 'Farmacéutico asegurado si Del Valle confirma')); }
+      }] },
+
+    // ── Vacaciones ──
+    // days = días de vacaciones que se descuentan · bal = días disponibles · total = derecho del año
+    { id: 'v2', who: 'Diego Paredes', role: 'dom', type: 'vac', off: 9, from: 9, to: 11, days: 3, bal: 8, total: 14,
+      reason: 'Visita a su familia en Puebla', ago: 'hace 3 h',
+      moves: [], checks: [], suggestions: [] },
+
+    { id: 'v1', who: 'Marcela Ibarra', role: 'qf', type: 'vac', off: 14, from: 14, to: 19, days: 5, bal: 9, total: 12,
+      reason: 'Viaje familiar de fin de año', ago: 'hace 40 min',
+      moves: [], checks: [],
+      suggestions: [{
+        who: 'Marcela Ibarra', role: 'qf',
+        title: r => 'Mover las vacaciones al ' + fmtRange(22, 22 + (r.to - r.from)),
+        note: 'Ivonne y Héctor ya habrán regresado y habría 3 farmacéuticos disponibles todos los días.',
+        btn: 'Proponer nuevas fechas',
+        done: r => 'Propusiste a Marcela las fechas ' + fmtRange(r.from, r.to) + '. Con este cambio la cobertura queda completa.',
+        apply: r => { const n = r.to - r.from; r.from = 22; r.to = 22 + n; r.off = 22; r.counter = { name: r.who, accepted: false }; r.checks.push(ok('Nuevas fechas propuestas', 'Marcela debe aceptarlas antes de que se bloqueen en el rol.')); }
+      }] },
+
+    { id: 'v3', who: 'Valentina Cruz', role: 'aux', type: 'vac', off: 20, from: 20, to: 26, days: 5, bal: 5, total: 12,
+      reason: 'Viaje de aniversario', ago: 'hace 1 día',
+      moves: [], checks: [], suggestions: [] },
+
+    { id: 'v4', who: 'Omar Lagunas', role: 'caj', type: 'vac', off: 24, from: 24, to: 28, days: 5, bal: 3, total: 12,
+      reason: 'Boda de un familiar en Guadalajara', ago: 'hace 2 días',
+      moves: [], checks: [],
+      suggestions: [{
+        who: 'Omar Lagunas', role: 'caj',
+        title: 'Aprobar 3 días con goce y 2 sin goce',
+        note: 'Cubre las fechas completas sin rebasar su saldo. Los 2 días restantes quedan como permiso sin goce de sueldo.',
+        btn: 'Aplicar y avisar a Omar',
+        done: 'Se aplicó el permiso: 3 días con goce y 2 sin goce. Omar recibirá el aviso al aprobar.',
+        apply: r => { r.unpaid = 2; r.checks.push(ok('Permiso sin goce de sueldo', '2 días sin goce; 3 con cargo a su saldo de vacaciones.')); }
+      }] }
+  ];
+
+  const HISTORY = [
+    { who: 'Karla Duarte',   role: 'caj',  text: 'Intercambio con Omar Lagunas · Matutino ↔ Vespertino', result: 'approved', when: 'ayer' },
+    { who: 'Sebastián Mora', role: 'piso', text: 'Cambio a matutino', result: 'rejected', note: 'Falta de cobertura', when: 'hace 2 días' },
+    { who: 'Ivonne Barrera', role: 'qf',   text: 'Vacaciones · 5 días', result: 'approved', when: 'hace 3 días' }
+  ];
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const initials = n => { const p = n.split(' ').filter(Boolean); return ((p[0] || '')[0] + ((p[1] || '')[0] || '')).toUpperCase(); };
+  const first = n => n.split(' ')[0];
+  const dateAt = off => { const d = new Date(); d.setDate(d.getDate() + off); return d; };
+  const mon = off => new Intl.DateTimeFormat('es-MX', { month: 'short' }).format(dateAt(off)).replace(/[.,]/g, '');
+  const fmtShort = off => new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }).format(dateAt(off)).replace(/[,.]/g, '');
+  const fmtLong = off => { const s = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(dateAt(off)); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const dayTag = off => off === 0 ? 'Hoy' : off === 1 ? 'Mañana' : fmtShort(off);
+  const fmtRange = (a, b) => a === b ? dateAt(a).getDate() + ' ' + mon(a)
+    : (mon(a) === mon(b) ? dateAt(a).getDate() + '–' + dateAt(b).getDate() + ' ' + mon(a) : dateAt(a).getDate() + ' ' + mon(a) + ' – ' + dateAt(b).getDate() + ' ' + mon(b));
+
+  function runs(list) {
+    const out = [];
+    list.forEach(x => { const l = out[out.length - 1]; if (l && x.d === l[1] + 1) l[1] = x.d; else out.push([x.d, x.d]); });
+    return out.map(r => fmtRange(r[0], r[1])).join(' y ');
+  }
+
+  function summaryOf(r) {
+    if (r.type === 'vac') return '🏖 ' + r.days + ' días de vacaciones' + (r.unpaid ? ' (' + r.unpaid + ' sin goce)' : '');
+    if (r.summary) return r.summary;
+    if (r.type === 'move') return SHIFTS[r.from].label + ' → ' + SHIFTS[r.to].label;
+    if (r.type === 'off') return 'Día libre · ' + SHIFTS[r.from].label;
+    return '';
+  }
+
+  // Revisión automática de un cambio de turno: cobertura por puesto y turno + validaciones propias
+  function evalShift(r) {
+    const cells = {};
+    Object.keys(ROLES).forEach(k => { cells[k] = {}; ['M', 'I', 'V'].forEach(s => { const b = BASE[k][s]; cells[k][s] = { min: b.min, now: b.now, after: b.now }; }); });
+    r.moves.forEach(m => { if (m.from) cells[m.role][m.from].after--; if (m.to) cells[m.role][m.to].after++; });
+    const under = [];
+    Object.keys(cells).forEach(k => ['M', 'I', 'V'].forEach(s => { const c = cells[k][s]; if (c.after < c.min) under.push({ role: k, shift: s, min: c.min, after: c.after }); }));
+    const checks = [];
+    if (under.length) {
+      under.forEach(u => checks.push({ t: 'bad',
+        title: u.role === 'qf' ? 'El turno ' + SHIFTS[u.shift].label.toLowerCase() + ' se quedaría sin farmacéutico' : SHIFTS[u.shift].label + ' bajo el mínimo en ' + ROLES[u.role].short,
+        detail: u.role === 'qf' ? 'La sucursal necesita un Químico Farmacéutico (responsable sanitario) durante todo su horario.' : 'Quedaría ' + u.after + ' de ' + u.min + ' requerido' + (u.min > 1 ? 's' : '') + '.' }));
+    } else {
+      checks.push(ok('Cobertura completa en todos los turnos', 'Se mantienen los mínimos de cada puesto.'));
+    }
+    r.checks.forEach(c => checks.push(c));
+    const status = under.length ? 'bad' : (checks.some(c => c.t === 'warn') ? 'warn' : 'ok');
+    return { cells, under, checks, status };
+  }
+
+  // Revisión automática de vacaciones: cobertura diaria del puesto, saldo y aviso previo
+  function evalVac(r) {
+    const T = TEAM[r.role], R = ROLES[r.role], days = [];
+    for (let d = r.from; d <= r.to; d++) {
+      const others = ABSENT.filter(a => a.role === r.role && a.from <= d && d <= a.to);
+      days.push({ d, avail: T.staff - others.length - 1 });
+    }
+    const bad = days.filter(x => x.avail < T.need), tight = days.filter(x => x.avail === T.need);
+    const checks = [];
+    if (bad.length) {
+      const m = Math.min.apply(null, bad.map(x => x.avail));
+      checks.push(r.role === 'qf'
+        ? { t: 'bad', title: 'Farmacia sin cobertura completa', detail: runs(bad) + ': habría solo ' + m + ' Químico' + (m === 1 ? '' : 's') + ' Farmacéutico' + (m === 1 ? '' : 's') + ' y se necesitan ' + T.need + ' para cubrir matutino y vespertino.' }
+        : { t: 'bad', title: 'Equipo de ' + R.short.toLowerCase() + ' bajo el mínimo', detail: runs(bad) + ': quedarían ' + m + ' de ' + T.need + ' necesarios.' });
+    } else if (tight.length) {
+      checks.push(warn('Equipo al mínimo', runs(tight) + ': quedarían exactamente ' + T.need + ' personas en ' + R.short.toLowerCase() + ' (el mínimo). Cualquier ausencia dejaría corto al equipo.'));
+    } else {
+      checks.push(ok('Cobertura completa', 'Siempre habrá al menos ' + Math.min.apply(null, days.map(x => x.avail)) + ' disponibles (mínimo ' + T.need + ').'));
+    }
+    const paid = r.days - (r.unpaid || 0);
+    checks.push(paid > r.bal
+      ? { t: 'bad', title: 'Saldo insuficiente', detail: 'Pide ' + r.days + ' días y solo tiene ' + r.bal + ' disponibles.' }
+      : ok('Saldo disponible', 'Usa ' + paid + ' de ' + r.bal + ' días · le quedarían ' + (r.bal - paid) + '.'));
+    checks.push(r.from < NOTICE_DAYS
+      ? warn('Aviso corto', 'Solicitó con ' + r.from + ' día' + (r.from === 1 ? '' : 's') + ' de anticipación (política: ' + NOTICE_DAYS + ' días).')
+      : ok('Aviso con anticipación', r.from + ' días antes'));
+    r.checks.forEach(c => checks.push(c));
+    const status = checks.some(c => c.t === 'bad') ? 'bad' : (checks.some(c => c.t === 'warn') ? 'warn' : 'ok');
+    return { days, T, checks, status };
+  }
+
+  const evaluate = r => r.type === 'vac' ? evalVac(r) : evalShift(r);
+
+  // ── Estado de la interfaz ─────────────────────────────────────────────────
+  const ui = { tab: 'pending', filter: 'all', selected: null, mode: null, reason: null, banner: null };
+  let bannerTimer = null;
+
+  const pendings = () => REQUESTS.filter(r => !r.done);
+  const matches = r => ui.filter === 'all' ? true : ui.filter === 'alert' ? evaluate(r).status !== 'ok' : ui.filter === 'vac' ? r.type === 'vac' : ui.filter === 'shift' ? r.type !== 'vac' : r.role === ui.filter;
+  const filtered = () => pendings().slice().sort((a, b) => a.off - b.off).filter(matches);
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  const ICON = { ok: '✓', warn: '!', bad: '✕' };
+  const STATUS_TXT = { ok: 'Listo para aprobar', warn: 'Revisar', bad: 'Sin cobertura' };
+  const STATUS_TXT_VAC = { ok: 'Listo para aprobar', warn: 'Revisar', bad: 'Con conflicto' };
+
+  function avatar(who, role) {
+    const R = ROLES[role];
+    return '<div class="av" style="background:' + R.color + '">' + initials(who) + '<i>' + R.icon + '</i></div>';
+  }
+
+  function renderHeader() {
+    const d = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+    document.getElementById('hd-date').textContent = '🗓 ' + d.charAt(0).toUpperCase() + d.slice(1);
+    const p = pendings(), nv = p.filter(r => r.type === 'vac').length, alerts = p.filter(r => evaluate(r).status !== 'ok').length;
+    document.getElementById('kpis').innerHTML =
+      '<div class="kpi"><b>' + p.length + '</b><span>Pendientes</span></div>' +
+      '<div class="kpi"><b>' + (p.length - nv) + '</b><span>Turnos</span></div>' +
+      '<div class="kpi vac"><b>' + nv + '</b><span>Vacaciones</span></div>' +
+      '<div class="kpi ' + (alerts ? 'warn' : '') + '"><b>' + alerts + '</b><span>Con alerta</span></div>';
+    document.getElementById('tab-pending').textContent = 'Pendientes (' + p.length + ')';
+    document.getElementById('tab-pending').classList.toggle('on', ui.tab === 'pending');
+    document.getElementById('tab-history').classList.toggle('on', ui.tab === 'history');
+  }
+
+  function renderFilters() {
+    const el = document.getElementById('filters');
+    if (ui.tab !== 'pending') { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    const p = pendings(), nv = p.filter(r => r.type === 'vac').length, ns = p.length - nv;
+    const roles = Object.keys(ROLES).filter(k => p.some(r => r.role === k));
+    const alerts = p.filter(r => evaluate(r).status !== 'ok').length;
+    const chip = (f, label) => '<button class="chip' + (ui.filter === f ? ' on' : '') + '" data-f="' + f + '" type="button">' + label + '</button>';
+    el.innerHTML = chip('all', 'Todas (' + p.length + ')') + chip('alert', '⚠ Con alerta (' + alerts + ')') +
+      (nv ? chip('vac', '🏖 Vacaciones (' + nv + ')') : '') + (ns ? chip('shift', '🔄 Turnos (' + ns + ')') : '') +
+      roles.map(k => chip(k, ROLES[k].icon + ' ' + ROLES[k].short)).join('');
+  }
+
+  function renderBanner() {
+    const el = document.getElementById('banner');
+    el.innerHTML = ui.banner ? '<div class="banner ' + ui.banner.cls + '">' + ui.banner.text + '</div>' : '';
+  }
+
+  function covTable(r, ev) {
+    const rows = Object.keys(ROLES).map(k => {
+      const cs = ['M', 'I', 'V'].map(s => {
+        const c = ev.cells[k][s];
+        if (c.min === 0 && c.now === 0 && c.after === 0) return '<td class="cv none">–</td>';
+        const changed = c.after !== c.now, cls = c.after < c.min ? 'bad' : (c.after > c.min ? 'hi' : '');
+        return '<td class="cv ' + cls + (changed ? ' chg' : '') + '">' + (changed ? '<s>' + c.now + '</s>→' : '') + '<b>' + c.after + '</b><small>mín ' + c.min + '</small></td>';
+      }).join('');
+      return '<tr><td class="role">' + ROLES[k].icon + ' ' + ROLES[k].short + '</td>' + cs + '</tr>';
+    }).join('');
+    const head = ['M', 'I', 'V'].map(s => '<th>' + SHIFTS[s].label + '<small>' + SHIFTS[s].hrs + ' h</small></th>').join('');
+    return '<table class="cov"><thead><tr><th></th>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function balHTML(r) {
+    const paid = r.days - (r.unpaid || 0), used = r.total - r.bal, over = paid > r.bal;
+    const req = Math.min(paid, r.bal), left = Math.max(r.bal - paid, 0);
+    const pc = n => (n / r.total * 100).toFixed(1) + '%';
+    return '<div class="bal-bar"><i class="b-used" style="width:' + pc(used) + '"></i><i class="b-req' + (over ? ' over' : '') + '" style="width:' + pc(req) + '"></i></div>' +
+      '<div class="bal-leg"><span><i style="background:#B9C4DB"></i>Tomados <b>' + used + '</b></span>' +
+      '<span><i style="background:' + (over ? 'var(--red)' : 'var(--brand)') + '"></i>Esta solicitud <b>' + paid + '</b></span>' +
+      '<span><i style="background:#E8EDF7;box-shadow:inset 0 0 0 1px #C9D3E8"></i>Restan <b>' + left + '</b></span>' +
+      '<span>de <b>' + r.total + '</b> del año</span></div>';
+  }
+
+  function stripHTML(r, ev) {
+    const cells = ev.days.map(x => {
+      const dt = dateAt(x.d), wd = new Intl.DateTimeFormat('es-MX', { weekday: 'narrow' }).format(dt).toUpperCase();
+      const cls = x.avail < ev.T.need ? 'bad' : (x.avail === ev.T.need ? 'tight' : 'hi');
+      return '<div class="dc ' + cls + '"><small>' + wd + '</small><em>' + dt.getDate() + '</em><b>' + x.avail + '</b></div>';
+    }).join('');
+    const others = ABSENT.filter(a => a.role === r.role && a.to >= r.from && a.from <= r.to);
+    return '<div class="strip">' + cells + '</div>' +
+      '<div class="strip-note">Personas disponibles por día · mínimo ' + ev.T.need + ' de ' + ev.T.staff + ' en plantilla</div>' +
+      (others.length ? others.map(a => '<span class="oth">🏖 ' + esc(a.who) + ' · ' + fmtRange(a.from, a.to) + '</span>').join('') : '');
+  }
+
+  function detailHTML(r) {
+    const ev = evaluate(r), R = ROLES[r.role], vac = r.type === 'vac';
+    let facts = '<div class="fact"><span>💬</span><span><b>Motivo:</b> ' + esc(r.reason) + '</span></div>' +
+                '<div class="fact"><span>🕒</span><span><b>Enviada:</b> ' + esc(r.ago) + '</span></div>';
+    if (vac) facts = '<div class="fact"><span>🏖️</span><span><b>Duración:</b> ' + r.days + ' días' + (r.unpaid ? ' (' + r.unpaid + ' sin goce)' : '') + '</span></div>' + facts;
+    if (r.counter) {
+      facts += '<div class="fact"><span>🤝</span><span><b>' + esc(r.counter.name) + ':</b> ' +
+        (r.counter.accepted ? '<span class="acc">aceptó' + (r.counter.when ? ' ' + esc(r.counter.when) : '') + '</span>' : '<span class="pend">pendiente de aceptar</span>') + '</span></div>';
+    }
+    const sg = r.suggestions.length && ev.status !== 'ok' ? r.suggestions.map((s, i) =>
+      '<div class="sg"><div class="av" style="background:' + ROLES[s.role].color + ';width:38px;height:38px">' + initials(s.who) + '</div>' +
+      '<div class="sg-tx"><b>💡 ' + esc(val(s.title, r)) + '</b><span>' + esc(val(s.note, r)) + '</span>' +
+      '<button class="btn sm pri" data-act="suggest" data-i="' + i + '" type="button">' + esc(s.btn) + '</button></div></div>').join('') : '';
+
+    let actions;
+    if (ui.mode === 'confirm') {
+      actions = '<div class="confirm"><p><b>¿Aprobar de todos modos?</b><br>' + esc(ev.checks.filter(c => c.t === 'bad').map(c => c.title).join('. ')) + '.</p>' +
+        '<div class="acts"><button class="btn ghost" data-act="cancel" type="button">Cancelar</button><button class="btn dng" data-act="approve" type="button">Sí, aprobar</button></div></div>';
+    } else if (ui.mode === 'reject') {
+      actions = '<div class="confirm neutral"><p><b>Motivo del rechazo</b> (se le comparte a ' + esc(first(r.who)) + ')</p>' +
+        '<div class="reasons">' + REASONS[vac ? 'vac' : 'shift'].map(x => '<button class="chip' + (ui.reason === x ? ' on' : '') + '" data-act="reason" data-r="' + esc(x) + '" type="button">' + esc(x) + '</button>').join('') + '</div>' +
+        '<div class="acts"><button class="btn ghost" data-act="cancel" type="button">Cancelar</button><button class="btn dng" data-act="send-reject" type="button">Rechazar solicitud</button></div></div>';
+    } else {
+      const label = ev.status === 'bad' ? 'Aprobar de todos modos' : (r.counter && !r.counter.accepted ? 'Aprobar y avisar a ' + first(r.counter.name) : (vac ? 'Aprobar vacaciones' : 'Aprobar'));
+      const cls = ev.status === 'ok' ? 'good' : ev.status === 'warn' ? 'warnb' : 'ghost';
+      actions = '<div class="acts"><button class="btn ghost" data-act="reject" type="button">Rechazar</button><button class="btn ' + cls + '" data-act="approve" type="button">' + label + '</button></div>';
+    }
+
+    const body = vac
+      ? '<div class="sec">Saldo de vacaciones</div>' + balHTML(r) + '<div class="sec">Disponibles de ' + R.short.toLowerCase() + ' por día</div>' + stripHTML(r, ev)
+      : '<div class="sec">Cobertura del ' + fmtShort(r.off) + ' · después del cambio</div>' + covTable(r, ev);
+
+    return '<div class="dt">' +
+      '<div class="dt-h"><b>' + (vac ? 'Vacaciones · ' + fmtRange(r.from, r.to) : TYPE_LABEL[r.type] + ' · ' + fmtLong(r.off)) + '</b><span class="badge ' + ev.status + '">' + (vac ? STATUS_TXT_VAC : STATUS_TXT)[ev.status] + '</span></div>' +
+      '<div class="dt-sub">' + esc(r.who) + ' · ' + R.label + '</div>' +
+      '<div class="facts">' + facts + '</div>' +
+      '<div class="sec">Revisión automática</div>' +
+      ev.checks.map(c => '<div class="chk ' + c.t + '"><span class="chk-ic">' + ICON[c.t] + '</span><div><b>' + esc(c.title) + '</b><span>' + esc(c.detail) + '</span></div></div>').join('') +
+      body + (sg ? '<div class="sec">Sugerencia</div>' + sg : '') + actions + '</div>';
+  }
+
+  function renderList() {
+    const el = document.getElementById('list');
+
+    if (ui.tab === 'history') {
+      el.innerHTML = HISTORY.map(h =>
+        '<div class="hist">' + avatar(h.who, h.role) + '<div class="hist-body"><b>' + esc(h.who) + '</b><span>' + esc(h.text) + '</span><span>' + esc(h.when) +
+        (h.note ? ' · ' + esc(h.note) : '') + '</span></div><span class="badge ' + (h.result === 'approved' ? 'ok' : 'bad') + '" style="align-self:flex-start">' + (h.result === 'approved' ? 'Aprobada' : 'Rechazada') + '</span></div>').join('');
+      return;
+    }
+
+    const list = filtered();
+    if (!list.length) {
+      el.innerHTML = '<div class="empty"><b>🎉</b>' + (pendings().length ? 'No hay solicitudes con este filtro.' : 'No tienes solicitudes pendientes.<br>Todo el equipo está al día.') + '</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(r => {
+      const ev = evaluate(r), open = ui.selected === r.id, R = ROLES[r.role], vac = r.type === 'vac';
+      return '<div class="rq' + (open ? ' open' : '') + '">' +
+        '<button class="rq-main" data-id="' + r.id + '" type="button">' + avatar(r.who, r.role) +
+        '<span class="rq-body"><span class="rq-name">' + esc(r.who) + '</span><span class="rq-role">' + R.label + '</span>' +
+        '<span class="rq-line"><span class="date' + (vac ? ' vac' : '') + (r.off <= 1 ? ' urgent' : '') + '">' + (vac ? fmtRange(r.from, r.to) : dayTag(r.off)) + '</span><span>' + esc(summaryOf(r)) + '</span></span></span>' +
+        '<span class="st ' + ev.status + '" title="' + (vac ? STATUS_TXT_VAC : STATUS_TXT)[ev.status] + '">' + ICON[ev.status] + '</span><span class="chev">⌄</span></button>' +
+        (open ? detailHTML(r) : '') + '</div>';
+    }).join('');
+  }
+
+  function render() { renderHeader(); renderFilters(); renderBanner(); renderList(); reportHeight(); }
+
+  // ── Acciones ──────────────────────────────────────────────────────────────
+  function setBanner(cls, text) {
+    ui.banner = { cls, text };
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => { ui.banner = null; renderBanner(); reportHeight(); }, 6000);
+  }
+
+  function resolve(r, result) {
+    const ev = evaluate(r), vac = r.type === 'vac';
+    r.done = true;
+    HISTORY.unshift({ who: r.who, role: r.role,
+      text: vac ? 'Vacaciones · ' + fmtRange(r.from, r.to) + ' · ' + r.days + ' días' : TYPE_LABEL[r.type] + ' · ' + summaryOf(r),
+      result, when: 'ahora', note: result === 'rejected' ? ui.reason : '' });
+    if (result === 'approved') {
+      const extra = r.counter && !r.counter.accepted ? ' Se avisó a ' + esc(first(r.counter.name)) + ' para que acepte.' : '';
+      const over = ev.status === 'warn' ? ' Quedó registrada la alerta de la revisión.' : '';
+      if (vac) {
+        ABSENT.push({ who: r.who, role: r.role, from: r.from, to: r.to });
+        setBanner('ok', '✓ Aprobaste las vacaciones de ' + esc(first(r.who)) + ' (' + fmtRange(r.from, r.to) + '). Se le notificó en la app y se bloquearon esas fechas en el rol de turnos.' + extra + over);
+      } else {
+        setBanner('ok', '✓ Aprobaste el ' + TYPE_LABEL[r.type].toLowerCase() + ' de ' + esc(first(r.who)) + '. Se le notificó en la app y se actualizó el rol de turnos.' + extra + over);
+      }
+    } else {
+      setBanner('no', 'Rechazaste la solicitud de ' + esc(first(r.who)) + ' (' + esc(ui.reason) + '). Se le explicó el motivo en la app.');
+    }
+    ui.mode = null; ui.reason = null; ui.selected = null;
+    if (ui.filter !== 'all' && !filtered().length) ui.filter = 'all';
+    render();
+  }
+
+  function onAction(e) {
+    const b = e.target.closest('[data-act]'); if (!b) return false;
+    const r = REQUESTS.find(x => x.id === ui.selected); if (!r) return true;
+    const act = b.dataset.act;
+    if (act === 'approve') { if (evaluate(r).status === 'bad' && ui.mode !== 'confirm') { ui.mode = 'confirm'; render(); } else resolve(r, 'approved'); }
+    else if (act === 'reject') { ui.mode = 'reject'; ui.reason = null; render(); }
+    else if (act === 'cancel') { ui.mode = null; render(); }
+    else if (act === 'reason') { ui.reason = b.dataset.r; render(); }
+    else if (act === 'send-reject') { if (!ui.reason) { document.querySelector('.reasons').style.outline = '2px solid var(--red)'; return true; } resolve(r, 'rejected'); }
+    else if (act === 'suggest') {
+      const s = r.suggestions[parseInt(b.dataset.i, 10)];
+      s.apply(r); r.suggestions = [];
+      setBanner('ok', '💡 ' + esc(val(s.done, r)));
+      if (ui.filter === 'alert') ui.filter = 'all';
+      ui.mode = null; render();
+    }
+    return true;
+  }
+
+  document.getElementById('list').addEventListener('click', e => {
+    if (onAction(e)) return;
+    const row = e.target.closest('.rq-main'); if (!row) return;
+    const id = row.dataset.id;
+    ui.selected = ui.selected === id ? null : id;
+    ui.mode = null; ui.reason = null;
+    render();
+  });
+  document.getElementById('filters').addEventListener('click', e => {
+    const c = e.target.closest('[data-f]'); if (!c) return;
+    ui.filter = c.dataset.f; ui.selected = null; ui.mode = null; render();
+  });
+  document.getElementById('tab-pending').addEventListener('click', () => { ui.tab = 'pending'; ui.mode = null; render(); });
+  document.getElementById('tab-history').addEventListener('click', () => { ui.tab = 'history'; ui.mode = null; ui.selected = null; render(); });
+
+  function reportHeight() { window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*'); }
+  new ResizeObserver(reportHeight).observe(document.body);
+  window.addEventListener('load', () => { render(); reportHeight(); });
+</script>
+
+</body>
+</html>
