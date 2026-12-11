@@ -82,7 +82,7 @@ section{padding-block:clamp(56px,8vw,104px)}
 /* ===== HERO ===== */
 .hero{
   position:relative;color:#fff;overflow:hidden;
-  padding-top:clamp(70px,12vw,130px);padding-bottom:clamp(80px,13vw,150px);
+  padding-top:0;padding-bottom:clamp(80px,13vw,150px);
   background:
     radial-gradient(1100px 520px at 88% -8%, rgba(59,142,234,.55), transparent 55%),
     radial-gradient(760px 440px at 6% 108%, rgba(255,199,44,.26), transparent 52%),
@@ -94,10 +94,12 @@ section{padding-block:clamp(56px,8vw,104px)}
 .b1{width:132px;height:58px;top:15%;right:5%;transform:rotate(-24deg);background:linear-gradient(90deg,var(--gold) 50%,rgba(255,255,255,.92) 50%)}
 .b2{width:84px;height:36px;top:66%;right:12%;transform:rotate(38deg);background:linear-gradient(90deg,var(--sky) 50%,rgba(255,255,255,.9) 50%)}
 .b3{width:70px;height:30px;top:44%;right:3%;transform:rotate(-8deg);background:linear-gradient(90deg,var(--red) 50%,rgba(255,255,255,.9) 50%);opacity:.85}
-@media(max-width:760px){.hero .b2,.hero .b3{display:none}.hero .b1{opacity:.4;top:7%}}
-.hero-logo-pill{position:relative;z-index:1;display:inline-flex;align-items:center;background:#fff;border-radius:10px;padding:9px 18px;margin-bottom:1.4rem;box-shadow:0 10px 24px rgba(0,0,0,.18)}
-.hero-logo-pill img{height:30px;display:block}
-.hero-logo-fallback{display:none;font-family:var(--font-display);font-weight:800;color:var(--navy);font-size:1rem}
+@media(max-width:760px){.hero .b2,.hero .b3{display:none}.hero .b1{opacity:.4;top:16%}}
+/* banda blanca a todo lo ancho: el logo a color vive sobre blanco, como en su web y en la app */
+.topbar{position:relative;z-index:2;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.22);padding:12px 0}
+.topbar img{height:48px;width:auto;max-width:240px;display:block}
+.topbar-fallback{display:none;font-family:var(--font-display);font-weight:800;color:var(--navy);font-size:1.05rem}
+.hero-body{padding-top:clamp(44px,7vw,84px)}
 .hero .eyebrow{color:var(--gold)}
 .hero h1{font-size:clamp(2.3rem,6.5vw,4.3rem);font-weight:800;margin:.5rem 0 0}
 .hero h1 .nm{color:var(--gold)}
@@ -290,12 +292,12 @@ section{padding-block:clamp(56px,8vw,104px)}
 <!-- ============ HERO ============ -->
 <header class="hero">
   <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
-  <div class="wrap">
-    <div class="hero-logo-pill">
-      <img src="https://angelperez-se.github.io/my-widgets-demo/logofahorro.png" alt="Farmacias del Ahorro"
-           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-      <span class="hero-logo-fallback">FARMACIAS DEL AHORRO</span>
-    </div>
+  <div class="topbar"><div class="wrap">
+    <img src="https://angelperez-se.github.io/my-widgets-demo/logofahorro.png" alt="Farmacias del Ahorro"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+    <span class="topbar-fallback">FARMACIAS DEL AHORRO</span>
+  </div></div>
+  <div class="wrap hero-body">
     <span class="eyebrow">Día 0 · Tu bienvenida</span>
     <h1>Hola<span class="nm" id="heroName"></span>,<br>te damos la bienvenida a Farmacias del Ahorro</h1>
     <p class="lead">Antes de tu primer día, queremos que conozcas quiénes somos y lo que nos mueve.</p>
