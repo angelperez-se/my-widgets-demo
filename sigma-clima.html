@@ -19,7 +19,8 @@
        &escena=soleado|parcial|nublado|lluvia|tormenta|nieve|niebla   (forzar clima, para la demo)
        &noche=1|0        (forzar noche o día)
        &auto=0           (no rotar ciudades solas)
-       &mensaje=Texto propio  (frase bajo la banda; &mensaje=0 la oculta)
+       &mensaje=Texto propio  (frase bajo la banda; &mensaje=0 oculta toda la línea)
+       &podcast=/content/ai-podcast/ID   (ruta interna del botón AI Podcast; &podcast=0 lo oculta)
        &tema=oscuro      (frase en blanco, para fondos oscuros)
        &mov=1            (animaciones aunque el sistema pida menos movimiento) */
   :root{
@@ -108,13 +109,23 @@
   .note{display:flex;align-items:center;gap:8px;padding:0 4px 0 6px;color:#1f4572;font-size:13px;line-height:1.3}
   .note b{color:#081435;font-weight:700}
   .note .spark{flex:0 0 auto;width:18px;height:18px}
-  .note .chev{flex:0 0 auto;margin-left:auto;width:18px;height:18px;color:#f4af3d;animation:nudge 1.8s ease-in-out infinite}
-  @keyframes nudge{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+  .note .ntx{min-width:0;flex:1 1 auto}
+  /* Botón del AI Podcast, en línea con la frase */
+  .pod{display:inline-flex;align-items:center;gap:5px;margin-left:1px;padding:2px 8px 2px 7px;border-radius:999px;
+    font-weight:700;line-height:1.25;white-space:nowrap;text-decoration:none;color:#081435;cursor:pointer;
+    background:linear-gradient(135deg,#f4af3d,#ffad00);box-shadow:0 2px 8px rgba(244,175,61,.45);
+    -webkit-tap-highlight-color:transparent;transition:transform .15s;animation:podring 2.8s ease-out infinite}
+  .pod:active{transform:scale(.96)}
+  .pod svg{width:13px;height:13px;flex:0 0 auto}
+  .pod .arr{transition:transform .2s}
+  .pod:hover .arr{transform:translateX(2px)}
+  @keyframes podring{0%{box-shadow:0 2px 8px rgba(244,175,61,.45),0 0 0 0 rgba(244,175,61,.5)}70%,100%{box-shadow:0 2px 8px rgba(244,175,61,.45),0 0 0 8px rgba(244,175,61,0)}}
   body.oscuro .note{color:#d7e2f3}
   body.oscuro .note b{color:#fff}
   .swap{transition:opacity .25s ease}
   .swap.out{opacity:0}
 
+  @media (max-width:340px){ .note .long{display:none} }
   @media (max-width:360px){
     .hello{font-size:16px}.temp{font-size:38px}.glyph{right:84px;width:62px;height:62px}.copy{max-width:calc(100% - 100px)}
   }
@@ -129,7 +140,7 @@
     .note{font-size:14px;padding:0 8px 0 10px}
   }
   @media (prefers-reduced-motion:reduce){
-    .rays,.bob,.drop,.flake,.bolt,.fogline,.twinkle,.cloud,.chev{animation:none!important}
+    .rays,.bob,.drop,.flake,.bolt,.fogline,.twinkle,.cloud,.pod{animation:none!important}
   }
 </style>
 </head>
@@ -162,8 +173,11 @@
 </div>
 <div class="note" id="note">
   <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f4af3d" d="M12 2l2.2 6.3L20.5 10l-6.3 1.7L12 18l-2.2-6.3L3.5 10l6.3-1.7z"/><path fill="#ffad00" d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
-  <span id="notetxt"><b>Aquí tienes los temas que más te interesan</b> y las últimas novedades de Sigma.</span>
-  <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+  <div class="ntx"><span id="notetxt"><b>Aquí tienes los temas que más te interesan.</b> <span class="long">Las novedades de Sigma, en el</span></span>
+    <a class="pod" id="pod" href="https://sigma.staffbase.rocks/openlink/content/ai-podcast/6af4a1e1c4618455acdb0fa4" target="_top" aria-label="Abrir el AI Podcast">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a8 8 0 0 0-8 8v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H6v-1a6 6 0 0 1 12 0v1h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a8 8 0 0 0-8-8z"/></svg>AI Podcast<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div>
 </div>
 </div>
 
@@ -182,6 +196,9 @@
   var AUTO   = qget('auto') !== '0';
   var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && qget('mov') !== '1';
   var NOTE = qget('mensaje'), THEME = (qget('tema') || '').toLowerCase();
+  var PODQ = qget('podcast');
+  var POD_PATH = (PODQ && PODQ !== '0' && /^\/content\/[A-Za-z0-9\/_-]+$/.test(PODQ)) ? PODQ : '/content/ai-podcast/6af4a1e1c4618455acdb0fa4';
+  var POD_FALLBACK = 'https://sigma.staffbase.rocks/openlink' + POD_PATH;
   var ROTATE_MS = 8000, PAUSE_MS = 20000, REFRESH_MS = 15 * 60 * 1000, FETCH_TIMEOUT = 4500;
 
   /* ---------- Catálogo de sedes (ampliable por URL) ---------- */
@@ -580,6 +597,21 @@
     if(THEME === 'oscuro') document.body.classList.add('oscuro');
     if(NOTE === '0'){ $('note').style.display = 'none'; }
     else if(NOTE){ $('notetxt').textContent = NOTE; }
+    var pod = $('pod');
+    if(PODQ === '0'){ pod.style.display = 'none'; return; }
+    pod.setAttribute('href', POD_FALLBACK);
+    // Dentro de la app un enlace normal abre el navegador del teléfono; por eso se pide al script
+    // global del header (fda-header-icons.js) que navegue con el router de Staffbase y, si no
+    // contesta en 0.7 s, se usa el enlace /openlink (abre la app).
+    pod.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      var acked = false;
+      function onAck(ev){ if (ev.data && ev.data.type === 'sb-goto-ack') acked = true; }
+      window.addEventListener('message', onAck);
+      var msg = {type:'sb-goto', path: POD_PATH};
+      try { window.parent.postMessage(msg, '*'); if (window.top !== window.parent) window.top.postMessage(msg, '*'); } catch(x){}
+      setTimeout(function(){ window.removeEventListener('message', onAck); if(!acked) window.open(POD_FALLBACK, '_top'); }, 700);
+    });
   }
 
   function boot(){
