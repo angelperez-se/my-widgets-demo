@@ -10,7 +10,11 @@
 <style>
   /* Banner de cumpleaños · paleta Sigma
      Uso: widget HTML (iframe) de 68 px de alto.
-     Personalizable por URL:  ?nombre=Alejandra&detalle=Todo%20Sigma%20te%20desea%20un%20gran%20d%C3%ADa */
+     Parámetros por URL (todos opcionales):
+       ?nombre=Alejandra
+       &detalle=Todo el equipo de Sigma te desea un día increíble.
+       &felicitaciones=12
+       &destino=https://sigma.staffbase.rocks/content/page/XXXX   (por defecto: página "Birthdays") */
   :root{
     --navy:#081435; --blue:#1f4572; --amber:#f4af3d; --amber-strong:#ffad00;
     --red:#d50032; --dark:#2a2826; --white:#fff;
@@ -21,7 +25,7 @@
 
   .banner{
     position:relative;height:68px;width:100%;
-    display:flex;align-items:center;gap:14px;padding:0 14px 0 12px;
+    display:flex;align-items:center;gap:14px;padding:0 12px 0 12px;
     border-radius:20px;overflow:hidden;cursor:pointer;
     color:var(--white);
     background:linear-gradient(100deg,var(--navy) 0%,var(--blue) 55%,var(--navy) 100%);
@@ -70,32 +74,40 @@
   h1 .name{color:var(--amber)}
   .sub{font-size:12px;line-height:1.2;color:rgba(255,255,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  .cta{
+  /* Regalo: lleva al widget de cumpleaños, donde están todas las felicitaciones recibidas */
+  .gift{
     position:relative;z-index:1;flex:0 0 auto;
-    font:600 13px/1 'Source Sans 3','Roboto',system-ui,sans-serif;
-    color:var(--dark);background:var(--amber);border:0;border-radius:14px;
-    padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
-    box-shadow:0 4px 12px rgba(244,175,61,.35);
-    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+    width:46px;height:46px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    color:var(--dark);background:var(--amber);text-decoration:none;
+    box-shadow:0 0 0 0 rgba(244,175,61,.55),0 4px 12px rgba(244,175,61,.35);
+    animation:ring 2.6s ease-out infinite;
+    transition:transform .18s ease,background .18s ease;
   }
-  .cta:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(244,175,61,.5);background:var(--amber-strong)}
-  .cta:active{transform:translateY(0) scale(.97)}
-  .cta svg{width:14px;height:14px}
-  .cta.sent{background:#fff;color:var(--navy)}
+  .gift:hover{background:var(--amber-strong);transform:translateY(-1px) scale(1.04)}
+  .gift:active{transform:scale(.94)}
+  .gift svg{width:24px;height:24px;transform-origin:50% 70%;animation:wiggle 5s ease-in-out infinite}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(244,175,61,.55),0 4px 12px rgba(244,175,61,.35)}
+                  70%,100%{box-shadow:0 0 0 12px rgba(244,175,61,0),0 4px 12px rgba(244,175,61,.35)}}
+  @keyframes wiggle{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}94%{transform:rotate(-6deg)}97%{transform:rotate(3deg)}}
+  .badge{
+    position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;
+    border-radius:10px;background:var(--red);color:#fff;border:2px solid var(--navy);
+    font:700 11px/16px 'Source Sans 3','Roboto',system-ui,sans-serif;text-align:center;
+  }
 
-  /* Móvil / ancho reducido: una sola línea de texto, botón solo con ícono */
+  /* Móvil / ancho reducido: una sola línea de texto */
   @media (max-width:560px){
     .banner{gap:10px;padding:0 10px;border-radius:18px}
     .cake{width:38px;height:42px}
     h1{font-size:17px}
     .sub{display:none}
-    .cta{padding:10px 12px}
-    .cta .lbl{display:none}
+    .gift{width:44px;height:44px}
   }
   @media (max-width:340px){ .eyebrow{display:none} }
 
   @media (prefers-reduced-motion:reduce){
-    .sheen,.cake,.flame,.glow{animation:none}
+    .sheen,.cake,.flame,.glow,.gift,.gift svg{animation:none}
     canvas{display:none}
   }
 </style>
@@ -133,18 +145,31 @@
       <span class="sub" id="detalle">Todo el equipo de Sigma te desea un día increíble.</span>
     </div>
 
-    <button class="cta" id="cta" type="button" aria-label="Felicitar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
-      <span class="lbl" id="lbl">Felicitar</span>
-    </button>
+    <a class="gift" id="gift" href="https://sigma.staffbase.rocks/content/page/6b1c5d8053d2512b01086578" target="_top" rel="noopener" aria-label="Ver mis felicitaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="8" width="18" height="4" rx="1"/>
+        <path d="M12 8v13"/>
+        <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+        <path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8"/>
+        <path d="M16.5 8a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8"/>
+      </svg>
+      <span class="badge" id="num">12</span>
+    </a>
   </div>
 
 <script>
 (function(){
   // ---- Parámetros por URL (opcional) ----
   var q = new URLSearchParams(location.search);
-  if (q.get('nombre'))  document.getElementById('nombre').textContent  = q.get('nombre');
-  if (q.get('detalle')) document.getElementById('detalle').textContent = q.get('detalle');
+  if (q.get('nombre'))         document.getElementById('nombre').textContent  = q.get('nombre');
+  if (q.get('detalle'))        document.getElementById('detalle').textContent = q.get('detalle');
+  if (q.get('felicitaciones')) document.getElementById('num').textContent     = q.get('felicitaciones');
+
+  // El regalo lleva a la página "Birthdays", donde vive el widget con todas las felicitaciones.
+  // Se puede cambiar con ?destino=URL
+  var gift = document.getElementById('gift');
+  var destino = q.get('destino') || 'https://sigma.staffbase.rocks/content/page/6b1c5d8053d2512b01086578';
+  gift.setAttribute('href', destino);
 
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var banner = document.getElementById('banner');
@@ -222,14 +247,11 @@
   setInterval(drift, 650);
   setInterval(function(){ if(!document.hidden) burst(26); }, 14000);  // pequeño repunte cada 14 s
 
-  // Interacción: toca el banner o "Felicitar"
-  var cta = document.getElementById('cta'), lbl = document.getElementById('lbl');
-  banner.addEventListener('click', function(){ burst(45); });
-  cta.addEventListener('click', function(e){
+  // Tocar el banner lanza confeti; el regalo además navega al destino
+  banner.addEventListener('click', function(){ burst(60); });
+  gift.addEventListener('click', function(e){
     e.stopPropagation();
-    burst(90);
-    cta.classList.add('sent'); lbl.textContent = '¡Enviado!';
-    setTimeout(function(){ cta.classList.remove('sent'); lbl.textContent = 'Felicitar'; }, 2800);
+    burst(80);
   });
 })();
 </script>
