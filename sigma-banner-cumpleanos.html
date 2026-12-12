@@ -14,7 +14,7 @@
        ?nombre=Alejandra
        &detalle=Todo el equipo de Sigma te desea un día increíble.
        &felicitaciones=12
-       &destino=https://sigma.staffbase.rocks/content/page/XXXX   (por defecto: página "Birthdays") */
+       &destino=/content/page/XXXX   (ruta interna; por defecto: página "Birthdays") */
   :root{
     --navy:#081435; --blue:#1f4572; --amber:#f4af3d; --amber-strong:#ffad00;
     --red:#d50032; --dark:#2a2826; --white:#fff;
@@ -145,7 +145,7 @@
       <span class="sub" id="detalle">Todo el equipo de Sigma te desea un día increíble.</span>
     </div>
 
-    <a class="gift" id="gift" href="https://sigma.staffbase.rocks/content/page/6b1c5d8053d2512b01086578" target="_top" rel="noopener" aria-label="Ver mis felicitaciones">
+    <a class="gift" id="gift" href="https://sigma.staffbase.rocks/openlink/content/page/6b1c5d8053d2512b01086578" target="_top" rel="noopener" aria-label="Ver mis felicitaciones">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="8" width="18" height="4" rx="1"/>
         <path d="M12 8v13"/>
@@ -166,10 +166,13 @@
   if (q.get('felicitaciones')) document.getElementById('num').textContent     = q.get('felicitaciones');
 
   // El regalo lleva a la página "Birthdays", donde vive el widget con todas las felicitaciones.
-  // Se puede cambiar con ?destino=URL
+  // Navega SIN salir de la app: le manda un mensaje a la página (puente en fda-header-icons.js),
+  // que usa NavigationMgr.goTo(). Si el puente no responde, cae al deep link /openlink/.
+  // Se puede cambiar con ?destino=/content/page/ID
   var gift = document.getElementById('gift');
-  var destino = q.get('destino') || 'https://sigma.staffbase.rocks/content/page/6b1c5d8053d2512b01086578';
-  gift.setAttribute('href', destino);
+  var PATH = q.get('destino') || '/content/page/6b1c5d8053d2512b01086578';
+  var FALLBACK = 'https://sigma.staffbase.rocks/openlink' + PATH;
+  gift.setAttribute('href', FALLBACK);
 
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var banner = document.getElementById('banner');
@@ -247,11 +250,25 @@
   setInterval(drift, 650);
   setInterval(function(){ if(!document.hidden) burst(26); }, 14000);  // pequeño repunte cada 14 s
 
-  // Tocar el banner lanza confeti; el regalo además navega al destino
+  // Tocar el banner lanza confeti; el regalo además navega al destino dentro de la app
   banner.addEventListener('click', function(){ burst(60); });
   gift.addEventListener('click', function(e){
+    e.preventDefault();
     e.stopPropagation();
     burst(80);
+    var acked = false;
+    function onAck(ev){ if (ev.data && ev.data.type === 'sb-goto-ack') acked = true; }
+    window.addEventListener('message', onAck);
+    var msg = { type: 'sb-goto', path: PATH };
+    try {
+      window.parent.postMessage(msg, '*');
+      if (window.top !== window.parent) window.top.postMessage(msg, '*');
+    } catch (x) {}
+    // Si nadie responde (puente no instalado), usa el deep link
+    setTimeout(function(){
+      window.removeEventListener('message', onAck);
+      if (!acked) window.open(FALLBACK, '_top');
+    }, 700);
   });
 })();
 </script>
