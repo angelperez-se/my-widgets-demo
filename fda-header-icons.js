@@ -34,6 +34,13 @@
      banner) cannot call NavigationMgr. They post
          { type: "sb-goto", path: "/content/page/<id>" }
      to the page and this script routes in-app (and answers "sb-goto-ack").
+
+   v5 additions (the header icons failed inside the Sigma mobile app):
+   - Tenant is no longer decided by hostname alone. Quick guess, then confirmed
+     by asking the tenant API whether the Sigma Badges page exists. The page is
+     chosen at CLICK time, so it is always the right one.
+   - Own guard name (__sbHeaderIcons5) + replaces icons created by an older
+     cached copy (v3/v4), so a stale copy can no longer win.
    ============================================================================ */
 (function () {
   "use strict";
@@ -66,8 +73,11 @@
 
   // 2) Staffbase may load custom widget scripts more than once — inject only once.
   if (typeof document === "undefined") return;
-  if (window.__fdaHeaderIcons) return;
-  window.__fdaHeaderIcons = true;
+  // v5 uses its own guard name so an older cached copy (v3/v4) that ran first
+  // cannot block it; v5 also replaces any icon created by an older copy.
+  if (window.__sbHeaderIcons5) return;
+  window.__sbHeaderIcons5 = true;
+  var VERSION = "5";
 
   // null = inherit the native header icon color. Set e.g. "#0A4EA3" to force one.
   var ICON_COLOR = null;
@@ -84,16 +94,57 @@
       'style="width:' + size + 'px;height:' + size + 'px"><path d="' + path + '"></path></svg>';
   }
 
-  // Per-tenant pages: FDA and Sigma load this same file, but page IDs differ.
-  var IS_SIGMA   = location.hostname.indexOf("sigma") === 0;
-  var PAGE_BADGE = IS_SIGMA ? "/content/page/6b1c5d80a782923a1f3a8b79" : "/content/page/6b19aed845b26934a1015c25";
-  var PAGE_CAKE  = IS_SIGMA ? "/content/page/6b1c5d8053d2512b01086578" : "/content/page/6b19afdc45b26934a101acd0";
+  // Per-tenant pages: FDA and Sigma load this same file, but page IDs differ
+  // (the FDA IDs do not exist in Sigma and vice versa).
+  var PAGES = {
+    sigma: { badge: "/content/page/6b1c5d80a782923a1f3a8b79", cake: "/content/page/6b1c5d8053d2512b01086578" },
+    fda:   { badge: "/content/page/6b19aed845b26934a1015c25", cake: "/content/page/6b19afdc45b26934a101acd0" }
+  };
+
+  // Tenant detection that does NOT trust the hostname alone: inside the mobile
+  // app WebView the hostname can differ. 1) quick guess from hostname/URL/title,
+  // 2) confirmed by asking the tenant's own API whether the Sigma Badges page
+  //    exists (200 = Sigma, 404 = FDA). The probe result always wins.
+  var TENANT = (function guess() {
+    var s = (location.hostname + " " + location.href + " " + (document.title || "")).toLowerCase();
+    if (s.indexOf("sigma") !== -1) return "sigma";
+    if (s.indexOf("fahorro") !== -1 || s.indexOf("ahorro") !== -1 || s.indexOf("fda") !== -1) return "fda";
+    return null;
+  })();
+
+  var tenantPromise = null;
+  function resolveTenant() {
+    if (tenantPromise) return tenantPromise;
+    tenantPromise = new Promise(function (resolve) {
+      var done = false;
+      function finish(t) { if (done) return; done = true; if (t) TENANT = t; refreshLinks(); resolve(TENANT || "fda"); }
+      var timer = setTimeout(function () { finish(null); }, 2500);
+      try {
+        // Sigma Badges page; the page API id is the URL id minus 1 (...79 -> ...78).
+        fetch("/api/pages/6b1c5d80a782923a1f3a8b78", { credentials: "include" })
+          .then(function (r) { clearTimeout(timer); finish(r.ok ? "sigma" : (r.status === 404 ? "fda" : null)); })
+          .catch(function () { clearTimeout(timer); finish(null); });
+      } catch (e) { clearTimeout(timer); finish(null); }
+    });
+    return tenantPromise;
+  }
+
+  function pagePath(cfg) { return PAGES[TENANT || "fda"][cfg.page]; }
 
   // Left-to-right. Plain in-app paths (no /openlink, no query string).
   var ICONS = [
-    { mark: "fda-badge-button", label: "Badges",     path: PAGE_BADGE, vb: "0 0 384 512", d: BADGE_PATH },
-    { mark: "fda-cake-button",  label: "Cumpleaños", path: PAGE_CAKE,  vb: "0 0 448 512", d: CAKE_PATH  }
-  ].filter(function (c) { return c.path; });
+    { mark: "fda-badge-button", label: "Badges",     page: "badge", vb: "0 0 384 512", d: BADGE_PATH },
+    { mark: "fda-cake-button",  label: "Cumpleaños", page: "cake",  vb: "0 0 448 512", d: CAKE_PATH  }
+  ];
+
+  // Keep the href of already-injected links in sync once the tenant is known.
+  function refreshLinks() {
+    ICONS.forEach(function (cfg) {
+      [].forEach.call(document.querySelectorAll("a." + cfg.mark + '[data-sb="' + VERSION + '"]'), function (a) {
+        a.setAttribute("href", pagePath(cfg));
+      });
+    });
+  }
 
   // Route in-app via the platform router (works inside the mobile app WebView).
   function goToInApp(path) {
@@ -109,19 +160,21 @@
     w.location.assign(path);
   }
 
-  function makeClickHandler(path) {
+  function makeClickHandler(cfg) {
     return function (ev) {
       if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       ev.preventDefault();
       ev.stopPropagation();
-      goToInApp(path);
+      // Resolve the tenant first (instant if already known), then navigate.
+      resolveTenant().then(function () { goToInApp(pagePath(cfg)); });
     };
   }
 
   function makeLink(cfg, className, size) {
     var el = document.createElement("a");
     el.className = className;
-    el.href = cfg.path;                         // fallback / accessibility
+    el.setAttribute("data-sb", VERSION);        // marks icons created by this version
+    el.href = pagePath(cfg);                    // fallback / accessibility
     el.setAttribute("aria-label", cfg.label);
     el.setAttribute("title", cfg.label);
     el.style.display = "inline-flex";
@@ -129,8 +182,25 @@
     el.style.justifyContent = "center";
     if (ICON_COLOR) el.style.color = ICON_COLOR;
     el.innerHTML = svg(cfg.vb, cfg.d, size);
-    el.addEventListener("click", makeClickHandler(cfg.path), true); // capture
+    el.addEventListener("click", makeClickHandler(cfg), true); // capture
     return el;
+  }
+
+  // Icons injected by an older cached copy (v3/v4: wrong IDs) are swapped for
+  // v5 ones. v5 icons keep the same marker class, so the old copy's own 500 ms
+  // loop sees "already there" and does not re-add them.
+  function replaceStale() {
+    ICONS.forEach(function (cfg) {
+      [].forEach.call(document.querySelectorAll("a." + cfg.mark + ":not([data-sb])"), function (old) {
+        var fresh = makeLink(cfg, old.className, old.querySelector("svg") ? parseInt(old.querySelector("svg").getAttribute("width"), 10) || 16 : 16);
+        fresh.setAttribute("data-sb", VERSION);
+        // keep the same helper attributes the modern header uses
+        ["data-c13y-component", "data-variant", "data-color", "data-icon-only"].forEach(function (n) {
+          if (old.hasAttribute(n)) fresh.setAttribute(n, old.getAttribute(n));
+        });
+        if (old.parentNode) old.parentNode.replaceChild(fresh, old);
+      });
+    });
   }
 
   // ---- Classic header (mobile app / older tenants) -------------------------
@@ -213,12 +283,17 @@
     if (BRIDGE_ORIGINS.indexOf(ev.origin) === -1) return;          // only your widgets
     if (!/^\/content\/[A-Za-z0-9\/_-]+$/.test(d.path)) return;      // only internal routes
     try { if (ev.source) ev.source.postMessage({ type: "sb-goto-ack" }, ev.origin); } catch (e) {}
+    // Ignore a duplicate of the same message (e.g. parent + top both relayed it).
+    var now = Date.now();
+    if (window.__sbGoto && window.__sbGoto.p === d.path && now - window.__sbGoto.t < 800) return;
+    window.__sbGoto = { p: d.path, t: now };
     goToInApp(d.path);
   });
 
-  function ensureIcons() { ensureClassic(); ensureModern(); ensureMobile(); }
+  function ensureIcons() { ensureClassic(); ensureModern(); ensureMobile(); replaceStale(); }
 
   function safeEnsure() { try { ensureIcons(); } catch (e) { /* header not ready yet */ } }
+  resolveTenant();            // confirm FDA vs Sigma via the API (hostname is only a first guess)
   setInterval(safeEnsure, 500);
   safeEnsure();
 })();
