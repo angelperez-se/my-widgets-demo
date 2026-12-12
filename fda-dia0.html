@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="widget-name" content="Farmacias del Ahorro - Día 0 (interactivo)">
-<meta name="widget-description" content="Página inmersiva de bienvenida para el día 0 en Farmacias del Ahorro: hero personalizable, propósito, Lo que nos mueve con tarjetas expandibles, módulo de reconocimiento, comparativo Día 0 vs Día 1 en sucursal, Navigator (asistente IA) respondiendo preguntas reales, Universidad Don Max, cultura y servicio con tarjetas expandibles. Mockup de demo, no envía ni persiste nada.">
+<meta name="widget-description" content="Página inmersiva de bienvenida para el día 0 en Farmacias del Ahorro: hero con el nombre de la persona, propósito, Lo que nos mueve con tarjetas expandibles, módulo de reconocimiento, comparativo Día 0 vs Día 1 en sucursal, Navigator (asistente IA) respondiendo preguntas reales, Universidad Don Max, cultura y servicio con tarjetas expandibles. Mockup de demo, no envía ni persiste nada.">
 <title>Día 0 en Farmacias del Ahorro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,14 +106,6 @@ section{padding-block:clamp(56px,8vw,104px)}
 .hero .lead{font-size:clamp(1.05rem,2.3vw,1.3rem);max-width:33ch;margin-top:1.1rem;color:rgba(255,255,255,.92)}
 .brandtag{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.6rem;padding:.5rem .95rem;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;font-weight:800;font-size:.9rem;backdrop-filter:blur(4px)}
 .brandtag .dot{width:9px;height:9px;border-radius:50%;background:var(--gold)}
-.namerow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.8rem}
-.namerow label{font-weight:700;font-size:.9rem;color:rgba(255,255,255,.85)}
-.namerow input{
-  font-family:var(--font-body);font-size:1rem;font-weight:700;color:var(--ink);
-  border:none;border-radius:999px;padding:.7rem 1.1rem;min-width:190px;outline:none;
-  box-shadow:0 6px 18px rgba(0,0,0,.2);
-}
-.namerow input:focus-visible{box-shadow:0 0 0 3px var(--gold)}
 .scrollcue{display:inline-flex;align-items:center;gap:.5rem;margin-top:2.2rem;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;opacity:.9}
 .scrollcue .arw{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
@@ -302,10 +294,6 @@ section{padding-block:clamp(56px,8vw,104px)}
     <h1>Hola<span class="nm" id="heroName"></span>,<br>te damos la bienvenida a Farmacias del Ahorro</h1>
     <p class="lead">Antes de tu primer día, queremos que conozcas quiénes somos y lo que nos mueve.</p>
     <div class="brandtag"><span class="dot"></span> Tu historia comienza aquí</div>
-    <div class="namerow">
-      <label for="nameInput">Personaliza tu bienvenida:</label>
-      <input id="nameInput" type="text" placeholder="Escribe tu nombre" autocomplete="off" maxlength="22" value="Alejandra">
-    </div>
     <a class="scrollcue" href="#proposito"><span class="arw">↓</span> Comienza tu recorrido</a>
   </div>
 </header>
@@ -541,18 +529,10 @@ section{padding-block:clamp(56px,8vw,104px)}
 
 <script>
 (function(){
-  // ---- Personalización de nombre ----
-  var input=document.getElementById('nameInput');
-  var heroName=document.getElementById('heroName');
-  var closeHead=document.getElementById('closeHead');
-  var currentName='';
-  function setName(){
-    currentName=(input.value||'').trim();
-    heroName.textContent=currentName?(', '+currentName):'';
-    closeHead.textContent=currentName?('Qué gusto tenerte con nosotros, '+currentName):'Te damos la bienvenida a Farmacias del Ahorro';
-  }
-  input.addEventListener('input',setName);
-  setName();
+  // ---- Nombre de la persona (para cambiarlo, edita solo esta línea) ----
+  var currentName='Alejandra';
+  document.getElementById('heroName').textContent=', '+currentName;
+  document.getElementById('closeHead').textContent='Qué gusto tenerte con nosotros, '+currentName;
 
   // ---- Lo que nos mueve: expandir tarjetas ----
   document.querySelectorAll('[data-pillar]').forEach(function(c){
