@@ -1,617 +1,552 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dar un Reconocimiento</title>
+<meta name="widget-name" content="Sigma University - Integración de aprendizaje">
+<meta name="widget-description" content="Widget móvil de aprendizaje de Sigma University (sin logo) organizado por los 4 Fundamentales de Sigma con sus colores y definiciones oficiales: Actitudes y Comportamientos (naranja), Esencialismo y Alineación (morado), Pasión por el Consumidor (rojo) y Hacerme Cargo de mi Talento y Evolución (verde). Pestañas Mis cursos / Completados / Recomendados, tarjetas de avance por Fundamental que filtran los cursos, detalle de curso con 'Así se vive en Sigma' (planta, cadena de frío, inocuidad), curso interactivo con video, progreso y XP, y enlace a Insignias. Parámetros opcionales: ?video=URL_MP4, ?curso=1, ?tab=completados|recomendados, ?filtro=actitudes|consumidor|esencialismo|talento. Datos ficticios para demo.">
+<title>Sigma University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* Paleta Farmacias del Ahorro: azul #0A4EA3 · azul profundo #082F6B · rojo #E4202D */
+  /* Paleta Sigma en tonos suaves: marino #14274A · azul #2F5483 · ámbar #EBB252 · rojo #C23B55 */
   :root {
-    --brand: #0A4EA3;
-    --brand-deep: #082F6B;
-    --brand-light: #1479D9;
-    --accent: #E4202D;
-    --text-dark: #1B2540;
-    --text-muted: #5B6784;
-    --border: #E3EAF6;
-    --bg-soft: #F1F6FF;
+    --brand: #2F5483;
+    --deep: #14274A;
+    --light: #5B80AD;
+    --amber: #EBB252;
+    --amber-strong: #E2A43A;
+    --red: #C23B55;
+    --ink: #2A2826;
+    --muted: #6B6A66;
+    --line: #E4E0D6;
+    --soft: #F6F4EE;
+    --green: #4E9A6E;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    background: transparent;
-  }
-  .card {
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: 0 4px 24px rgba(8,47,107,0.10);
-    border: 1px solid var(--border);
-    padding: 16px;
-    max-width: 420px;
-    margin: 0 auto;
-    overflow: hidden;
-  }
+  body { background: transparent; color: var(--ink); font-family: 'Roboto', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  button { font-family: inherit; color: inherit; }
+  h1, h2, h3, .bn, .tab-btn, .sec-t, .fc .ft, .c-title, .cta-btn, .detail-title, .d-h { font-family: 'Source Sans 3', 'Roboto', -apple-system, Helvetica, Arial, sans-serif; }
 
-  /* ---------- Header ---------- */
-  .header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .title {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--brand-deep);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .points-badge {
-    background: linear-gradient(135deg, var(--brand-deep), var(--brand-light));
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 6px 11px;
-    border-radius: 20px;
-    white-space: nowrap;
-  }
+  .outer { max-width: 440px; margin: 0 auto; padding: 10px; }
+  /* Contenedor de altura fija con scroll interno: así el detalle del curso (hoja inferior) siempre queda a la vista */
+  .app { position: relative; height: 780px; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff;
+         border: 1px solid var(--line); box-shadow: 0 6px 26px rgba(8,20,53,.14); }
 
-  /* ---------- Search ---------- */
-  .field-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-    display: block;
-  }
-  .search-wrap { position: relative; margin-bottom: 14px; }
-  .search-input {
-    width: 100%;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 12px 11px 36px;
-    font-size: 14.5px;
-    color: var(--text-dark);
-    background: var(--bg-soft);
-    outline: none;
-  }
-  .search-input:focus { border-color: var(--brand); background: #fff; }
-  .search-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 14px;
-    opacity: 0.45;
-    pointer-events: none;
-  }
-  .dropdown {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(8,47,107,0.14);
-    overflow: hidden;
-    z-index: 20;
-    display: none;
-  }
-  .dropdown.open { display: block; }
-  .dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    cursor: pointer;
-  }
-  .dropdown-item:hover,
-  .dropdown-item:active { background: var(--bg-soft); }
-  .dropdown-item + .dropdown-item { border-top: 1px solid var(--border); }
-  .dropdown-item img { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
-  .dropdown-item .name { font-size: 13.5px; font-weight: 600; color: var(--text-dark); }
-  .dropdown-item .role { font-size: 11.5px; color: var(--text-muted); }
-  .dropdown-empty { padding: 12px; font-size: 13px; color: var(--text-muted); text-align: center; }
+  /* ---------- Header (sin logo) ---------- */
+  .hd { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 12px; background: linear-gradient(135deg, var(--deep) 0%, var(--brand) 100%); color: #fff; }
+  .hd::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #EE8A12 0 25%, #3B3489 25% 50%, #DC2433 50% 75%, #27AE60 75% 100%); }
+  .hd-a { position: absolute; top: -50px; right: -30px; width: 120px; height: 120px; border-radius: 50%; border: 3px solid rgba(235,178,82,.35); pointer-events: none; }
+  .brand { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mark { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.12); border: 1px solid rgba(235,178,82,.55); }
+  .mark svg { width: 22px; height: 22px; }
+  .bn { font-size: 20px; font-weight: 800; letter-spacing: -.2px; line-height: 1.1; }
+  .bt { margin-top: 2px; font-size: 10.5px; line-height: 1.3; color: rgba(255,255,255,.78); }
+  .ua { position: relative; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .bell { position: relative; font-size: 17px; line-height: 1; }
+  .bell i { position: absolute; top: -2px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 1.5px solid var(--deep); }
+  .av { position: relative; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: linear-gradient(135deg, var(--amber), #B58A3F); color: var(--deep); font-size: 11px; font-weight: 800; border: 2px solid rgba(255,255,255,.85); }
+  .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-  /* ---------- Selected person chip ---------- */
-  .selected-chip {
-    display: none;
-    align-items: center;
-    gap: 10px;
-    background: var(--bg-soft);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 9px 10px;
-    margin-bottom: 14px;
-  }
-  .selected-chip.open { display: flex; }
-  .selected-chip img { width: 36px; height: 36px; border-radius: 50%; }
-  .selected-chip .info { flex: 1; min-width: 0; }
-  .selected-chip .name { font-size: 14px; font-weight: 700; color: var(--text-dark); }
-  .selected-chip .role { font-size: 11.5px; color: var(--text-muted); }
-  .selected-chip .remove {
-    background: none; border: none; font-size: 18px; color: var(--text-muted);
-    cursor: pointer; padding: 4px 6px; line-height: 1;
-  }
+  /* ---------- Pestañas ---------- */
+  .tabs { display: flex; padding: 0 16px; border-bottom: 1px solid var(--line); background: #fff; }
+  .tab-btn { background: none; border: none; padding: 12px 0; margin-right: 20px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; position: relative; white-space: nowrap; }
+  .tab-btn.active { color: var(--deep); font-weight: 700; }
+  .tab-btn.active::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; border-radius: 3px 3px 0 0; background: var(--amber); }
 
-  /* ---------- Values selector ---------- */
-  .values-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .value-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .value-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1.5px solid var(--border);
-    background: #fff;
-    border-radius: 12px;
-    padding: 10px 6px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text-dark);
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .value-btn .value-icon { font-size: 15px; line-height: 1; }
-  .value-btn.active {
-    border-color: var(--brand);
-    background: var(--brand);
-    color: #fff;
-  }
+  /* ---------- Contenido ---------- */
+  .content { flex: 1; overflow-y: auto; padding: 14px 16px 22px; scrollbar-width: none; background: #fff; }
+  .content::-webkit-scrollbar { display: none; }
 
-  /* ---------- Message ---------- */
-  .message-wrap { margin-bottom: 14px; }
-  textarea.message-input {
-    width: 100%;
-    min-height: 64px;
-    resize: none;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 13.5px;
-    font-family: inherit;
-    color: var(--text-dark);
-    background: var(--bg-soft);
-    outline: none;
-    line-height: 1.4;
-  }
-  textarea.message-input:focus { border-color: var(--brand); background: #fff; }
+  .fh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .infog { display: none; flex-shrink: 0; align-items: center; gap: 5px; margin-top: 1px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--brand); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .infog svg { width: 14px; height: 14px; }
+  body.has-infog .infog { display: inline-flex; }
+  .fh b { display: block; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.25; color: var(--deep); }
+  .fh span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  /* 4 cápsulas con los colores del infográfico de Fundamentales */
+  .ico { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; border: 2px solid #fff; }
+  .ico img { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); border-radius: 50%; object-fit: cover; }
+  .ico svg { width: 58%; height: 58%; display: block; }
+  .caps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px; }
+  .cap { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 136px; padding: 12px 4px 10px; border: 0; border-radius: 44px; color: #fff; cursor: pointer;
+         background: var(--col); box-shadow: 0 4px 10px rgba(20,39,74,.14); transition: opacity .2s, transform .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+  .cap .cn { margin-top: 8px; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 11px; font-weight: 800; line-height: 1.15; text-shadow: 0 1px 2px rgba(0,0,0,.18); word-break: break-word; }
+  .cap .cp { margin-top: auto; width: 100%; padding: 0 8px; font-size: 10px; font-weight: 700; }
+  .cap .cb { margin-top: 4px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.35); overflow: hidden; }
+  .cap .cb i { display: block; height: 100%; border-radius: 4px; background: #fff; }
+  .caps.has-sel .cap { opacity: .45; }
+  .caps.has-sel .cap.on { opacity: 1; transform: translateY(-2px); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--col), 0 8px 16px rgba(20,39,74,.2); }
+  .finfo { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 12px 14px; border-radius: 14px; border-left: 5px solid var(--col); background: var(--tint); }
+  .finfo b { display: block; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 14px; font-weight: 800; color: var(--ac); }
+  .finfo p { margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+  .finfo small { display: block; margin-top: 5px; font-size: 11px; font-weight: 700; color: var(--ac); }
 
-  /* ---------- Submit ---------- */
-  .submit-btn {
-    width: 100%;
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 13px 0;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .submit-btn:active { opacity: 0.85; }
-  .submit-btn.shake { animation: shake 0.35s; }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-4px); }
-    75% { transform: translateX(4px); }
-  }
+  .sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .sec-t { font-size: 18px; font-weight: 800; color: var(--deep); }
+  .clear { border: none; background: var(--tint, #EEF1F6); color: var(--ac, var(--brand)); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 14px; cursor: pointer; }
 
-  /* ---------- Success state ---------- */
-  .success-view {
-    display: none;
-    text-align: center;
-    padding: 10px 4px 4px;
-  }
-  .success-view.open { display: block; }
-  .success-check {
-    width: 52px; height: 52px; border-radius: 50%;
-    background: #e8f7ee; color: #1a9850;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px; margin: 0 auto 10px;
-  }
-  .success-title { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
-  .success-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
-  .success-sub strong { color: var(--text-dark); }
-  .new-balance {
-    background: var(--bg-soft);
-    border-radius: 12px;
-    padding: 10px 14px;
-    font-size: 13.5px;
-    color: var(--text-dark);
-    margin-bottom: 14px;
-  }
-  .new-balance b { color: var(--brand); font-size: 15px; }
-  .again-btn {
-    width: 100%;
-    background: #fff;
-    border: 1.5px solid var(--brand);
-    color: var(--brand);
-    border-radius: 12px;
-    padding: 11px 0;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+  .card { cursor: pointer; }
+  .tile { position: relative; height: 100px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 38px; overflow: hidden; margin-bottom: 8px; }
+  .tile::after { content: ""; position: absolute; right: -22px; bottom: -22px; width: 70px; height: 70px; border-radius: 50%; background: rgba(255,255,255,.45); }
+  /* Insignia del Fundamental al que pertenece el curso (esquina superior derecha) */
+  .cbadge { position: absolute; top: 7px; right: 7px; z-index: 1; display: flex; border-radius: 50%; box-shadow: 0 2px 6px rgba(20,39,74,.28); }
+  .hero .cbadge { top: 10px; right: 10px; }
+  .sb { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff; background: rgba(20,39,74,.62); }
+  .sb.req { background: var(--red); }
+  .sb.prog { background: #D5E2F2; color: var(--deep); }
+  .sb.new { background: var(--amber); color: var(--deep); }
+  .sb.done { background: var(--green); }
+  .c-title { font-size: 13.5px; font-weight: 700; line-height: 1.25; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+  .c-meta { font-size: 11px; color: var(--muted); }
+  .c-due { margin-top: 1px; font-size: 11px; color: var(--muted); }
+  .c-due.warn { color: var(--red); font-weight: 600; }
+  .ftag { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 10px; font-weight: 700; color: var(--ac); }
+  .ftag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ac); }
+  .empty { padding: 26px 10px; text-align: center; font-size: 13px; color: var(--muted); }
+  .empty span { display: block; margin-bottom: 6px; font-size: 28px; }
 
-  .form-view { display: block; }
-  .form-view.hidden { display: none; }
+  /* ---------- Detalle (hoja inferior) ---------- */
+  .ov { position: absolute; inset: 0; z-index: 20; background: rgba(8,20,53,.42); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .sheet { position: absolute; left: 0; bottom: 0; z-index: 21; width: 100%; height: 92%; display: flex; flex-direction: column; background: #fff; border-radius: 22px 22px 0 0; transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .app.modal-active .ov { opacity: 1; pointer-events: auto; }
+  .app.modal-active .sheet { transform: translateY(0); }
+  .sh { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; color: var(--deep); }
+  .sh h3 { font-size: 16px; font-weight: 800; }
+  .close { border: none; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; padding: 0 4px; }
+  .sbody { flex: 1; overflow-y: auto; padding: 0 18px 110px; scrollbar-width: none; }
+  .sbody::-webkit-scrollbar { display: none; }
+  .hero { position: relative; height: 150px; border-radius: 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; font-size: 56px; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -30px; bottom: -34px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.45); }
+  .detail-title { font-size: 22px; font-weight: 800; line-height: 1.2; color: var(--deep); margin-bottom: 8px; }
+  .fchip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 7px; border-radius: 20px; font-size: 11.5px; font-weight: 700; color: var(--ac); background: var(--tint); margin-bottom: 12px; }
+  .fdef { margin: -4px 0 12px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .detail-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .d-h { font-size: 14px; font-weight: 800; color: var(--deep); margin-bottom: 6px; }
+  .d-p { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin-bottom: 8px; }
+  .d-ul { padding-left: 20px; margin-bottom: 18px; font-size: 13.5px; color: var(--muted); }
+  .d-ul li { margin-bottom: 6px; }
+  .insigma { margin-bottom: 18px; padding: 12px 14px; border-radius: 14px; background: #FBF2DE; border: 1px solid #EBD6A0; }
+  .insigma b { display: block; margin-bottom: 3px; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #A87A1C; }
+  .insigma span { font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .donebox { margin-bottom: 18px; padding: 12px 14px; border-radius: 14px; background: #E8F3EC; border: 1px solid #BFDCCB; color: #2E7D55; font-size: 13px; font-weight: 700; }
+  .cta-wrap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px 18px; background: #fff; border-top: 1px solid var(--line); border-radius: 0; }
+  .cta-btn { width: 100%; border: none; cursor: pointer; padding: 15px; border-radius: 14px; font-size: 16px; font-weight: 700; color: #fff; background: var(--brand); box-shadow: inset 0 -3px 0 var(--amber); }
+  .cta-btn:disabled { opacity: .55; cursor: not-allowed; }
 
-  /* ---------- Recent feed ---------- */
-  .feed-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-  .feed-title {
-    font-size: 12px; font-weight: 700; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: 0.03em;
-    margin-bottom: 8px;
-  }
-  .feed-list { display: flex; flex-direction: column; gap: 10px; }
-  .feed-item { display: flex; align-items: flex-start; gap: 8px; }
-  .feed-item img { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; }
-  .feed-item .feed-text-wrap { flex: 1; min-width: 0; }
-  .feed-item .feed-names { font-size: 12px; color: var(--text-dark); line-height: 1.3; }
-  .feed-item .feed-names b { font-weight: 700; }
-  .feed-item .feed-time-inline { font-size: 11px; color: var(--text-muted); font-weight: 400; }
-  .feed-item .feed-message {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    font-style: italic;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .feed-item.new { animation: fadeIn 0.4s ease; }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  /* Curso interactivo */
+  .poster { position: relative; height: 180px; border-radius: 18px; margin-bottom: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--deep), var(--brand)); }
+  .poster video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .poster .p-ring { position: absolute; top: -50px; right: -40px; width: 160px; height: 160px; border-radius: 50%; border: 3px solid rgba(235,178,82,.4); }
+  .poster .p-ic { position: absolute; }
+  .poster .p-play { position: relative; width: 58px; height: 58px; border-radius: 50%; background: var(--amber); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px rgba(235,178,82,.25); }
+  .poster .p-play svg { width: 24px; height: 24px; margin-left: 3px; }
+  .poster .p-cap { position: absolute; left: 14px; bottom: 10px; right: 14px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,.85); }
+  /* Con el infográfico oficial (fundamentales.png) como portada del curso */
+  .poster .p-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
+  .poster.has-img { height: auto; aspect-ratio: 1301 / 752; }
+  .poster.has-img .p-play { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; box-shadow: 0 0 0 5px rgba(235,178,82,.3), 0 4px 12px rgba(20,39,74,.3); }
+  .poster.has-img .p-play svg { width: 18px; height: 18px; }
+  /* Visor del infográfico */
+  .lb { position: absolute; inset: 0; z-index: 40; display: none; flex-direction: column; background: rgba(8,20,53,.95); }
+  .app.lb-active .lb { display: flex; }
+  .lb-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; color: #fff; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 16px; font-weight: 800; }
+  .lb .close { color: #fff; }
+  .lb-body { flex: 1; overflow: auto; display: flex; align-items: center; padding: 0 10px; -webkit-overflow-scrolling: touch; }
+  .lb-body img { flex-shrink: 0; width: 100%; height: auto; border-radius: 14px; background: #fff; cursor: zoom-in; }
+  .lb-body.zoom { align-items: flex-start; }
+  .lb-body.zoom img { width: 220%; max-width: none; cursor: zoom-out; }
+  .lb-hint { padding: 10px 16px 16px; text-align: center; font-size: 11.5px; color: rgba(255,255,255,.72); }
+  .pbar { background: #E3E7EF; border-radius: 20px; height: 8px; overflow: hidden; margin-bottom: 6px; }
+  .pbar i { display: block; height: 100%; width: 0; border-radius: 20px; background: linear-gradient(90deg, var(--brand), var(--amber)); transition: width .35s ease; }
+  .ptxt { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .complete { display: none; text-align: center; padding: 20px; border-radius: 16px; background: #F6F4EE; border: 1px solid var(--line); margin-bottom: 20px; }
+  .complete .ck { width: 50px; height: 50px; margin: 0 auto 12px; border-radius: 50%; background: #E3F0E7; color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .complete b { display: block; margin-bottom: 6px; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 16px; color: var(--deep); }
+  .complete p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .xp { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 7px 16px; border-radius: 20px; background: #fff; border: 1.5px solid #EBD6A0; color: var(--deep); font-size: 13px; font-weight: 800; }
+  .go { border: none; cursor: pointer; padding: 11px 22px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #fff; background: var(--brand); box-shadow: inset 0 -3px 0 var(--amber); font-family: 'Source Sans 3', 'Roboto', sans-serif; }
 
-  /* ---------- Responsive ----------
-     Teléfono (< 440px): idéntico al diseño original, una columna, 4 recientes.
-     Intermedio (≥ 440px): la tarjeta ocupa todo el ancho, valores en una sola fila.
-     Desktop (≥ 680px): dos columnas — formulario a la izquierda, reconocimientos recientes a la derecha. */
-  .feed-item:nth-child(n+5) { display: none; }
-
-  @media (min-width: 440px) {
-    .card { max-width: none; }
-    .values-grid { grid-template-columns: repeat(4, 1fr); }
-    .value-btn:last-child:nth-child(odd) { grid-column: auto; }
-    .feed-item .feed-message { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  @media (max-width: 380px) {
+    .cap .cn { font-size: 10px; }
+    .bt { display: none; }
   }
-
-  @media (min-width: 680px) {
-    .card { max-width: 1040px; padding: 22px 26px 24px; }
-    .title { font-size: 18px; }
-    .points-badge { font-size: 12.5px; padding: 7px 14px; }
-    .header-row { margin-bottom: 18px; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-    textarea.message-input { min-height: 150px; font-size: 14.5px; }
-    .submit-btn { font-size: 16px; padding: 14px 0; }
-    .feed-section { margin-top: 0; padding: 0 0 0 32px; border-top: none; border-left: 1px solid var(--border); }
-    .feed-title { font-size: 12.5px; margin-bottom: 12px; }
-    .feed-list { gap: 14px; }
-    .feed-item { gap: 10px; }
-    .feed-item img { width: 32px; height: 32px; }
-    .feed-item .feed-names { font-size: 13.5px; }
-    .feed-item .feed-time-inline { font-size: 12px; white-space: nowrap; }
-    .feed-item .feed-message { font-size: 12.5px; }
-    .feed-item:nth-child(n+5) { display: flex; }
-  }
+  @media (min-width: 760px) { .outer { max-width: 520px; } }
 </style>
 </head>
 <body>
 
-<div class="card">
+<div class="outer">
+  <div class="app" id="app">
 
-  <div class="header-row">
-    <div class="title">🏆 Dar un reconocimiento</div>
-    <div class="points-badge" id="pointsBadge">250 pts disponibles</div>
-  </div>
-
-  <div class="layout">
-  <div class="col-main">
-
-  <div class="form-view" id="formView">
-
-    <label class="field-label">¿A quién quieres reconocer?</label>
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input type="text" class="search-input" id="searchInput" placeholder="Escribe un nombre...">
-      <div class="dropdown" id="dropdown"></div>
-    </div>
-
-    <div class="selected-chip" id="selectedChip">
-      <img id="selectedAvatar" src="" alt="">
-      <div class="info">
-        <div class="name" id="selectedName"></div>
-        <div class="role" id="selectedRole"></div>
+    <header class="hd">
+      <div class="hd-a"></div>
+      <div class="brand">
+        <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EBB252" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3z"/><path fill="#EBB252" d="M5 13.2v3.6c0 .9 3.1 3.2 7 3.2s7-2.3 7-3.2v-3.6l-7 3.8-7-3.8z"/></svg></span>
+        <div>
+          <div class="bn">Sigma University</div>
+          <div class="bt">Aprende, hazte cargo de tu talento y evoluciona</div>
+        </div>
       </div>
-      <button class="remove" id="removeSelected" aria-label="Quitar">✕</button>
+      <div class="ua">
+        <div class="bell">🔔<i></i></div>
+        <div class="av">AG<img id="me-photo" alt="" onerror="this.remove()"></div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="mis" type="button">Mis cursos</button>
+      <button class="tab-btn" data-tab="completados" type="button">Completados</button>
+      <button class="tab-btn" data-tab="recomendados" type="button">Recomendados</button>
+    </nav>
+
+    <div class="content" id="content"></div>
+
+    <div class="ov" id="ov"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-label="Detalle del curso">
+      <div class="sh"><h3>Detalles de la capacitación</h3><button class="close" id="close" type="button" aria-label="Cerrar">×</button></div>
+      <div class="sbody" id="sbody"></div>
+      <div class="cta-wrap" id="cta"></div>
     </div>
 
-    <label class="field-label">¿Qué valor estás reconociendo?</label>
-    <!-- Los botones se generan desde la lista VALUES del script (abajo). -->
-    <div class="values-grid" id="valuesGrid"></div>
-
-    <label class="field-label">Tu mensaje</label>
-    <div class="message-wrap">
-      <textarea class="message-input" id="messageInput" placeholder="Escribe un mensaje breve y genuino..."></textarea>
+    <div class="lb" id="lb" role="dialog" aria-label="Los 4 Fundamentales de Sigma">
+      <div class="lb-top"><span>Los 4 Fundamentales</span><button class="close" id="lbx" type="button" aria-label="Cerrar">×</button></div>
+      <div class="lb-body" id="lbbody"><img id="lbimg" alt="Infografía: nuestra cultura se basa en cuatro fundamentales"></div>
+      <div class="lb-hint">Toca la imagen para acercar o alejar</div>
     </div>
 
-    <button class="submit-btn" id="submitBtn">Enviar reconocimiento 🎉</button>
   </div>
-
-  <div class="success-view" id="successView">
-    <div class="success-check">✓</div>
-    <div class="success-title">¡Reconocimiento enviado!</div>
-    <div class="success-sub" id="successSub"></div>
-    <div class="new-balance">Tu nuevo saldo es: <b id="newBalanceText"></b></div>
-    <button class="again-btn" id="againBtn">Dar otro reconocimiento</button>
-  </div>
-
-  </div><!-- /col-main -->
-
-  <div class="feed-section">
-    <div class="feed-title">Reconocimientos recientes</div>
-    <div class="feed-list" id="feedList"></div>
-  </div>
-
-  </div><!-- /layout -->
-
 </div>
 
 <script>
-(function() {
-  // ============================================================
-  // VALORES DE FDA
-  // Provisionales: salen de lo que Yeimmy comentó (experiencia positiva,
-  // servicio homogéneo, reconocimiento, acompañamiento del líder).
-  // Reemplazar con los valores oficiales cuando los comparta. Acepta 2, 3, 4 o más.
-  // ============================================================
-  const VALUES = [
-    { key: "servicio",    label: "Servicio",    icon: "🤝" },
-    { key: "cuidado",     label: "Cuidado",     icon: "💙" },
-    { key: "equipo",      label: "Equipo",      icon: "🙌" },
-    { key: "crecimiento", label: "Crecimiento", icon: "🌱" }
+  // ── Demo conceptual: datos ficticios en memoria, nada se envía ni se guarda.
+  const IMG_BASE = 'https://angelperez-se.github.io/my-widgets-demo/';
+  const Q = new URLSearchParams(location.search);
+  const BADGES_PATH = '/content/page/6b1c5d80a782923a1f3a8b79';      // página "Badges" de Sigma
+  document.getElementById('me-photo').src = IMG_BASE + 'Alejandra_Gonzalez.png';
+
+  // ── Los 4 Fundamentales de Sigma (nombres, colores y definiciones del infográfico oficial) ──
+  const FUND = {
+    actitudes:    { name: 'Actitudes y Comportamientos', short: 'Actitudes', col: '#EE8A12', dk: '#F2690A', tint: '#FDEBD3', ac: '#B86300',
+                    def: 'Transformamos la manera en la que pensamos, actuamos e interactuamos para ser mejores individuos, equipo y una mejor Compañía.' },
+    esencialismo: { name: 'Esencialismo y Alineación', short: 'Esencialismo', col: '#3B3489', dk: '#241F5C', tint: '#E5E4F3', ac: '#352F82',
+                    def: 'Nos enfocamos en lo importante y alineamos esfuerzos para lograr resultados.' },
+    consumidor:   { name: 'Pasión por el Consumidor', short: 'Consumidor', col: '#DC2433', dk: '#A80B1A', tint: '#FADFE2', ac: '#C01626',
+                    def: 'Conocemos y superamos las expectativas de aquellos a los que servimos.' },
+    talento:      { name: 'Hacerme Cargo de mi Talento y Evolución', short: 'Talento', col: '#27AE60', dk: '#137A40', tint: '#DCF0E4', ac: '#16813F',
+                    def: 'Somos responsables de nuestro desarrollo y de impulsar el crecimiento de los demás.' }
+  };
+  const FKEYS = Object.keys(FUND);
+  const ALL = { name: 'Los 4 Fundamentales', short: 'Fundamentales', col: '#14274A', dk: '#14274A', tint: '#E4EBF5', ac: '#14274A',
+                def: 'Nuestra cultura se basa en cuatro fundamentales.' };
+
+  // Íconos blancos dentro de un círculo oscuro con borde blanco (como en el infográfico)
+  const SVGS = {
+    actitudes: dk => '<svg viewBox="0 0 24 24"><path fill="#fff" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8.2L6 21v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="10.5" r="1.4" fill="' + dk + '"/><circle cx="12" cy="10.5" r="1.4" fill="' + dk + '"/><circle cx="16" cy="10.5" r="1.4" fill="' + dk + '"/></svg>',
+    esencialismo: () => '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff" stroke-width="4.2"/></svg>',
+    consumidor: () => '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21.2C6.4 17.4 2.5 13.9 2.5 9.4 2.5 6.6 4.7 4.5 7.3 4.5c1.9 0 3.6 1 4.7 2.6 1.1-1.6 2.8-2.6 4.7-2.6 2.6 0 4.8 2.1 4.8 4.9 0 4.5-3.9 8-9.5 11.8z"/></svg>',
+    talento: () => '<svg viewBox="0 0 24 24"><path fill="#fff" d="M1.5 19 8.5 8l4 6 2.3-3.2L22.5 19z"/><path fill="#fff" opacity=".85" d="M14.2 8.4 17 5l5 7.2-3-.1z"/></svg>'
+  };
+  // Infográfico oficial completo (fundamentales.png). Si no carga, el botón "Infografía" no aparece y todo sigue igual.
+  const INFOG = IMG_BASE + 'fundamentales.png';
+  (function () { const p = new Image(); p.onload = () => document.body.classList.add('has-infog'); p.src = INFOG; })();
+  const ICO_FILE = { actitudes: 'actitudes', esencialismo: 'esencialismo', consumidor: 'pasion', talento: 'talento' };
+  function ico(k, size) {
+    if (!FUND[k]) {   // "todos": los 4 colores juntos
+      return '<span class="ico" style="width:' + size + 'px;height:' + size + 'px;background:#14274A"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="#EE8A12"/><circle cx="16" cy="8" r="3.2" fill="#6B63C9"/><circle cx="8" cy="16" r="3.2" fill="#DC2433"/><circle cx="16" cy="16" r="3.2" fill="#27AE60"/></svg></span>';
+    }
+    const f = FUND[k];
+    // PNG del repo (actitudes.png, esencialismo.png, pasion.png, talento.png); si no carga, queda el SVG de respaldo
+    return '<span class="ico" style="width:' + size + 'px;height:' + size + 'px;background:' + f.dk + '">' + SVGS[k](f.dk) +
+      '<img src="' + IMG_BASE + (ICO_FILE[k] || k) + '.png" alt="" onerror="this.remove()"></span>';
+  }
+
+  // ── Cursos ────────────────────────────────────────────────────────────────
+  // f: fundamental · status: Obligatorio | En progreso | Nuevo | null · done: fecha de término (si ya lo completó)
+  const COURSES = [
+    { id: 1, f: 'todos', title: 'Los 4 Fundamentales de Sigma', emoji: '🧩', status: 'Obligatorio', type: 'En línea', dur: '5 min', due: 'Sin fecha límite', xp: 150, interactive: true,
+      desc: 'Conoce los 4 Fundamentales que guían cómo pensamos y trabajamos en Sigma, y cómo se ven en tu día a día: en planta, en oficina y en campo.',
+      mods: ['Actitudes y Comportamientos', 'Esencialismo y Alineación', 'Pasión por el Consumidor', 'Hacerme Cargo de mi Talento y Evolución'],
+      insigma: 'De la planta a la mesa, los Fundamentales son la forma en que toda la gente de Sigma decide y actúa.' },
+    { id: 2, f: 'talento', title: 'Liderazgo: acompaña a tu equipo', emoji: '🏆', status: 'Obligatorio', type: 'En línea', dur: '30 min', due: 'Vence en 3 días', warn: true, xp: 150,
+      desc: 'Tu rol como líder es habilitar a tu equipo. Aprende a acompañar, comunicar con claridad y dar el ejemplo todos los días.',
+      mods: ['Liderazgo con el ejemplo', 'Comunicación clara', 'Dar y recibir feedback'],
+      insigma: 'Un buen líder de línea o de planta habilita a su equipo para cumplir turno tras turno con seguridad y calidad.' },
+    { id: 3, f: 'talento', title: 'Desarrollo: aprende algo nuevo cada semana', emoji: '🌱', status: 'En progreso', type: 'En línea', dur: '25 min', due: 'Sin fecha límite', xp: 100,
+      desc: 'Hacerte cargo de tu talento es una decisión semanal. Construye el hábito de aprender y comparte lo que sabes con tu equipo.',
+      mods: ['Mentalidad de crecimiento', 'Tu plan de desarrollo personal', 'Aprendizaje entre pares'],
+      insigma: 'Quien conoce un proceso de punta a punta puede enseñarlo: el aprendizaje entre pares fortalece a toda la planta.' },
+    { id: 4, f: 'esencialismo', title: 'Lo esencial primero: prioriza y enfoca', emoji: '🎯', status: 'En progreso', type: 'En línea', dur: '20 min', due: 'Sin fecha límite', xp: 100,
+      desc: 'Menos, pero mejor. Aprende a distinguir lo esencial de lo urgente y a enfocar tu energía donde más aporta.',
+      mods: ['Qué es lo esencial en tu rol', 'Decir que no a tiempo', 'Enfocar al equipo en lo que importa'],
+      insigma: 'En operaciones, enfocarte en lo crítico (calidad, seguridad y entrega) libera tiempo para mejorar.' },
+    { id: 5, f: 'actitudes', title: 'Ciberseguridad y protección de datos', emoji: '🔒', status: 'Obligatorio', type: 'En línea', dur: '45 min', due: '20 de enero', xp: 100,
+      desc: 'Cómo cuidar la información de Sigma, de nuestros clientes y de nuestros colaboradores en el trabajo de todos los días.',
+      mods: ['Qué es información sensible', 'Contraseñas y correos sospechosos', 'Cómo reportar un incidente'],
+      insigma: 'Los sistemas de planta y de logística también se protegen con buenos hábitos de cada persona.' },
+    { id: 6, f: 'actitudes', title: 'Sostenibilidad: agua y energía', emoji: '🌿', status: null, type: 'En línea', dur: '25 min', due: 'Opcional', xp: 100,
+      desc: 'Cuidamos lo que nos cuida. Conoce cómo el uso responsable de agua y energía suma a las metas de Sigma.',
+      mods: ['Dónde se consume más', 'Pequeñas acciones, gran impacto', 'Cómo medir y reportar'],
+      insigma: 'Cada litro de agua y cada kWh que ahorramos en planta cuenta para nuestras metas.' },
+
+    // Completados por Alejandra (coinciden con sus insignias)
+    { id: 7, f: 'actitudes', title: 'Código de Ética y Conducta', emoji: '🧭', status: null, type: 'En línea', dur: '20 min', due: '', xp: 150, done: '4 nov',
+      desc: 'Los principios con los que actuamos: integridad, respeto y responsabilidad en cada decisión.',
+      mods: ['Nuestro código', 'Dilemas de la vida real', 'Canales para hablar'],
+      insigma: 'Actuar con integridad es lo mismo en una planta, en una oficina o con un proveedor.' },
+    { id: 8, f: 'actitudes', title: 'Buen Trato: respeto y colaboración', emoji: '💙', status: null, type: 'En línea', dur: '25 min', due: '', xp: 150, done: '11 nov',
+      desc: 'Trato respetuoso y colaboración en cada interacción: con tu equipo, con otras áreas y con quienes nos visitan.',
+      mods: ['Qué es el Buen Trato', 'Comunicación respetuosa', 'Cómo construir equipo'],
+      insigma: 'Un turno con buen trato es un turno más seguro y más productivo.' },
+    { id: 9, f: 'consumidor', title: 'Inocuidad alimentaria y Buenas Prácticas de Manufactura', emoji: '🛡️', status: null, type: 'En línea', dur: '40 min', due: '', xp: 200, done: '18 nov',
+      desc: 'Lo que producimos llega a la mesa de millones de familias. Aprende las prácticas que garantizan alimentos seguros.',
+      mods: ['Peligros y controles', 'Higiene personal y de áreas', 'Qué hacer ante una desviación'],
+      insigma: 'Cada lote que sale de la planta lleva el cuidado de quien lo hizo: así protegemos a quien lo disfruta.' },
+    { id: 10, f: 'consumidor', title: 'Cadena de frío: cuida cada grado', emoji: '❄️', status: null, type: 'En línea', dur: '20 min', due: '', xp: 100, done: '25 nov',
+      desc: 'Del enfriamiento en planta a la tienda, la temperatura correcta mantiene frescura, sabor y seguridad.',
+      mods: ['Por qué importa la temperatura', 'Almacenes y transporte', 'Monitoreo y acciones correctivas'],
+      insigma: 'Del CEDIS a la tienda, cada grado cuenta para que el producto llegue fresco al consumidor.' },
+    { id: 11, f: 'actitudes', title: 'Seguridad e higiene en planta', emoji: '🦺', status: null, type: 'En línea', dur: '30 min', due: '', xp: 100, done: '2 dic',
+      desc: 'Cuidarnos entre todos: equipo de protección, áreas de riesgo y hábitos que previenen accidentes.',
+      mods: ['Equipo de protección personal', 'Riesgos por área', 'Actos y condiciones inseguras'],
+      insigma: 'Cero accidentes empieza con una conducta segura, tuya y de tu equipo.' },
+
+    // Recomendados
+    { id: 12, f: 'consumidor', title: 'Conoce a tu consumidor: de la planta a la mesa', emoji: '🍽️', status: 'Nuevo', type: 'En línea', dur: '30 min', due: 'Opcional', xp: 150,
+      desc: 'Descubre quién disfruta lo que producimos, qué espera de cada producto y cómo tu trabajo llega a su mesa.',
+      mods: ['Quién es nuestro consumidor', 'Qué valora en un producto', 'Cómo mi rol impacta su experiencia'],
+      insigma: 'Quien empaca, transporta o controla la calidad también es parte de la experiencia del consumidor.' },
+    { id: 13, f: 'esencialismo', title: 'Alineación de metas: del equipo a Sigma', emoji: '🔗', status: 'Nuevo', type: 'En línea', dur: '25 min', due: 'Opcional', xp: 100,
+      desc: 'Conecta tus metas con las de tu equipo y las de Sigma para que todos tiremos hacia el mismo lado.',
+      mods: ['De la estrategia a mi meta', 'Cómo dar seguimiento', 'Alinear prioridades con tu líder'],
+      insigma: 'Cuando la meta de tu turno se conecta con la de la planta, las decisiones se vuelven más simples.' },
+    { id: 14, f: 'esencialismo', title: 'Mejora continua: resuelve desde la raíz', emoji: '♻️', status: null, type: 'En línea', dur: '30 min', due: 'Opcional', xp: 100,
+      desc: 'Herramientas sencillas para encontrar la causa raíz y mejorar procesos sin complicarlos.',
+      mods: ['Ver el problema real', 'Los 5 porqués', 'Probar, medir y estandarizar'],
+      insigma: 'Una mejora pequeña en una línea de producción se multiplica en cada turno.' },
+    { id: 15, f: 'talento', title: 'Rutas de carrera: de la planta al corporativo', emoji: '📈', status: 'Nuevo', type: 'En línea', dur: '30 min', due: 'Opcional', xp: 100,
+      desc: 'Descubre rutas de crecimiento en Sigma y arma tu plan para evolucionar, tomando tú el volante.',
+      mods: ['Rutas de crecimiento', 'Habilidades clave', 'Tu siguiente paso'],
+      insigma: 'En Sigma hay carreras que van de la planta al corporativo: tú decides el siguiente paso.' },
+
+    // Más cursos de Talento y Evolución (la categoría con más oferta en una universidad corporativa)
+    { id: 16, f: 'talento', title: 'Mi Plan de Desarrollo Individual', emoji: '🗺️', status: null, type: 'En línea', dur: '30 min', due: '', xp: 100, done: '28 oct',
+      desc: 'Define a dónde quieres llegar, qué habilidades necesitas y qué pasos darás en los próximos meses.',
+      mods: ['Tus fortalezas', 'Metas a 6 y 12 meses', 'Cómo acordarlo con tu líder'],
+      insigma: 'Cada persona de Sigma es dueña de su evolución: tu plan es el primer paso.' },
+    { id: 17, f: 'talento', title: 'Comunicación efectiva con tu equipo', emoji: '💬', status: null, type: 'En línea', dur: '20 min', due: '15 de febrero', xp: 100,
+      desc: 'Mensajes claros, escucha activa y conversaciones que ayudan a que el equipo crezca junto.',
+      mods: ['Escucha activa', 'Mensajes claros y breves', 'Conversaciones difíciles'],
+      insigma: 'Un buen relevo de turno empieza con una comunicación clara entre quien entrega y quien recibe.' },
+    { id: 18, f: 'talento', title: 'Habilidades digitales: Excel en tu día a día', emoji: '📊', status: 'Nuevo', type: 'En línea', dur: '35 min', due: 'Opcional', xp: 100,
+      desc: 'Aprende fórmulas y tablas dinámicas que te ahorran tiempo en reportes, inventarios y seguimiento de metas.',
+      mods: ['Fórmulas esenciales', 'Tablas dinámicas', 'Gráficas para tus reportes'],
+      insigma: 'Reportes de producción, inventarios y calidad: dominar la herramienta te devuelve horas cada semana.' }
   ];
+  const byId = id => COURSES.find(c => c.id === id);
+  const fOf = c => FUND[c.f] || ALL;
 
-  const PEOPLE = [
-    { name: "Alejandra González", role: "Auxiliar de Farmacia · Monterrey", color: "0A4EA3", photo: "https://angelperez-se.github.io/my-widgets-demo/Alejandra_Gonzalez.png" },
-    { name: "Mariana Ríos", role: "Gerente de Sucursal · CDMX", color: "E4202D", photo: null },
-    { name: "Jorge Ramírez", role: "Farmacéutico · Guadalajara", color: "0E8A6D", photo: null },
-    { name: "Laura Fernández", role: "Coordinadora de RR.HH.", color: "8B5CF6", photo: null },
-    { name: "Diego Morales", role: "Gerente de Zona · Norte", color: "F59E0B", photo: null },
-    { name: "Ana Torres", role: "Líder de Capacitación", color: "0891B2", photo: null },
-    { name: "María López", role: "Gerente de Sucursal · Puebla", color: "082F6B", photo: null }
-  ];
+  // ── Estado ────────────────────────────────────────────────────────────────
+  let tab = ['mis', 'completados', 'recomendados'].includes(Q.get('tab')) ? Q.get('tab') : 'mis';
+  let filter = FUND[Q.get('filtro')] ? Q.get('filtro') : null;
+  const REC_IDS = [6, 12, 13, 14, 15, 18];
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const $ = id => document.getElementById(id);
+  const vars = f => '--ac:' + f.ac + ';--tint:' + f.tint + ';--col:' + f.col + ';--dk:' + f.dk;
 
-  const VALUE_LABELS = Object.fromEntries(VALUES.map(v => [v.key, v.label]));
-  const VALUE_ICONS = Object.fromEntries(VALUES.map(v => [v.key, v.icon]));
-
-  // Foto por convención: fda-persona-<nombre-apellido>.png (ej. fda-persona-mariana-rios.png).
-  // Si no existe, el listener de abajo cambia a un avatar con iniciales.
-  const slug = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, '-');
-
-  function uiAvatarUrl(person, size) {
-    const encoded = encodeURIComponent(person.name);
-    return `https://ui-avatars.com/api/?name=${encoded}&background=${person.color}&color=fff&bold=true&size=${size || 128}&rounded=true`;
+  function progressOf(k) {
+    const list = COURSES.filter(c => c.f === k), done = list.filter(c => c.done).length;
+    return { total: list.length, done: done, pct: list.length ? Math.round(done / list.length * 100) : 0 };
+  }
+  function listFor(t) {
+    let list;
+    if (t === 'mis') list = COURSES.filter(c => !c.done && !REC_IDS.includes(c.id));
+    else if (t === 'completados') list = COURSES.filter(c => c.done);
+    else list = COURSES.filter(c => REC_IDS.includes(c.id));
+    return list.filter(c => !filter || c.f === filter || c.f === 'todos');
   }
 
-  function avatarUrl(person, size) {
-    return person.photo || ('https://angelperez-se.github.io/my-widgets-demo/fda-persona-' + slug(person.name) + '.png');
+  // ── Render ────────────────────────────────────────────────────────────────
+  function renderFund() {
+    const sel = filter ? FUND[filter] : null;
+    let html = '<div class="fh"><div><b>Nuestra cultura se basa en cuatro fundamentales</b><span>Toca uno para ver su definición y sus cursos</span></div>' +
+      '<button class="infog" type="button" data-infog="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5zm2 12.5V19h14v-3.2l-3.5-4-4 4.6-2.5-3L5 17.500zM8.500 6.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></svg>Infografía</button></div>' +
+      '<div class="caps' + (filter ? ' has-sel' : '') + '">' +
+      FKEYS.map(k => { const f = FUND[k], p = progressOf(k);
+        return '<button class="cap' + (filter === k ? ' on' : '') + '" type="button" data-f="' + k + '" style="' + vars(f) + '" aria-pressed="' + (filter === k) + '">' +
+          ico(k, 40) + '<span class="cn">' + esc(f.short) + '</span>' +
+          '<span class="cp">' + p.done + ' de ' + p.total + '<span class="cb"><i style="width:' + Math.max(p.pct, p.done ? 8 : 0) + '%"></i></span></span></button>'; }).join('') +
+      '</div>';
+    if (sel) {
+      const p = progressOf(filter);
+      html += '<div class="finfo" style="' + vars(sel) + '">' + ico(filter, 38) + '<div><b>' + esc(sel.name) + '</b><p>' + esc(sel.def) + '</p><small>' + p.done + ' de ' + p.total + ' cursos completados</small></div></div>';
+    }
+    return html;
   }
 
-  document.addEventListener('error', function (e) {
-    const t = e.target;
-    if (!t || t.tagName !== 'IMG') return;
-    const m = /fda-persona-([^./]+)\.png/.exec(t.src);
-    const p = m && PEOPLE.find(x => slug(x.name) === m[1]);
-    if (p) t.src = uiAvatarUrl(p, 96);
-  }, true);
-
-  function feedAvatarUrl(name, size) {
-    const match = PEOPLE.find(p => p.name === name);
-    if (match) return avatarUrl(match, size);
-    const encoded = encodeURIComponent(name);
-    return `https://ui-avatars.com/api/?name=${encoded}&background=9CA3AF&color=fff&bold=true&size=${size || 128}&rounded=true`;
+  function badgeOf(c) {
+    if (c.done) return '<span class="sb done">Completado ✓</span>';
+    if (!c.status) return '';
+    const cls = c.status === 'Obligatorio' ? 'req' : (c.status === 'En progreso' ? 'prog' : (c.status === 'Nuevo' ? 'new' : ''));
+    return '<span class="sb ' + cls + '">' + esc(c.status) + '</span>';
   }
 
-  const POINTS_TO_GIVE = 5;
-  const POINTS_EARNED = POINTS_TO_GIVE * 2;
-
-  let balance = 250;
-  let selectedPerson = null;
-  let selectedValue = null;
-
-  const searchInput = document.getElementById('searchInput');
-  const dropdown = document.getElementById('dropdown');
-  const selectedChip = document.getElementById('selectedChip');
-  const selectedAvatar = document.getElementById('selectedAvatar');
-  const selectedName = document.getElementById('selectedName');
-  const selectedRole = document.getElementById('selectedRole');
-  const removeSelected = document.getElementById('removeSelected');
-  const valuesGrid = document.getElementById('valuesGrid');
-  const messageInput = document.getElementById('messageInput');
-  const submitBtn = document.getElementById('submitBtn');
-  const formView = document.getElementById('formView');
-  const successView = document.getElementById('successView');
-  const successSub = document.getElementById('successSub');
-  const newBalanceText = document.getElementById('newBalanceText');
-  const againBtn = document.getElementById('againBtn');
-  const pointsBadge = document.getElementById('pointsBadge');
-  const feedList = document.getElementById('feedList');
-
-  // Botones de valores (generados desde VALUES)
-  valuesGrid.innerHTML = VALUES.map(v =>
-    `<button class="value-btn" data-value="${v.key}"><span class="value-icon">${v.icon}</span> ${v.label}</button>`
-  ).join('');
-  const valueBtns = document.querySelectorAll('.value-btn');
-
-  const INITIAL_FEED = [
-    { name: "María López", target: "Jorge Ramírez", value: "servicio", points: 5, time: "hace 2 h", message: "Gracias por atender con calma a un cliente que llegó con urgencia" },
-    { name: "Diego Morales", target: "Ana Torres", value: "equipo", points: 5, time: "hace 5 h", message: "Gracias por cubrir mi turno y apoyar al equipo cuando más se necesitaba" },
-    { name: "Mariana Ríos", target: "Alejandra González", value: "crecimiento", points: 5, time: "ayer", message: "Gracias por aprender tan rápido el protocolo de servicio en tu primera semana" },
-    { name: "Ana Torres", target: "Laura Fernández", value: "cuidado", points: 5, time: "hace 2 días", message: "Gracias por el cuidado con el que recibes a cada persona nueva en la sucursal" },
-    // Los 2 siguientes solo se ven en desktop (en teléfono se muestran los 4 más recientes)
-    { name: "Jorge Ramírez", target: "Mariana Ríos", value: "equipo", points: 5, time: "hace 3 días", message: "Gracias por acompañar a todo el equipo durante la jornada de salud" },
-    { name: "Laura Fernández", target: "Diego Morales", value: "servicio", points: 5, time: "hace 4 días", message: "Gracias por resolver a tiempo el pedido urgente de una sucursal" }
-  ];
-
-  function renderFeedItem(item, isNew) {
-    const el = document.createElement('div');
-    el.className = 'feed-item' + (isNew ? ' new' : '');
-    const icon = VALUE_ICONS[item.value] || '';
-    el.innerHTML = `
-      <img src="${feedAvatarUrl(item.name, 64)}" alt="">
-      <div class="feed-text-wrap">
-        <div class="feed-names"><b>${item.name}</b> → <b>${item.target}</b> <span class="feed-time-inline">· ${item.time}</span></div>
-        <div class="feed-message">${icon} "${item.message}"</div>
-      </div>
-    `;
-    return el;
-  }
-
-  function renderFeed() {
-    feedList.innerHTML = '';
-    INITIAL_FEED.forEach(item => feedList.appendChild(renderFeedItem(item, false)));
-  }
-  renderFeed();
-
-  function updateBadge() {
-    pointsBadge.textContent = `${balance} pts disponibles`;
-  }
-
-  function renderDropdown(query) {
-    const q = query.trim().toLowerCase();
-    if (!q) { dropdown.classList.remove('open'); dropdown.innerHTML = ''; return; }
-    const matches = PEOPLE.filter(p => p.name.toLowerCase().includes(q));
-    dropdown.innerHTML = '';
-    if (matches.length === 0) {
-      dropdown.innerHTML = '<div class="dropdown-empty">No se encontró a nadie con ese nombre</div>';
+  function renderContent() {
+    const titles = { mis: 'Mis cursos', completados: 'Completados', recomendados: 'Cursos recomendados' };
+    const list = listFor(tab), ff = filter ? FUND[filter] : null;
+    let html = renderFund();
+    html += '<div class="sec"><div class="sec-t">' + titles[tab] + '</div>' +
+      (ff ? '<button class="clear" type="button" data-clear="1" style="' + vars(ff) + '">' + esc(ff.short) + ' ✕</button>' : '') + '</div>';
+    if (!list.length) {
+      html += '<div class="empty"><span>📚</span>' + (tab === 'completados' ? 'Aún no has completado cursos en esta categoría.' : 'No hay cursos en esta categoría por ahora.') + '</div>';
     } else {
-      matches.slice(0, 4).forEach(p => {
-        const item = document.createElement('div');
-        item.className = 'dropdown-item';
-        item.innerHTML = `
-          <img src="${avatarUrl(p, 64)}" alt="">
-          <div>
-            <div class="name">${p.name}</div>
-            <div class="role">${p.role}</div>
-          </div>
-        `;
-        item.addEventListener('click', () => selectPerson(p));
-        dropdown.appendChild(item);
-      });
+      html += '<div class="grid">' + list.map(c => { const f = fOf(c);
+        return '<div class="card" data-id="' + c.id + '" role="button" tabindex="0" style="' + vars(f) + '">' +
+          '<div class="tile" style="background:' + f.tint + '">' + c.emoji + badgeOf(c) + '<span class="cbadge" title="' + esc(f.name) + '">' + ico(c.f, 30) + '</span></div>' +
+          '<div class="c-title">' + esc(c.title) + '</div>' +
+          '<div class="c-meta">🎧 ' + esc(c.type) + ' • ' + esc(c.dur) + '</div>' +
+          '<div class="c-due' + (c.warn ? ' warn' : '') + '">' + (c.done ? 'Completado el ' + esc(c.done) : esc(c.due)) + '</div>' +
+          '<span class="ftag">' + esc(f === ALL ? 'Fundamentales' : f.short) + '</span></div>'; }).join('') + '</div>';
     }
-    dropdown.classList.add('open');
+    $('content').innerHTML = html;
+    reportHeight();
   }
 
-  function selectPerson(p) {
-    selectedPerson = p;
-    selectedAvatar.src = avatarUrl(p, 96);
-    selectedName.textContent = p.name;
-    selectedRole.textContent = p.role;
-    selectedChip.classList.add('open');
-    searchInput.value = '';
-    dropdown.classList.remove('open');
-    dropdown.innerHTML = '';
+  // ── Detalle ───────────────────────────────────────────────────────────────
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#14274A" d="M7 4.5v15l13-7.5z"/></svg>';
+
+  function metaHtml(c) {
+    return '<div class="detail-meta"><span>🎧 ' + esc(c.type) + '</span><span>⏱ ' + esc(c.dur) + '</span>' +
+      (c.done ? '<span>✅ Completado el ' + esc(c.done) + '</span>' : (c.due ? '<span>📅 ' + esc(c.due) + '</span>' : '')) + '<span>⚡ +' + c.xp + ' XP</span></div>';
+  }
+  function fchipHtml(c) { const f = fOf(c); return '<div class="fchip" style="' + vars(f) + '">' + ico(c.f, 22) + esc(f.name) + '</div>' + (FUND[c.f] ? '<p class="fdef">' + esc(f.def) + '</p>' : ''); }
+
+  function standardBody(c) {
+    const f = fOf(c);
+    return '<div class="hero" style="background:' + f.tint + '">' + c.emoji + '<span class="cbadge">' + ico(c.f, 40) + '</span></div>' +
+      '<h2 class="detail-title">' + esc(c.title) + '</h2>' + fchipHtml(c) + metaHtml(c) +
+      (c.done ? '<div class="donebox">✓ Completado el ' + esc(c.done) + ' · +' + c.xp + ' XP en tu perfil</div>' : '') +
+      '<div class="d-h">Acerca del curso</div><p class="d-p">' + esc(c.desc) + '</p>' +
+      '<ul class="d-ul">' + c.mods.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>' +
+      '<div class="insigma"><b>📍 Así se vive en Sigma</b><span>' + esc(c.insigma) + '</span></div>';
   }
 
-  removeSelected.addEventListener('click', () => {
-    selectedPerson = null;
-    selectedChip.classList.remove('open');
-  });
-
-  searchInput.addEventListener('input', (e) => renderDropdown(e.target.value));
-  searchInput.addEventListener('focus', (e) => { if (e.target.value) renderDropdown(e.target.value); });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-wrap')) {
-      dropdown.classList.remove('open');
-    }
-  });
-
-  valueBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      valueBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedValue = btn.dataset.value;
-    });
-  });
-
-  function flashMissing(el) {
-    el.style.borderColor = '#E4202D';
-    setTimeout(() => { el.style.borderColor = ''; }, 900);
+  function interactiveBody(c) {
+    const vid = Q.get('video');
+    const media = vid
+      ? '<div class="poster"><video controls preload="metadata" playsinline><source src="' + esc(vid) + '" type="video/mp4"></video></div>'
+      : '<div class="poster"><span class="p-ring"></span>' +
+        '<span class="p-ic" style="top:14px;left:16px">' + ico('actitudes', 34) + '</span><span class="p-ic" style="top:14px;right:16px">' + ico('esencialismo', 34) + '</span><span class="p-ic" style="bottom:34px;left:16px">' + ico('consumidor', 34) + '</span><span class="p-ic" style="bottom:34px;right:16px">' + ico('talento', 34) + '</span>' +
+        '<span class="p-cap">Video · Los 4 Fundamentales de Sigma</span>' +
+        '<img class="p-img" src="' + INFOG + '" alt="" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()">' +
+        '<span class="p-play">' + PLAY + '</span></div>';
+    return media + '<h2 class="detail-title">' + esc(c.title) + '</h2>' + fchipHtml(c) + metaHtml(c) +
+      '<div class="d-h">Progreso del curso</div><div class="pbar"><i id="pfill"></i></div><div class="ptxt" id="ptxt">0% completado</div>' +
+      '<button class="cta-btn" id="start" type="button" style="margin-bottom:18px">Comenzar formación</button>' +
+      '<div class="complete" id="complete"><div class="ck">✓</div><b>¡Capacitación completada!</b><p>Ya conoces los 4 Fundamentales de Sigma. Tu avance quedó registrado.</p>' +
+      '<div class="xp">🎉 Ganaste ' + c.xp + ' XP</div><div><button class="go" type="button" data-go="badges">Ver mis insignias →</button></div></div>' +
+      '<div class="d-h">Lo que vas a ver</div><ul class="d-ul">' +
+      FKEYS.map(k => { const f = FUND[k]; return '<li style="list-style:none;margin-left:-20px;display:flex;align-items:center;gap:9px"><span style="display:inline-flex">' + ico(k, 24) + '</span><b style="color:' + f.ac + '">' + esc(f.name) + '</b></li>'; }).join('') + '</ul>' +
+      '<div class="insigma"><b>📍 Así se vive en Sigma</b><span>' + esc(c.insigma) + '</span></div>';
   }
 
-  submitBtn.addEventListener('click', () => {
-    let valid = true;
-    if (!selectedPerson) {
-      flashMissing(searchInput);
-      valid = false;
+  function openDetails(id) {
+    const c = byId(id); if (!c) return;
+    const cta = $('cta'), body = $('sbody');
+    if (c.interactive && !c.done) { body.innerHTML = interactiveBody(c); cta.style.display = 'none'; }
+    else {
+      body.innerHTML = standardBody(c); cta.style.display = 'block';
+      cta.innerHTML = '<button class="cta-btn" type="button" data-close="1">' + (c.done ? 'Repasar curso' : (c.status === 'En progreso' ? 'Continuar capacitación' : 'Iniciar capacitación')) + '</button>';
     }
-    if (!selectedValue) {
-      valueBtns.forEach(b => flashMissing(b));
-      valid = false;
-    }
-    if (!messageInput.value.trim()) {
-      flashMissing(messageInput);
-      valid = false;
-    }
-    if (!valid) {
-      submitBtn.classList.remove('shake');
-      void submitBtn.offsetWidth;
-      submitBtn.classList.add('shake');
-      return;
-    }
-
-    balance += POINTS_EARNED;
-    updateBadge();
-
-    const firstName = selectedPerson.name.split(' ')[0];
-    successSub.innerHTML = `<strong>${selectedPerson.name}</strong> recibió <strong>${POINTS_TO_GIVE} puntos</strong> tuyos por <strong>${VALUE_LABELS[selectedValue]}</strong>, y tú ganaste <strong>${POINTS_EARNED} puntos</strong> por reconocer a ${firstName} 🎉`;
-    newBalanceText.textContent = `${balance} puntos`;
-
-    INITIAL_FEED.unshift({ name: "Tú", target: selectedPerson.name, value: selectedValue, points: POINTS_TO_GIVE, time: "ahora", message: messageInput.value.trim() });
-    const newItem = renderFeedItem(INITIAL_FEED[0], true);
-    feedList.insertBefore(newItem, feedList.firstChild);
-    if (feedList.children.length > 6) {
-      feedList.removeChild(feedList.lastChild);
-    }
-
-    formView.classList.add('hidden');
-    successView.classList.add('open');
-  });
-
-  againBtn.addEventListener('click', () => {
-    selectedPerson = null;
-    selectedValue = null;
-    selectedChip.classList.remove('open');
-    valueBtns.forEach(b => b.classList.remove('active'));
-    messageInput.value = '';
-    searchInput.value = '';
-    successView.classList.remove('open');
-    formView.classList.remove('hidden');
-  });
-
-  // Report height to Staffbase parent iframe
-  function reportHeight() {
-    const height = document.body.scrollHeight;
-    window.parent.postMessage({ type: 'resize', height: height }, '*');
+    body.scrollTop = 0;
+    $('app').classList.add('modal-active');
   }
+  function closeModal() { $('app').classList.remove('modal-active'); }
+
+  // ── Confeti (suave) ───────────────────────────────────────────────────────
+  const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CC = ['#EBB252', '#2F5483', '#5B80AD', '#F2D49A', '#FFFFFF', '#C23B55'];
+  function burst(el0) {
+    if (REDUCED || !el0) return;
+    const r = el0.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 28; i++) {
+      const el = document.createElement('span'), w = 5 + Math.random() * 5, h = 7 + Math.random() * 7;
+      el.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + cx + 'px;top:' + cy + 'px;width:' + w + 'px;height:' + h + 'px;background:' + CC[i % CC.length] + ';border-radius:' + (Math.random() < .4 ? '50%' : '2px');
+      document.body.appendChild(el);
+      const a = Math.random() * Math.PI * 2, d = 45 + Math.random() * 90;
+      const an = el.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 36) + 'px) rotate(' + Math.random() * 540 + 'deg)', opacity: 0 }],
+        { duration: 800 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+      an.onfinish = () => el.remove();
+    }
+  }
+
+  function startInteractive() {
+    const btn = $('start'); if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct += 20; $('pfill').style.width = pct + '%'; $('ptxt').textContent = pct + '% completado';
+      if (pct >= 100) {
+        clearInterval(iv);
+        setTimeout(() => {
+          const c = byId(1); c.done = 'Hoy';
+          btn.style.display = 'none'; $('complete').style.display = 'block';
+          burst($('complete').querySelector('.ck'));
+          renderContent();
+        }, 350);
+      }
+    }, 450);
+  }
+
+  // Ir a Insignias dentro de la app: se le pide al script global del header (fda-header-icons.js);
+  // si no responde en 0.7 s se usa el enlace /openlink (abre la app).
+  function goTo(path) {
+    const fallback = 'https://sigma.staffbase.rocks/openlink' + path;
+    let acked = false;
+    const onAck = ev => { if (ev.data && ev.data.type === 'sb-goto-ack') acked = true; };
+    window.addEventListener('message', onAck);
+    const msg = { type: 'sb-goto', path: path };
+    try { window.parent.postMessage(msg, '*'); if (window.top !== window.parent) window.top.postMessage(msg, '*'); } catch (x) {}
+    setTimeout(() => { window.removeEventListener('message', onAck); if (!acked) window.open(fallback, '_top'); }, 700);
+  }
+
+  // ── Eventos ───────────────────────────────────────────────────────────────
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    tab = b.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+    renderContent(); $('content').scrollTop = 0;
+  });
+  function openInfog() { $('lbimg').src = INFOG; $('lbbody').classList.remove('zoom'); $('app').classList.add('lb-active'); }
+  function closeInfog() { $('app').classList.remove('lb-active'); }
+  $('lbx').addEventListener('click', closeInfog);
+  $('lbimg').addEventListener('click', () => $('lbbody').classList.toggle('zoom'));
+  $('lb').addEventListener('click', e => { if (e.target === $('lb') || e.target === $('lbbody')) closeInfog(); });
+  $('content').addEventListener('click', e => {
+    if (e.target.closest('[data-infog]')) { openInfog(); return; }
+    const f = e.target.closest('[data-f]');
+    if (f) { filter = filter === f.dataset.f ? null : f.dataset.f; renderContent(); return; }
+    if (e.target.closest('[data-clear]')) { filter = null; renderContent(); return; }
+    const c = e.target.closest('[data-id]'); if (c) openDetails(parseInt(c.dataset.id, 10));
+  });
+  $('ov').addEventListener('click', closeModal);
+  $('close').addEventListener('click', closeModal);
+  $('cta').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+  $('sbody').addEventListener('click', e => {
+    if (e.target.closest('#start')) { startInteractive(); return; }
+    if (e.target.closest('[data-go]')) { closeModal(); goTo(BADGES_PATH); }
+  });
+
+  function reportHeight() { window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*'); }
+  if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
+
+  // Estado inicial: ?tab= ?filtro= ?curso=
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+  renderContent();
+  if (byId(parseInt(Q.get('curso'), 10))) setTimeout(() => openDetails(parseInt(Q.get('curso'), 10)), 60);
   window.addEventListener('load', reportHeight);
-  if (window.ResizeObserver) {
-    new ResizeObserver(reportHeight).observe(document.body);
-  }
-})();
 </script>
-
 </body>
 </html>
