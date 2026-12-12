@@ -26,6 +26,14 @@
    - Re-applied every 500 ms because Staffbase re-renders the header
    - In-app navigation goes through window.NavigationMgr.goTo() (an href alone
      does not route inside the mobile app WebView), location.assign fallback
+
+   v4 additions:
+   - Per-tenant pages: FDA and Sigma load this same file but their page IDs
+     differ (the FDA IDs do not exist in Sigma). Picked by hostname.
+   - postMessage BRIDGE: widgets inside an iframe (e.g. the Sigma birthday
+     banner) cannot call NavigationMgr. They post
+         { type: "sb-goto", path: "/content/page/<id>" }
+     to the page and this script routes in-app (and answers "sb-goto-ack").
    ============================================================================ */
 (function () {
   "use strict";
@@ -76,11 +84,16 @@
       'style="width:' + size + 'px;height:' + size + 'px"><path d="' + path + '"></path></svg>';
   }
 
+  // Per-tenant pages: FDA and Sigma load this same file, but page IDs differ.
+  var IS_SIGMA   = location.hostname.indexOf("sigma") === 0;
+  var PAGE_BADGE = IS_SIGMA ? "/content/page/6b1c5d80a782923a1f3a8b79" : "/content/page/6b19aed845b26934a1015c25";
+  var PAGE_CAKE  = IS_SIGMA ? "/content/page/6b1c5d8053d2512b01086578" : "/content/page/6b19afdc45b26934a101acd0";
+
   // Left-to-right. Plain in-app paths (no /openlink, no query string).
   var ICONS = [
-    { mark: "fda-badge-button", label: "Badges",     path: "/content/page/6b19aed845b26934a1015c25", vb: "0 0 384 512", d: BADGE_PATH },
-    { mark: "fda-cake-button",  label: "Cumpleaños", path: "/content/page/6b19afdc45b26934a101acd0", vb: "0 0 448 512", d: CAKE_PATH  }
-  ];
+    { mark: "fda-badge-button", label: "Badges",     path: PAGE_BADGE, vb: "0 0 384 512", d: BADGE_PATH },
+    { mark: "fda-cake-button",  label: "Cumpleaños", path: PAGE_CAKE,  vb: "0 0 448 512", d: CAKE_PATH  }
+  ].filter(function (c) { return c.path; });
 
   // Route in-app via the platform router (works inside the mobile app WebView).
   function goToInApp(path) {
@@ -187,6 +200,21 @@
       }
     });
   }
+
+  // ---- postMessage bridge for widgets inside an iframe ---------------------
+  // A cross-origin iframe (e.g. the Sigma birthday banner) cannot call
+  // NavigationMgr. It posts { type: "sb-goto", path: "/content/page/<id>" } and
+  // we route in-app here. Only your own GitHub Pages origin and internal
+  // /content/... paths are accepted.
+  var BRIDGE_ORIGINS = ["https://angelperez-se.github.io"];
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!d || d.type !== "sb-goto" || typeof d.path !== "string") return;
+    if (BRIDGE_ORIGINS.indexOf(ev.origin) === -1) return;          // only your widgets
+    if (!/^\/content\/[A-Za-z0-9\/_-]+$/.test(d.path)) return;      // only internal routes
+    try { if (ev.source) ev.source.postMessage({ type: "sb-goto-ack" }, ev.origin); } catch (e) {}
+    goToInApp(d.path);
+  });
 
   function ensureIcons() { ensureClassic(); ensureModern(); ensureMobile(); }
 
