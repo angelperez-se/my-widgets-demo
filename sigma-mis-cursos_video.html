@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="widget-name" content="Sigma University - Integración de aprendizaje">
-<meta name="widget-description" content="Widget móvil de aprendizaje de Sigma University (sin logo) organizado por los 4 Fundamentales de Sigma con sus colores y definiciones oficiales: Actitudes y Comportamientos (naranja), Esencialismo y Alineación (morado), Pasión por el Consumidor (rojo) y Hacerme Cargo de mi Talento y Evolución (verde). Pestañas Mis cursos / Completados / Recomendados, tarjetas de avance por Fundamental que filtran los cursos, detalle de curso con 'Así se vive en Sigma' (planta, cadena de frío, inocuidad), curso interactivo con video, progreso y XP, y enlace a Insignias. Parámetros opcionales: ?video=URL_MP4, ?curso=1, ?tab=completados|recomendados, ?filtro=actitudes|consumidor|esencialismo|talento. Datos ficticios para demo.">
+<meta name="widget-description" content="Widget móvil de aprendizaje de Sigma University (sin logo) organizado por los 4 Fundamentales de Sigma con sus colores y definiciones oficiales: Actitudes y Comportamientos (naranja), Esencialismo y Alineación (morado), Pasión por el Consumidor (rojo) y Hacerme Cargo de mi Talento y Evolución (verde). Pestañas Mis cursos / Completados / Recomendados, el infográfico oficial (fundamentales.png) como filtro táctil por Fundamental, con avance por Fundamental, detalle de curso con 'Así se vive en Sigma' (planta, cadena de frío, inocuidad), curso interactivo con video, progreso y XP, y enlace a Insignias. Parámetros opcionales: ?video=URL_MP4, ?curso=1, ?tab=completados|recomendados, ?filtro=actitudes|consumidor|esencialismo|talento. Datos ficticios para demo.">
 <title>Sigma University</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,26 +59,33 @@
   .content { flex: 1; overflow-y: auto; padding: 14px 16px 22px; scrollbar-width: none; background: #fff; }
   .content::-webkit-scrollbar { display: none; }
 
-  .fh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-  .infog { display: none; flex-shrink: 0; align-items: center; gap: 5px; margin-top: 1px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--brand); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .infog svg { width: 14px; height: 14px; }
-  body.has-infog .infog { display: inline-flex; }
+  .fh { margin-bottom: 10px; }
   .fh b { display: block; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.25; color: var(--deep); }
   .fh span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
-  /* 4 cápsulas con los colores del infográfico de Fundamentales */
   .ico { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; border: 2px solid #fff; }
   .ico img { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); border-radius: 50%; object-fit: cover; }
   .ico svg { width: 58%; height: 58%; display: block; }
-  .caps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px; }
-  .cap { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 136px; padding: 12px 4px 10px; border: 0; border-radius: 44px; color: #fff; cursor: pointer;
-         background: var(--col); box-shadow: 0 4px 10px rgba(20,39,74,.14); transition: opacity .2s, transform .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
-  .cap .cn { margin-top: 8px; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 11px; font-weight: 800; line-height: 1.15; text-shadow: 0 1px 2px rgba(0,0,0,.18); word-break: break-word; }
-  .cap .cp { margin-top: auto; width: 100%; padding: 0 8px; font-size: 10px; font-weight: 700; }
-  .cap .cb { margin-top: 4px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.35); overflow: hidden; }
-  .cap .cb i { display: block; height: 100%; border-radius: 4px; background: #fff; }
-  .caps.has-sel .cap { opacity: .45; }
-  .caps.has-sel .cap.on { opacity: 1; transform: translateY(-2px); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--col), 0 8px 16px rgba(20,39,74,.2); }
-  .finfo { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 12px 14px; border-radius: 14px; border-left: 5px solid var(--col); background: var(--tint); }
+
+  /* Infográfico oficial (fundamentales.png) como selector: 4 zonas táctiles, una por Fundamental */
+  .fimg { position: relative; min-height: 120px; border-radius: 16px; overflow: hidden; background: #ECECE7; }
+  .fimg > img { display: block; width: 100%; height: auto; }
+  .fhots { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .fhot { position: relative; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, box-shadow .2s; }
+  .fimg.has-sel .fhot:not(.on) { background: rgba(255,255,255,.66); }
+  .fhot.on { border-radius: 16px; box-shadow: inset 0 0 0 3px var(--col); }
+  .fzoom { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.88); color: var(--deep); box-shadow: 0 1px 4px rgba(20,39,74,.25); cursor: pointer; }
+  .fzoom svg { width: 15px; height: 15px; }
+  .fprog { display: grid; grid-template-columns: repeat(4, 1fr); margin: 7px 0 14px; }
+  .fprog > div { padding: 0 8px; text-align: center; font-size: 10px; font-weight: 700; color: var(--ac); }
+  .fprog .pb { height: 4px; margin-bottom: 3px; border-radius: 4px; background: var(--tint); overflow: hidden; }
+  .fprog .pb i { display: block; height: 100%; border-radius: 4px; background: var(--col); }
+  /* Respaldo si la imagen no carga: 4 filas con el nombre completo */
+  .frows { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+  .frow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px 7px 7px; border: 0; border-radius: 40px; background: var(--col); color: #fff; text-align: left; cursor: pointer; box-shadow: 0 3px 8px rgba(20,39,74,.12); transition: opacity .2s; }
+  .frow .fn { flex: 1; min-width: 0; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 13.5px; font-weight: 800; line-height: 1.2; }
+  .frow .fc { flex-shrink: 0; font-size: 11px; font-weight: 700; opacity: .92; }
+  .frows.has-sel .frow:not(.on) { background: var(--tint); color: var(--ac); box-shadow: none; }
+  .finfo { display: flex; gap: 12px; align-items: flex-start; margin-top: -4px; margin-bottom: 16px; padding: 12px 14px; border-radius: 14px; border-left: 5px solid var(--col); background: var(--tint); }
   .finfo b { display: block; font-family: 'Source Sans 3', 'Roboto', sans-serif; font-size: 14px; font-weight: 800; color: var(--ac); }
   .finfo p { margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
   .finfo small { display: block; margin-top: 5px; font-size: 11px; font-weight: 700; color: var(--ac); }
@@ -87,7 +94,7 @@
   .sec-t { font-size: 18px; font-weight: 800; color: var(--deep); }
   .clear { border: none; background: var(--tint, #EEF1F6); color: var(--ac, var(--brand)); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 14px; cursor: pointer; }
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; align-items: start; }
   .card { cursor: pointer; }
   .tile { position: relative; height: 100px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 38px; overflow: hidden; margin-bottom: 8px; }
   .tile::after { content: ""; position: absolute; right: -22px; bottom: -22px; width: 70px; height: 70px; border-radius: 50%; background: rgba(255,255,255,.45); }
@@ -103,8 +110,8 @@
   .c-meta { font-size: 11px; color: var(--muted); }
   .c-due { margin-top: 1px; font-size: 11px; color: var(--muted); }
   .c-due.warn { color: var(--red); font-weight: 600; }
-  .ftag { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 10px; font-weight: 700; color: var(--ac); }
-  .ftag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ac); }
+  .ftag { display: flex; align-items: flex-start; gap: 5px; margin-top: 5px; font-size: 10px; font-weight: 700; line-height: 1.25; color: var(--ac); }
+  .ftag::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; margin-top: 3px; border-radius: 50%; background: var(--ac); }
   .empty { padding: 26px 10px; text-align: center; font-size: 13px; color: var(--muted); }
   .empty span { display: block; margin-bottom: 6px; font-size: 28px; }
 
@@ -146,7 +153,7 @@
   .poster .p-cap { position: absolute; left: 14px; bottom: 10px; right: 14px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,.85); }
   /* Con el infográfico oficial (fundamentales.png) como portada del curso */
   .poster .p-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
-  .poster.has-img { height: auto; aspect-ratio: 1301 / 752; }
+  .poster.has-img { height: auto; aspect-ratio: 16 / 9; }
   .poster.has-img .p-play { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; box-shadow: 0 0 0 5px rgba(235,178,82,.3), 0 4px 12px rgba(20,39,74,.3); }
   .poster.has-img .p-play svg { width: 18px; height: 18px; }
   /* Visor del infográfico */
@@ -170,8 +177,11 @@
   .go { border: none; cursor: pointer; padding: 11px 22px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #fff; background: var(--brand); box-shadow: inset 0 -3px 0 var(--amber); font-family: 'Source Sans 3', 'Roboto', sans-serif; }
 
   @media (max-width: 380px) {
-    .cap .cn { font-size: 10px; }
     .bt { display: none; }
+  }
+  @media (max-width: 340px) {
+    .tabs { padding: 0 12px; }
+    .tab-btn { margin-right: 14px; font-size: 13px; }
   }
   @media (min-width: 760px) { .outer { max-width: 520px; } }
 </style>
@@ -202,7 +212,7 @@
       <button class="tab-btn" data-tab="recomendados" type="button">Recomendados</button>
     </nav>
 
-    <div class="content" id="content"></div>
+    <div class="content" id="content"><div id="fund"></div><div id="clist"></div></div>
 
     <div class="ov" id="ov"></div>
     <div class="sheet" id="sheet" role="dialog" aria-label="Detalle del curso">
@@ -229,17 +239,17 @@
 
   // ── Los 4 Fundamentales de Sigma (nombres, colores y definiciones del infográfico oficial) ──
   const FUND = {
-    actitudes:    { name: 'Actitudes y Comportamientos', short: 'Actitudes', col: '#EE8A12', dk: '#F2690A', tint: '#FDEBD3', ac: '#B86300',
+    actitudes:    { name: 'Actitudes y Comportamientos', col: '#EE8A12', dk: '#F2690A', tint: '#FDEBD3', ac: '#B86300',
                     def: 'Transformamos la manera en la que pensamos, actuamos e interactuamos para ser mejores individuos, equipo y una mejor Compañía.' },
-    esencialismo: { name: 'Esencialismo y Alineación', short: 'Esencialismo', col: '#3B3489', dk: '#241F5C', tint: '#E5E4F3', ac: '#352F82',
+    esencialismo: { name: 'Esencialismo y Alineación', col: '#3B3489', dk: '#241F5C', tint: '#E5E4F3', ac: '#352F82',
                     def: 'Nos enfocamos en lo importante y alineamos esfuerzos para lograr resultados.' },
-    consumidor:   { name: 'Pasión por el Consumidor', short: 'Consumidor', col: '#DC2433', dk: '#A80B1A', tint: '#FADFE2', ac: '#C01626',
+    consumidor:   { name: 'Pasión por el Consumidor', col: '#DC2433', dk: '#A80B1A', tint: '#FADFE2', ac: '#C01626',
                     def: 'Conocemos y superamos las expectativas de aquellos a los que servimos.' },
-    talento:      { name: 'Hacerme Cargo de mi Talento y Evolución', short: 'Talento', col: '#27AE60', dk: '#137A40', tint: '#DCF0E4', ac: '#16813F',
+    talento:      { name: 'Hacerme Cargo de mi Talento y Evolución', col: '#27AE60', dk: '#137A40', tint: '#DCF0E4', ac: '#16813F',
                     def: 'Somos responsables de nuestro desarrollo y de impulsar el crecimiento de los demás.' }
   };
   const FKEYS = Object.keys(FUND);
-  const ALL = { name: 'Los 4 Fundamentales', short: 'Fundamentales', col: '#14274A', dk: '#14274A', tint: '#E4EBF5', ac: '#14274A',
+  const ALL = { name: 'Los 4 Fundamentales', col: '#14274A', dk: '#14274A', tint: '#E4EBF5', ac: '#14274A',
                 def: 'Nuestra cultura se basa en cuatro fundamentales.' };
 
   // Íconos blancos dentro de un círculo oscuro con borde blanco (como en el infográfico)
@@ -249,9 +259,10 @@
     consumidor: () => '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21.2C6.4 17.4 2.5 13.9 2.5 9.4 2.5 6.6 4.7 4.5 7.3 4.5c1.9 0 3.6 1 4.7 2.6 1.1-1.6 2.8-2.6 4.7-2.6 2.6 0 4.8 2.1 4.8 4.9 0 4.5-3.9 8-9.5 11.8z"/></svg>',
     talento: () => '<svg viewBox="0 0 24 24"><path fill="#fff" d="M1.5 19 8.5 8l4 6 2.3-3.2L22.5 19z"/><path fill="#fff" opacity=".85" d="M14.2 8.4 17 5l5 7.2-3-.1z"/></svg>'
   };
-  // Infográfico oficial completo (fundamentales.png). Si no carga, el botón "Infografía" no aparece y todo sigue igual.
+  // Infográfico oficial (fundamentales.png): se muestra tal cual y sus 4 columnas funcionan como filtros.
+  // Si la imagen no carga, se usan 4 filas con el nombre completo de cada Fundamental.
   const INFOG = IMG_BASE + 'fundamentales.png';
-  (function () { const p = new Image(); p.onload = () => document.body.classList.add('has-infog'); p.src = INFOG; })();
+  let INFOG_OK = true;
   const ICO_FILE = { actitudes: 'actitudes', esencialismo: 'esencialismo', consumidor: 'pasion', talento: 'talento' };
   function ico(k, size) {
     if (!FUND[k]) {   // "todos": los 4 colores juntos
@@ -369,21 +380,36 @@
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
+  const ZOOM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7M10 21H3v-7M21 3l-7.500 7.500M3 21l7.500-7.500"/></svg>';
+  function infogFailed() { if (!INFOG_OK) return; INFOG_OK = false; buildFund(); renderFund(); }
+  function buildFund() {
+    const head = '<div class="fh"><b>Nuestra cultura se basa en cuatro fundamentales</b><span>Toca uno para ver su definición y sus cursos</span></div>';
+    if (INFOG_OK) {
+      $('fund').innerHTML = head +
+        '<div class="fimg" id="fimg"><img src="' + INFOG + '" alt="Los 4 Fundamentales de Sigma" onerror="infogFailed()">' +
+        '<div class="fhots">' + FKEYS.map(k => '<button class="fhot" type="button" data-f="' + k + '" style="' + vars(FUND[k]) + '" aria-label="' + esc(FUND[k].name) + '" aria-pressed="false"></button>').join('') + '</div>' +
+        '<button class="fzoom" type="button" data-infog="1" aria-label="Ampliar infografía">' + ZOOM_SVG + '</button></div>' +
+        '<div class="fprog" id="fprog"></div><div id="finfo"></div>';
+    } else {
+      $('fund').innerHTML = head + '<div class="frows" id="frows"></div><div id="finfo"></div>';
+    }
+  }
   function renderFund() {
     const sel = filter ? FUND[filter] : null;
-    let html = '<div class="fh"><div><b>Nuestra cultura se basa en cuatro fundamentales</b><span>Toca uno para ver su definición y sus cursos</span></div>' +
-      '<button class="infog" type="button" data-infog="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5zm2 12.5V19h14v-3.2l-3.5-4-4 4.6-2.5-3L5 17.500zM8.500 6.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></svg>Infografía</button></div>' +
-      '<div class="caps' + (filter ? ' has-sel' : '') + '">' +
-      FKEYS.map(k => { const f = FUND[k], p = progressOf(k);
-        return '<button class="cap' + (filter === k ? ' on' : '') + '" type="button" data-f="' + k + '" style="' + vars(f) + '" aria-pressed="' + (filter === k) + '">' +
-          ico(k, 40) + '<span class="cn">' + esc(f.short) + '</span>' +
-          '<span class="cp">' + p.done + ' de ' + p.total + '<span class="cb"><i style="width:' + Math.max(p.pct, p.done ? 8 : 0) + '%"></i></span></span></button>'; }).join('') +
-      '</div>';
-    if (sel) {
-      const p = progressOf(filter);
-      html += '<div class="finfo" style="' + vars(sel) + '">' + ico(filter, 38) + '<div><b>' + esc(sel.name) + '</b><p>' + esc(sel.def) + '</p><small>' + p.done + ' de ' + p.total + ' cursos completados</small></div></div>';
+    if (INFOG_OK) {
+      $('fimg').classList.toggle('has-sel', !!filter);
+      document.querySelectorAll('.fhot').forEach(b => { const on = b.dataset.f === filter; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $('fprog').innerHTML = FKEYS.map(k => { const f = FUND[k], p = progressOf(k);
+        return '<div style="' + vars(f) + '"><div class="pb"><i style="width:' + Math.max(p.pct, p.done ? 8 : 0) + '%"></i></div>' + p.done + ' de ' + p.total + '</div>'; }).join('');
+    } else {
+      $('frows').className = 'frows' + (filter ? ' has-sel' : '');
+      $('frows').innerHTML = FKEYS.map(k => { const f = FUND[k], p = progressOf(k);
+        return '<button class="frow' + (filter === k ? ' on' : '') + '" type="button" data-f="' + k + '" style="' + vars(f) + '" aria-pressed="' + (filter === k) + '">' +
+          ico(k, 36) + '<span class="fn">' + esc(f.name) + '</span><span class="fc">' + p.done + ' de ' + p.total + '</span></button>'; }).join('');
     }
-    return html;
+    $('finfo').innerHTML = sel
+      ? '<div class="finfo" style="' + vars(sel) + '">' + ico(filter, 38) + '<div><b>' + esc(sel.name) + '</b><p>' + esc(sel.def) + '</p><small>' + progressOf(filter).done + ' de ' + progressOf(filter).total + ' cursos completados</small></div></div>'
+      : '';
   }
 
   function badgeOf(c) {
@@ -396,9 +422,9 @@
   function renderContent() {
     const titles = { mis: 'Mis cursos', completados: 'Completados', recomendados: 'Cursos recomendados' };
     const list = listFor(tab), ff = filter ? FUND[filter] : null;
-    let html = renderFund();
-    html += '<div class="sec"><div class="sec-t">' + titles[tab] + '</div>' +
-      (ff ? '<button class="clear" type="button" data-clear="1" style="' + vars(ff) + '">' + esc(ff.short) + ' ✕</button>' : '') + '</div>';
+    renderFund();
+    let html = '<div class="sec"><div class="sec-t">' + titles[tab] + '</div>' +
+      (ff ? '<button class="clear" type="button" data-clear="1" style="' + vars(ff) + '">Quitar filtro ✕</button>' : '') + '</div>';
     if (!list.length) {
       html += '<div class="empty"><span>📚</span>' + (tab === 'completados' ? 'Aún no has completado cursos en esta categoría.' : 'No hay cursos en esta categoría por ahora.') + '</div>';
     } else {
@@ -408,9 +434,9 @@
           '<div class="c-title">' + esc(c.title) + '</div>' +
           '<div class="c-meta">🎧 ' + esc(c.type) + ' • ' + esc(c.dur) + '</div>' +
           '<div class="c-due' + (c.warn ? ' warn' : '') + '">' + (c.done ? 'Completado el ' + esc(c.done) : esc(c.due)) + '</div>' +
-          '<span class="ftag">' + esc(f === ALL ? 'Fundamentales' : f.short) + '</span></div>'; }).join('') + '</div>';
+          '<span class="ftag">' + esc(f.name) + '</span></div>'; }).join('') + '</div>';
     }
-    $('content').innerHTML = html;
+    $('clist').innerHTML = html;
     reportHeight();
   }
 
@@ -544,6 +570,7 @@
 
   // Estado inicial: ?tab= ?filtro= ?curso=
   document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+  buildFund();
   renderContent();
   if (byId(parseInt(Q.get('curso'), 10))) setTimeout(() => openDetails(parseInt(Q.get('curso'), 10)), 60);
   window.addEventListener('load', reportHeight);
