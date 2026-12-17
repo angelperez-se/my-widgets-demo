@@ -68,12 +68,12 @@
             height: 38px;
         }
 
-        /* El logo de Universidad Arca es a color (azul + rojo): va directo sobre blanco, sin caja */
+        /* Marca de texto genérica (sin logo) */
         .brand-logo-box { display: inline-flex; align-items: center; }
 
         .brand-logo { height: 34px; width: auto; max-width: 190px; object-fit: contain; display: block; }
 
-        .brand-fallback { display: none; align-items: center; gap: 8px; }
+        .brand-fallback { display: flex; align-items: center; gap: 8px; }
 
         .brand-ico {
             width: 34px;
@@ -480,9 +480,7 @@
         <header>
             <div class="brand">
                 <div class="brand-mark">
-                    <span class="brand-logo-box"><img class="brand-logo" src="https://angelperez-se.github.io/my-widgets-demo/universidad-arca.png" alt="Universidad Arca"
-                         onerror="this.parentNode.style.display='none'; this.parentNode.nextElementSibling.style.display='flex';"></span>
-                    <span class="brand-fallback"><span class="brand-ico">🎓</span><span class="brand-name">Universidad Arca</span></span>
+                    <span class="brand-fallback"><span class="brand-ico">🎓</span><span class="brand-name">Mi aprendizaje</span></span>
                 </div>
                 <span class="powered-by">Powered by Workday Learning</span>
             </div>
