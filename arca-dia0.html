@@ -88,12 +88,12 @@ section{padding-block:clamp(56px,8vw,104px)}
     radial-gradient(760px 440px at 6% 108%, rgba(255,199,44,.26), transparent 52%),
     linear-gradient(150deg,var(--blue) 0%, var(--navy) 55%, var(--ink) 100%);
 }
-/* cápsulas decorativas (guiño a la planta) */
+/* burbujas decorativas (guiño a la bebida) */
 .blob{position:absolute;border-radius:999px;opacity:.92;z-index:0;pointer-events:none}
 .hero .wrap{position:relative;z-index:1}
-.b1{width:132px;height:58px;top:15%;right:5%;transform:rotate(-24deg);background:linear-gradient(90deg,var(--gold) 50%,rgba(255,255,255,.92) 50%)}
-.b2{width:84px;height:36px;top:66%;right:12%;transform:rotate(38deg);background:linear-gradient(90deg,var(--sky) 50%,rgba(255,255,255,.9) 50%)}
-.b3{width:70px;height:30px;top:44%;right:3%;transform:rotate(-8deg);background:linear-gradient(90deg,var(--red) 50%,rgba(255,255,255,.9) 50%);opacity:.85}
+.b1{width:120px;height:120px;top:14%;right:6%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 28%),radial-gradient(circle at 50% 50%,rgba(255,199,44,.95),rgba(255,199,44,.55))}
+.b2{width:64px;height:64px;top:66%;right:14%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),rgba(255,255,255,.2))}
+.b3{width:44px;height:44px;top:44%;right:3%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,rgba(228,32,45,.9),rgba(228,32,45,.5));opacity:.85}
 @media(max-width:760px){.hero .b2,.hero .b3{display:none}.hero .b1{opacity:.4;top:16%}}
 /* banda blanca a todo lo ancho: el logo a color vive sobre blanco, como en su web y en la app */
 .topbar{position:relative;z-index:2;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.22);padding:12px 0}
@@ -302,18 +302,18 @@ section{padding-block:clamp(56px,8vw,104px)}
 <section id="proposito" class="purpose">
   <div class="wrap reveal">
     <span class="eyebrow">Nuestro propósito</span>
-    <h2>Cuidar la salud de <span class="hl">todos los mexicanos</span></h2>
-    <p class="sub">Desde 1991 trabajamos para acercar servicios de salud a las familias de todo el país. Una empresa donde las personas, <strong>colaboradores y clientes</strong>, están en el centro de todo lo que hacemos.</p>
+    <h2>Crear valor <span class="hl">compartido</span> para todos</h2>
+    <p class="sub">Desde 1926, cuando Monterrey vio nacer la primera franquicia de Coca-Cola en México, trabajamos para estar cerca de cada cliente y cada comunidad. Una empresa donde las personas, <strong>colaboradores y clientes</strong>, están en el centro de todo lo que hacemos.</p>
     <div class="pills">
       <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg> Servicio cercano</span>
-      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3 12h18"/></svg> Presentes en todo México</span>
-      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Salud al alcance</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3 12h18"/></svg> Presentes en cinco países</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg> Valor compartido</span>
     </div>
   </div>
 </section>
 
 <!-- ============ LO QUE NOS MUEVE ============ -->
-<!-- Basado en lo que compartió Yeimmy (experiencia, servicio, reconocimiento, líderes). Reemplazar con los valores oficiales cuando los comparta. -->
+<!-- Ideas de cultura de ejemplo (experiencia, servicio, reconocimiento, crecimiento). Reemplazar con los valores oficiales de Arca Continental. -->
 <section class="gold">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -395,11 +395,11 @@ section{padding-block:clamp(56px,8vw,104px)}
           </li>
           <li class="it ok" data-done-label="Nuestro propósito">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
-            <span class="tx">Nuestro propósito<small>Cuidar la salud de todos los mexicanos</small></span>
+            <span class="tx">Nuestro propósito<small>Crear valor compartido para todos</small></span>
           </li>
-          <li class="it ok" data-done-label="Nuestra historia desde 1991">
+          <li class="it ok" data-done-label="Nuestra historia desde 1926">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1-6 6M8 16a6 6 0 0 1 6-6"/><circle cx="12" cy="12" r="10"/></svg></span>
-            <span class="tx">Nuestra historia desde 1991<small>Más de 35 años cerca de las familias mexicanas</small></span>
+            <span class="tx">Nuestra historia desde 1926<small>100 años desde la primera Coca-Cola en Monterrey</small></span>
           </li>
         </ul>
       </div>
@@ -452,7 +452,7 @@ section{padding-block:clamp(56px,8vw,104px)}
         <circle cx="74" cy="62" r="5.5" fill="#A5141A"/>
         <path d="M45 78c4 7 26 7 30 0" stroke="#A5141A" stroke-width="3.2" fill="none" stroke-linecap="round"/>
         <circle cx="99" cy="28" r="15" fill="#E4202D"/>
-        <path d="M99 21v14M92 28h14" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M99 19l2.8 6.7 6.7 2.8-6.7 2.8L99 38.7l-2.8-6.7-6.7-2.8 6.7-2.8z" fill="#fff"/>
       </svg>
       <div>
         <span class="eyebrow">Siempre tendrás a quién preguntar</span>
@@ -501,7 +501,7 @@ section{padding-block:clamp(56px,8vw,104px)}
       <div class="sg c3 reveal" data-sg>
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.5 2.4 4 2.4s3-.8 4-2.4"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span>
         <h3>Servicio</h3>
-        <p>Cada cliente merece la misma atención. Nuestro protocolo de servicio nos une en todas las centros de trabajo.</p>
+        <p>Cada cliente merece la misma atención. Nuestro protocolo de servicio nos une en todos los centros de trabajo.</p>
         <p class="sg-more">Del saludo a la despedida, el protocolo te da una guía clara para recibir, orientar y despedir a cada cliente con el mismo cuidado.</p>
         <span class="more">Conocer más <span class="chev">▾</span></span>
       </div>
@@ -572,10 +572,10 @@ section{padding-block:clamp(56px,8vw,104px)}
   // ---- Toast ----
   var toastTimer=null;
   window.showToast=function(msg){
-    var toast=document.getElementById('fdaToast');
+    var toast=document.getElementById('arcaToast');
     if(!toast){
       toast=document.createElement('div');
-      toast.id='fdaToast';
+      toast.id='arcaToast';
       toast.className='arca-toast';
       document.body.appendChild(toast);
     }
