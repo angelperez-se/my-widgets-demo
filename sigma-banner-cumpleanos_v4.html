@@ -14,7 +14,8 @@
        ?nombre=Alejandra
        &detalle=Todo el equipo de Sigma te desea un día increíble.
        &destino=/content/page/XXXX (ruta interna; por defecto: página "Birthdays")
-     v3: el regalo es estático (sin anillo que crece, sin movimiento) y sin contador de felicitaciones. */
+     v3: el regalo es estático (sin anillo que crece, sin movimiento) y sin contador de felicitaciones.
+     v4: en móvil el saludo se parte en 2 líneas en vez de cortarse con "…". */
   :root{
     --navy:#081435; --blue:#1f4572; --amber:#f4af3d; --amber-strong:#ffad00;
     --red:#d50032; --dark:#2a2826; --white:#fff;
@@ -86,11 +87,17 @@
   .gift:hover{background:var(--amber-strong)}
   .gift svg{width:24px;height:24px}
 
-  /* Móvil / ancho reducido: una sola línea de texto */
+  /* Móvil / ancho reducido: el saludo pasa a 2 líneas para que se lea completo
+     (antes se cortaba con "…"). Si cabe en una línea se queda en una. */
   @media (max-width:560px){
     .banner{gap:10px;padding:0 10px;border-radius:18px}
     .cake{width:38px;height:42px}
-    h1{font-size:17px}
+    h1{
+      font-size:18px;line-height:1.12;
+      white-space:normal;text-overflow:clip;
+      display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+      overflow:hidden;text-wrap:balance;
+    }
     .sub{display:none}
     .gift{width:44px;height:44px}
   }
