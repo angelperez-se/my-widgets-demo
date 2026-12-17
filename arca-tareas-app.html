@@ -275,7 +275,7 @@ var TM = (function () {
         us: {
             root: ['us', 'United States'], home: ['midwest', 'Midwest'], area: ['chicago', 'Chicago'], next: ['ohio', 'Ohio'],
             others: [['east', 'East'], ['west', 'West']],
-            named: ['Roma Norte', 'Condesa', 'Polanco', 'Coyoacán', 'Del Valle', 'Narvarte', 'Santa Fe', 'Tlalpan', 'Iztapalapa', 'Azcapotzalco'], // Mexican edition: CDMX neighbourhoods
+            named: ['Monterrey Norte', 'San Nicolás', 'Apodaca', 'Escobedo', 'Santa Catarina', 'Guadalupe', 'San Pedro', 'García', 'Juárez', 'Cadereyta'], // Arca edition: Monterrey metro area
         },
     };
     // USRC: demo placeholders for the real hierarchy (2 divisions, 10+ regions, 500+ clinics). Names can be changed in Studio's Locations.
@@ -436,12 +436,12 @@ var TM = (function () {
         'Germany': 'Alemania', 'North and East': 'Norte y Este', 'Saxony': 'Sajonia', 'West': 'Occidente', 'South': 'Sur',
         'Store colleague': 'Equipo de centro de trabajo', 'Store manager': 'Gerente de centro de trabajo', 'Area manager': 'Gerente de zona', 'Head office': 'Oficina corporativa',
         'No approval': 'Sin aprobación', 'Does not repeat': 'No se repite', 'Daily': 'Diaria', 'Weekly': 'Semanal', 'Monthly': 'Mensual', 'Quarterly': 'Trimestral',
-        'Fridges & Freezers': 'Refrigeración', 'Pricing': 'Precios', 'Visual merchandising': 'Merchandising visual', 'Health & Safety': 'Seguridad e higiene',
-        'Deliveries': 'Recepción de mercancía', 'Promotions': 'Promociones', 'Cleaning': 'Limpieza', 'Stock': 'Inventario',
+        'Fridges & Freezers': 'Enfriadores', 'Pricing': 'Precios', 'Visual merchandising': 'Exhibición', 'Health & Safety': 'Seguridad e higiene',
+        'Deliveries': 'Recepción de producto', 'Promotions': 'Promociones', 'Cleaning': 'Limpieza', 'Stock': 'Inventario',
         'Quality checks': 'Control de calidad', 'Winter service': 'Servicio de invierno', 'Supplies': 'Insumos', 'Maintenance': 'Mantenimiento',
         'Waste': 'Residuos', 'Client requests': 'Solicitudes de clientes', 'Hygiene': 'Higiene', 'Medication & Vaccines': 'Medicamentos y vacunas',
         'Emergency equipment': 'Equipo de emergencia', 'Patient information': 'Información al paciente', 'Campaigns': 'Campañas',
-        'United States': 'México', 'Midwest': 'Centro', 'East': 'Sureste', 'Chicago': 'Ciudad de México', 'Ohio': 'Estado de México',
+        'United States': 'México', 'Midwest': 'Noreste', 'East': 'Centro', 'Chicago': 'Monterrey', 'Ohio': 'Coahuila',
     });
 
     function nextNine(now) {
@@ -469,27 +469,27 @@ var TM = (function () {
     const SEEDS = {
         retail: () => [
             {
-                id: 'price', slot: 'tonight', category: 'Pricing', kind: 'price', title: bi('Price file update', "Actualizar archivo de precios"),
+                id: 'price', slot: 'tonight', category: 'Pricing', kind: 'price', title: bi('Price file update', "Actualizar lista de precios de ruta"),
                 desc: bi(rg('The new price file is live in the tills. Replace the shelf-edge labels for every changed item before the evening shift, then check a few items at a till to make sure the new prices scan.',
                     'The new price file is live in the registers. Replace the shelf-edge labels for every changed item before the evening shift, then check a few items at a register to make sure the new prices scan.'),
-                    "El nuevo archivo de precios ya está activo en las cajas. Antes del turno vespertino, reemplaza las etiquetas de anaquel de todos los artículos con cambio y después escanea algunos artículos en una caja para confirmar que los precios nuevos se lean bien."),
-                subtasks: [bi('Print the new shelf-edge labels', "Imprimir las etiquetas de anaquel nuevas"), bi('Replace the labels in aisles 1 to 6', "Reemplazar las etiquetas de los pasillos 1 al 6"),
-                    bi(rg('Scan five changed items at a till', 'Scan five changed items at a register'), "Escanear cinco artículos con cambio en una caja")],
-                attachments: [{ name: bi(rg('Price changes week 50.pdf', 'Price changes this week.pdf'), "Cambios de precios semana 50.pdf"), size: '312 KB' }],
+                    "La nueva lista de precios ya está activa en el sistema de preventa. Antes de la salida a ruta de mañana, imprime la lista actualizada, entrégala a cada operador y confirma en la terminal que los precios nuevos aparezcan correctamente."),
+                subtasks: [bi('Print the new shelf-edge labels', "Imprimir la nueva lista de precios"), bi('Replace the labels in aisles 1 to 6', "Entregar la lista a cada operador de ruta"),
+                    bi(rg('Scan five changed items at a till', 'Scan five changed items at a register'), "Verificar cinco productos con precio nuevo en la terminal de preventa")],
+                attachments: [{ name: bi(rg('Price changes week 50.pdf', 'Price changes this week.pdf'), "Cambios de precios semana 51.pdf"), size: '312 KB' }],
             },
             {
-                id: 'xmas', slot: 'hq', category: 'Visual merchandising', kind: 'window', title: bi(rg('Christmas window display', 'Holiday window display'), "Aparador navideño"),
+                id: 'xmas', slot: 'hq', category: 'Visual merchandising', kind: 'window', title: bi(rg('Christmas window display', 'Holiday window display'), "Decoración navideña del centro de trabajo"),
                 desc: bi(rg('Set up the Christmas window with the new campaign kit: tree on the left, gift stack in the centre and the price board facing the street. Lights on a timer from 4 pm.',
                     'Set up the holiday window with the new campaign kit: tree on the left, gift stack in the center and the price board facing the street. Lights on a timer from 4 pm.'),
-                    "Arma el aparador navideño con el nuevo kit de campaña: árbol a la izquierda, pila de regalos al centro y el letrero de precios hacia la calle. Luces con temporizador a partir de las 16:00."),
-                subtasks: [bi('Unpack the campaign kit', "Desempacar el kit de campaña"), bi('Build the window as shown in the guide', "Armar el aparador como indica la guía"),
+                    "Arma la decoración navideña en el acceso principal con el nuevo kit de campaña: árbol a la izquierda, exhibidor de producto al centro y el cartel de la campaña hacia la entrada. Luces con temporizador a partir de las 16:00."),
+                subtasks: [bi('Unpack the campaign kit', "Desempacar el kit de campaña"), bi('Build the window as shown in the guide', "Armar la decoración como indica la guía"),
                     bi('Set the light timer to 4 pm', "Programar el temporizador de luces a las 16:00")],
-                attachments: [{ name: bi(rg('Window guide Christmas.pdf', 'Window guide holiday.pdf'), "Guía de aparador navideño.pdf"), size: '2.4 MB' }],
+                attachments: [{ name: bi(rg('Window guide Christmas.pdf', 'Window guide holiday.pdf'), "Guía de decoración navideña.pdf"), size: '2.4 MB' }],
             },
             {
                 id: 'fire', slot: 'weekly', category: 'Health & Safety', kind: 'exit', title: bi('Fire exits check', "Revisar salidas de emergencia"),
                 desc: bi('Walk every fire exit route. Doors must open freely, signs must be lit and nothing may be stored in the way. Note anything you had to fix.',
-                    "Recorre todas las rutas de evacuación. Las puertas deben abrir sin obstáculos, las señales deben estar iluminadas y no debe haber nada almacenado en el paso. Anota lo que tuviste que corregir."),
+                    "Recorre todas las rutas de evacuación. Las puertas deben abrir sin obstáculos, las señales deben estar iluminadas y no debe haber tarimas ni producto almacenado en el paso. Anota lo que tuviste que corregir."),
                 subtasks: [bi('Open and close every exit door', "Abrir y cerrar cada puerta de salida de emergencia"), bi('Check the exit signs are lit', "Verificar que las señales de salida estén iluminadas"),
                     bi('Clear anything blocking a route', "Retirar todo lo que bloquee una ruta de evacuación")],
                 attachments: [],
@@ -497,28 +497,28 @@ var TM = (function () {
                     "Las cuatro salidas están libres. El cierrapuertas de la puerta 2 es lento; se reportó a mantenimiento."),
             },
             {
-                id: 'delivery', slot: 'daily', category: 'Deliveries', kind: 'delivery', title: bi('Delivery check-in', "Revisar recepción de mercancía"),
+                id: 'delivery', slot: 'daily', category: 'Deliveries', kind: 'delivery', title: bi('Delivery check-in', "Revisar recepción de producto"),
                 desc: bi(`Check the morning delivery against the delivery note: count the roll ${rg('cages', 'carts')}, check chilled goods are below ${temp(5)} and note anything missing or damaged.`,
-                    `Compara la entrega de la mañana con la remisión: cuenta los carros de reparto, verifica que los productos refrigerados estén por debajo de ${temp(5)} y anota lo que falte o llegue dañado.`),
-                subtasks: [bi(rg('Count the roll cages', 'Count the roll carts'), "Contar los carros de reparto"), bi('Check chilled goods temperature', "Verificar la temperatura de los productos refrigerados"),
+                    "Compara la entrega de la mañana con la remisión: cuenta las tarimas y las cajas de producto, revisa que no haya envases dañados ni producto derramado y anota lo que falte."),
+                subtasks: [bi(rg('Count the roll cages', 'Count the roll carts'), "Contar las tarimas recibidas"), bi('Check chilled goods temperature', "Revisar que no haya envases dañados"),
                     bi('Sign the delivery note', "Firmar la remisión")],
                 attachments: [],
             },
             {
-                id: 'endcap', slot: 'area', category: 'Promotions', kind: 'endcap', title: bi('Promo end-cap setup', "Armar cabecera de góndola promocional"),
+                id: 'endcap', slot: 'area', category: 'Promotions', kind: 'endcap', title: bi('Promo end-cap setup', "Armar exhibidor promocional"),
                 desc: bi('Build the end-cap for the winter promotion at the end of aisle 3. Use the new shelf strips and put the price board at eye level.',
-                    "Arma la cabecera de góndola de la promoción de invierno al final del pasillo 3. Usa las nuevas cintas de anaquel y coloca el letrero de precios a la altura de los ojos."),
-                subtasks: [bi('Clear the end-cap', "Vaciar la cabecera de góndola"), bi('Stock the promotion items', "Surtir los productos de la promoción"),
-                    bi('Fit shelf strips and price board', "Colocar las cintas de anaquel y el letrero de precios")],
-                attachments: [{ name: bi('Planogram winter promo.pdf', "Planograma promoción de invierno.pdf"), size: '880 KB' }],
+                    "Arma el exhibidor de la promoción de fin de año en la entrada del área de ventas. Usa las cintas de precio nuevas y coloca el cartel de precios a la altura de los ojos."),
+                subtasks: [bi('Clear the end-cap', "Vaciar el exhibidor"), bi('Stock the promotion items', "Surtir los productos de la promoción"),
+                    bi('Fit shelf strips and price board', "Colocar las cintas de precio y el cartel")],
+                attachments: [{ name: bi('Planogram winter promo.pdf', "Planograma promoción de fin de año.pdf"), size: '880 KB' }],
             },
             {
-                id: 'fridge', slot: 'draft', category: 'Fridges & Freezers', kind: 'fridge', title: bi('Refrigerator units check', "Revisar refrigeradores"),
+                id: 'fridge', slot: 'draft', category: 'Fridges & Freezers', kind: 'fridge', title: bi('Refrigerator units check', "Revisar enfriadores de exhibición"),
                 desc: bi('Check every refrigerator and freezer unit before the store opens. Read the temperature display, make sure the doors close properly and that nothing is stacked above the load line. Take a photo of each unit with its display.',
-                    "Antes de abrir el centro de trabajo, revisa todos los refrigeradores y congeladores: lee la pantalla de temperatura, confirma que las puertas cierren bien y que nada rebase la línea de carga. Toma una foto de cada equipo con su pantalla."),
-                subtasks: [bi('Read the temperature of every unit', "Leer la temperatura de cada equipo"), bi('Check the door seals close properly', "Verificar que los sellos de las puertas cierren bien"),
+                    "Antes de abrir el centro de trabajo, revisa todos los enfriadores de exhibición: lee la pantalla de temperatura, confirma que las puertas cierren bien y que ningún producto rebase la línea de carga. Toma una foto de cada equipo con su pantalla."),
+                subtasks: [bi('Read the temperature of every unit', "Leer la temperatura de cada enfriador"), bi('Check the door seals close properly', "Verificar que los sellos de las puertas cierren bien"),
                     bi(`Report any unit above ${temp(5)}`, `Reportar cualquier equipo por encima de ${temp(5)}`)],
-                attachments: [{ name: bi('Temperature guide.pdf', "Guía de temperaturas.pdf"), size: '240 KB' }],
+                attachments: [{ name: bi('Temperature guide.pdf', "Guía de enfriadores.pdf"), size: '240 KB' }],
             },
         ],
         // A facility services company: the teams clean and look after their clients' buildings.
@@ -843,12 +843,12 @@ var TM = (function () {
     const SAMPLE_TEXTS = {
         retail: () => ({
             price: [[rg('All labels swapped. Two items still scanned at the old price, fixed at the till.', 'All labels swapped. Two items still scanned at the old price, fixed at the register.'),
-                "Todas las etiquetas cambiadas. Dos artículos aún escaneaban con el precio anterior; se corrigieron en caja."],
+                "Lista impresa y entregada a todos los operadores. Dos productos aún mostraban el precio anterior en la terminal; se corrigieron."],
                 [rg('Labels done in aisles 1 to 6, five items checked at till 2.', 'Labels done in aisles 1 to 6, five items checked at register 2.'),
-                    "Etiquetas listas en los pasillos 1 al 6; cinco artículos verificados en la caja 2."],
-                ['Done. Aisle 4 was missing three labels, reprinted.', "Listo. Al pasillo 4 le faltaban tres etiquetas; se reimprimieron."]],
-            delivery: [[`Delivery complete. 14 roll ${rg('cages', 'carts')}, chilled goods at ${temp(3)}.`, `Entrega completa. 14 carros de reparto, productos refrigerados a ${temp(3)}.`],
-                [`Two ${rg('cages', 'carts')} short, noted on the delivery note.`, "Faltan dos carros de reparto; se anotó en la remisión."],
+                    "Lista entregada a los 12 operadores de ruta; cinco productos verificados en la terminal 2."],
+                ['Done. Aisle 4 was missing three labels, reprinted.', "Listo. A la lista de la ruta 4 le faltaban tres productos; se reimprimió."]],
+            delivery: [[`Delivery complete. 14 roll ${rg('cages', 'carts')}, chilled goods at ${temp(3)}.`, "Entrega completa. 14 tarimas recibidas, sin envases dañados."],
+                [`Two ${rg('cages', 'carts')} short, noted on the delivery note.`, "Faltan dos tarimas; se anotó en la remisión."],
                 [rg('All fine, signed at 6:40.', 'All fine, signed at 6:40 am.'), "Todo en orden; firmada a las 6:40."]],
             exit: [['All exits clear, signs lit.', "Todas las salidas libres, señales iluminadas."],
                 ['Moved two pallets away from exit B.', "Se retiraron dos tarimas de la salida B."],

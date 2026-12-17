@@ -74,43 +74,43 @@
 <script>
   // ── Demo conceptual: datos ficticios. Las ciudades corresponden a plazas donde opera Arca Continental.
 
-  // [nombre, categoría] de tareas típicas de una planta y centro de distribución (calidad, inventario, comercial, etc.)
+  // [nombre, categoría] de tareas típicas de una planta y centro de distribución (calidad, inventario, seguridad, comercial, etc.)
   const POOL = [
-    ['Libro de control de psicotrópicos y estupefacientes', 'Cumplimiento'],
-    ['Registro de temperatura de refrigeradores (cadena de frío)', 'Calidad'],
-    ['Revisión de caducidades y retiro de producto', 'Inventario'],
-    ['Bitácora de antibióticos con receta retenida', 'Cumplimiento'],
-    ['Planograma de la campaña de temporada', 'Comercial'],
-    ['Sanitización de línea y área de carga', 'Limpieza'],
-    ['Arqueo de caja y depósito en tienda', 'Operaciones'],
-    ['Revisión de extintores y botiquín', 'Seguridad'],
-    ['Actualización de precios y ofertas de la quincena', 'Comercial'],
-    ['Registro de dosis en campaña de vacunación', 'Salud'],
-    ['Licencia sanitaria y aviso de responsable visibles', 'Cumplimiento'],
+    ['Verificación de Brix y CO₂ en producto terminado', 'Calidad'],
+    ['Checklist diario de montacargas y equipo de patio', 'Seguridad'],
+    ['Conteo cíclico de inventario de producto terminado', 'Inventario'],
+    ['Revisión de andenes y rampas de carga', 'Seguridad'],
+    ['Sanitización de línea y área de llenado', 'Limpieza'],
+    ['Revisión de extintores y salidas de emergencia', 'Seguridad'],
+    ['Actualización de la lista de precios de ruta', 'Comercial'],
+    ['Inspección de unidades de reparto antes de salir a ruta', 'Operaciones'],
+    ['Conteo de envase retornable y merma', 'Inventario'],
+    ['Verificación de enfriadores en punto de venta', 'Comercial'],
     ['Capacitación: inocuidad y control de calidad', 'Capacitación'],
-    ['Conteo de merma y producto dañado', 'Inventario'],
-    ['Revisión de pedidos a domicilio rezagados', 'Operaciones'],
-    ['Conteo cíclico de medicamentos controlados', 'Inventario']
+    ['Calibración de básculas y equipo de medición', 'Calidad'],
+    ['Bitácora de cumplimiento ambiental (agua y residuos)', 'Cumplimiento'],
+    ['Vigencia de licencias y permisos del centro', 'Cumplimiento'],
+    ['Mantenimiento preventivo de compresores y cámaras', 'Mantenimiento']
   ];
 
   // late/today/next = cuántas de las tareas pendientes están vencidas, son de hoy o próximas.
   const CITIES = [
     { id: 'cdmx', name: 'Ciudad de México (CDMX)', region: 'Región Centro',   total: 52, done: 47, late: 1, today: 2, next: 2,
-      stores: ['Roma Norte', 'Coyoacán Centro', 'Polanco', 'Narvarte', 'Del Valle'] },
+      stores: ['CEDIS Azcapotzalco', 'CEDIS Iztapalapa', 'CEDIS Tlalpan', 'Planta Vallejo', 'CEDIS Coyoacán'] },
     { id: 'gdl',  name: 'Guadalajara (JAL)',       region: 'Región Occidente', total: 44, done: 36, late: 2, today: 3, next: 3,
-      stores: ['Chapultepec', 'Providencia', 'Zapopan Centro', 'Tlaquepaque', 'Tonalá'] },
+      stores: ['CEDIS Zapopan', 'CEDIS Tlaquepaque', 'CEDIS Tonalá', 'Planta El Salto', 'CEDIS Guadalajara Centro'] },
     { id: 'mty',  name: 'Monterrey (NL)',          region: 'Región Noreste',   total: 48, done: 45, late: 0, today: 1, next: 2,
-      stores: ['San Pedro', 'Cumbres', 'Centro', 'San Nicolás'] },
+      stores: ['CEDIS Monterrey Norte', 'Planta Apodaca', 'CEDIS San Nicolás', 'CEDIS Escobedo'] },
     { id: 'pue',  name: 'Puebla (PUE)',            region: 'Región Centro-Sur', total: 40, done: 31, late: 3, today: 3, next: 3,
-      stores: ['Angelópolis', 'Centro Histórico', 'La Paz', 'San Manuel'] },
+      stores: ['CEDIS Puebla Norte', 'CEDIS San Manuel', 'CEDIS La Paz', 'Planta Cuautlancingo'] },
     { id: 'qro',  name: 'Querétaro (QRO)',         region: 'Región Bajío',     total: 38, done: 35, late: 0, today: 2, next: 1,
-      stores: ['Juriquilla', 'Centro', 'Milenio III', 'El Refugio'] },
+      stores: ['CEDIS Querétaro', 'Planta El Marqués', 'CEDIS Juriquilla', 'CEDIS Corregidora'] },
     { id: 'leon', name: 'León (GTO)',              region: 'Región Bajío',     total: 36, done: 29, late: 2, today: 2, next: 3,
-      stores: ['Centro', 'Plaza Mayor', 'Campestre', 'San Isidro'] },
+      stores: ['CEDIS León', 'CEDIS San Francisco del Rincón', 'Planta Silao', 'CEDIS Irapuato'] },
     { id: 'mid',  name: 'Mérida (YUC)',            region: 'Región Sureste',   total: 34, done: 24, late: 3, today: 4, next: 3,
-      stores: ['Montejo', 'Centro', 'Altabrisa', 'Francisco de Montejo'] },
+      stores: ['CEDIS Mérida Norte', 'CEDIS Kanasín', 'Planta Umán', 'CEDIS Progreso'] },
     { id: 'tij',  name: 'Tijuana (BC)',            region: 'Región Noroeste',  total: 32, done: 20, late: 5, today: 4, next: 3,
-      stores: ['Zona Río', 'Playas', 'Otay', 'Cacho'] }
+      stores: ['CEDIS Tijuana Otay', 'Planta Tecate', 'CEDIS Playas', 'CEDIS La Mesa'] }
   ];
 
   const STATUS = {
@@ -146,7 +146,7 @@
   function taskHTML(t) {
     const S = STATUS[t.status];
     return '<div class="task"><div class="task-name">' + esc(t.name) + '</div><div class="task-meta"><span>' + esc(t.cat) + '</span><span class="badge ' + S.cls + '">' + S.label + '</span>' +
-      '<span class="task-store">Suc. ' + esc(t.store) + '</span></div></div>';
+      '<span class="task-store">' + esc(t.store) + '</span></div></div>';
   }
 
   function chipsHTML(list) {
@@ -179,7 +179,7 @@
       '<div class="detail-title">' + esc(c.name) + '</div>' +
       '<div class="detail-sub">' + esc(c.region) + ' · ' + c.done + '/' + c.total + ' tareas · <b class="c-' + tone(c.pct) + '">' + c.pct + '%</b></div>' +
       barHTML(c.pct, true) +
-      (lateCompliance.length ? '<div class="alert"><span>⚠️</span><span><b>' + lateCompliance.length + ' tarea' + (lateCompliance.length > 1 ? 's' : '') + ' de cumplimiento vencida' + (lateCompliance.length > 1 ? 's' : '') + '.</b> Conviene darles seguimiento hoy con las centros de trabajo responsables.</span></div>' : '') +
+      (lateCompliance.length ? '<div class="alert"><span>⚠️</span><span><b>' + lateCompliance.length + ' tarea' + (lateCompliance.length > 1 ? 's' : '') + ' de cumplimiento vencida' + (lateCompliance.length > 1 ? 's' : '') + '.</b> Conviene darles seguimiento hoy con los centros de trabajo responsables.</span></div>' : '') +
       chipsHTML(list) +
       '<div class="cw-heading" style="margin-bottom:2px">Tareas pendientes</div>' +
       (shown.length ? shown.map(taskHTML).join('') : '<div class="empty">No hay tareas en esta categoría 🎉</div>');
