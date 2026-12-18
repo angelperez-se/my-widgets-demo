@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="widget-name" content="Sigma - Tu Voz Cuenta (anuncio + encuesta unificados)">
+<meta name="widget-description" content="Widget unico que combina el anuncio de la encuesta Tu Voz Cuenta con el flujo interactivo: pantalla de anuncio en rojo Sigma, escala de animo con 5 caritas, area, motivo del dia, comentario abierto y cierre. Mockup de demo: no envia ni persiste respuestas en ningun lado.">
+<title>Tu Voz Cuenta - Sigma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Sigma · Tu Voz Cuenta
+     Widget HTML (iframe). Altura recomendada en Studio: 700 px (la pantalla más alta es la de motivos). También avisa su altura al padre con postMessage({type:'resize'}).
+     Parámetro opcional para saltar a una pantalla: ?inicio=mood | area | reason | comment | thanks | done
+     Paleta (sigmafoods.com): rojo #D50032 · ámbar #F4AF3D · marino #081435 · gris cálido #EEEEE9.
+     Escala de esquinas: tarjeta 24px · botones 16px · campos 14px. */
+  :root{
+    --red:#d50032; --red-dark:#a5002a; --red-deep:#7d0522; --amber:#f4af3d; --amber-strong:#ffad00;
+    --navy:#081435; --dark:#2a2826; --line:#e9e6dd; --warm:#eeeee9; --tint:#fdeaee;
+  }
+  * { box-sizing: border-box; }
+  html, body { background: transparent; }
+  body { margin: 0; font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; color: var(--dark); }
+  button, select, textarea { font-family: inherit; }
+
+  .tv-outer { max-width: 440px; margin: 0 auto; padding: 10px; }
+  .tv-card { background: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(8,20,53,.08); }
+
+  .tv-screen { display: none; }
+  .tv-screen.active { display: block; animation: tvFade .3s ease; }
+  @keyframes tvFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ============ MARCA ============ */
+  .tv-logo-sigma { display: block; height: 38px; width: auto; }
+  .tv-logo-fallback { display: none; font-family: 'Source Sans 3','Roboto',sans-serif; font-weight: 800; font-size: 20px; color: #fff; letter-spacing: -.01em; white-space: nowrap; }
+
+  .tv-mark { display: flex; align-items: center; gap: 10px; }
+  .tv-mark svg { flex: 0 0 auto; display: block; }
+  .tv-mark-text { text-align: left; line-height: 1; font-family: 'Source Sans 3','Roboto',sans-serif; white-space: nowrap; }
+  .tv-mark-text .a { display: block; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--red); }
+  .tv-mark-text .b { display: block; font-weight: 600; color: var(--dark); margin-top: 3px; }
+
+  /* ============ PANTALLA: ANUNCIO ============ */
+  .tv-announce {
+    position: relative; overflow: hidden; text-align: center;
+    background: linear-gradient(135deg, #d50032 0%, #a5002a 62%, #7d0522 100%);
+    padding: 28px 24px 30px; color: #ffffff;
+  }
+  .tv-announce::before {
+    content: ""; position: absolute; top: -46px; right: -36px; width: 160px; height: 160px;
+    border-radius: 50%; background: rgba(255,255,255,.10);
+  }
+  .tv-announce::after {
+    content: ""; position: absolute; bottom: -60px; left: -40px; width: 170px; height: 170px;
+    border-radius: 50%; background: rgba(255,255,255,.06);
+  }
+  .tv-signature { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 2;
+    background: linear-gradient(90deg, transparent, var(--amber) 20%, var(--amber-strong) 50%, var(--amber) 80%, transparent); }
+
+  .tv-combined {
+    position: relative; z-index: 1; width: 236px; margin: 0 auto 18px;
+    border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.22);
+  }
+  .tv-combined-top { background: #0d0d0d; padding: 14px 20px; display: flex; align-items: center; justify-content: center; min-height: 66px; }
+  .tv-combined-bottom { padding: 16px 20px 15px; display: flex; justify-content: center; }
+  .tv-combined .tv-mark svg { width: 46px; height: 44px; }
+  .tv-combined .tv-mark-text .a { font-size: 22px; }
+  .tv-combined .tv-mark-text .b { font-size: 19px; }
+
+  .tv-eyebrow {
+    position: relative; z-index: 1; display: inline-block; background: rgba(255,255,255,.16);
+    color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: .3px; padding: 5px 12px;
+    border-radius: 20px; margin-bottom: 16px;
+  }
+  .tv-headline {
+    position: relative; z-index: 1; font-family: 'Source Sans 3','Roboto',sans-serif; font-size: 24px; font-weight: 700; line-height: 1.2;
+    letter-spacing: -.005em; margin: 0 0 20px; color: #ffffff;
+  }
+  .tv-headline .hl { color: var(--amber); }
+  .tv-cta {
+    position: relative; z-index: 1; display: inline-block; background: #ffffff; color: var(--red);
+    border: none; border-radius: 16px; padding: 14px 26px; font-size: 15px; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(0,0,0,.22); cursor: pointer; transition: transform .12s, box-shadow .12s;
+  }
+  .tv-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0,0,0,.28); }
+  .tv-meta { position: relative; z-index: 1; margin-top: 14px; font-size: 11.5px; color: rgba(255,255,255,.8); }
+
+  /* ============ ENCABEZADO (pantallas de encuesta) ============ */
+  .tv-survey-body { padding: 24px 22px 24px; }
+  .tv-header { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 22px; }
+  .tv-header-logo { background: #0d0d0d; border-radius: 14px; padding: 8px 14px; display: flex; align-items: center; }
+  .tv-header .tv-logo-sigma { height: 28px; }
+  .tv-header .tv-logo-fallback { font-size: 16px; }
+  .tv-header .tv-mark svg { width: 34px; height: 33px; }
+  .tv-header .tv-mark-text .a { font-size: 14px; }
+  .tv-header .tv-mark-text .b { font-size: 12.5px; margin-top: 2px; }
+
+  .tv-q-title { font-family: 'Source Sans 3','Roboto',sans-serif; font-size: 19px; font-weight: 700; color: var(--dark); text-align: center; line-height: 1.3; margin: 0 0 6px; }
+  .tv-q-sub { font-size: 13.5px; color: #5b5855; text-align: center; line-height: 1.55; margin: 0 0 20px; }
+
+  /* Caritas de animo */
+  .tv-mood-row { display: flex; justify-content: center; gap: 10px; margin: 20px 0 24px; }
+  .tv-mood-opt { background: none; border: none; cursor: pointer; padding: 0; }
+  .tv-mood-circle {
+    width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; border: 3px solid transparent; transition: all .15s ease;
+  }
+  .tv-mood-opt:hover .tv-mood-circle { transform: scale(1.06); }
+  .tv-mood-opt.selected .tv-mood-circle { border-color: var(--dark); transform: scale(1.12); }
+  .tv-mood-opt:focus-visible .tv-mood-circle { border-color: var(--red); }
+
+  /* Selector de area */
+  .tv-select {
+    width: 100%; padding: 13px 14px; font-size: 14px; color: var(--dark);
+    border: 1.5px solid #d9d6cd; border-radius: 14px; background: #fff; margin-bottom: 22px;
+  }
+  .tv-select:focus { outline: none; border-color: var(--red); }
+
+  /* Lista de motivos */
+  .tv-reason-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .tv-reason-opt {
+    text-align: left; background: #f4f3ee; border: 2px solid transparent; border-radius: 14px;
+    padding: 13px 16px; font-size: 13.5px; color: var(--dark); cursor: pointer; transition: background .12s, border-color .12s;
+  }
+  .tv-reason-opt:hover { background: #ecebe4; }
+  .tv-reason-opt.selected { border-color: var(--red); background: var(--tint); font-weight: 700; }
+
+  /* Comentario */
+  .tv-textarea {
+    width: 100%; min-height: 110px; border: 1.5px solid #d9d6cd; border-radius: 14px;
+    padding: 12px; font-size: 13.5px; resize: vertical; color: var(--dark); margin-bottom: 20px;
+  }
+  .tv-textarea:focus { outline: none; border-color: var(--red); }
+
+  /* Botones de navegacion */
+  .tv-nav-row { display: flex; justify-content: flex-end; }
+  .tv-btn-next {
+    background: var(--red); color: #fff; border: none; border-radius: 16px; padding: 12px 24px;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .15s ease, background .15s ease;
+  }
+  .tv-btn-next:hover:not(:disabled) { background: var(--red-dark); }
+  .tv-btn-next:disabled { opacity: .4; cursor: not-allowed; }
+  .tv-btn-wide { width: 100%; text-align: center; }
+  .tv-btn-link { background: none; border: none; color: var(--red); font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 18px; padding: 6px 10px; }
+  .tv-btn-link:hover { text-decoration: underline; }
+
+  /* Pantalla de cierre */
+  .tv-thanks-title { font-family: 'Source Sans 3','Roboto',sans-serif; font-size: 20px; font-weight: 700; color: var(--dark); text-align: center; margin: 0 0 14px; line-height: 1.25; }
+  .tv-thanks-body { font-size: 13.5px; color: #4a4744; line-height: 1.6; text-align: center; margin: 0 0 20px; }
+  .tv-lockup { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0 26px; }
+  .tv-lockup-icon {
+    width: 40px; height: 40px; border-radius: 50%; background: #0d0d0d; color: var(--amber);
+    display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0;
+  }
+  .tv-lockup-text { text-align: left; line-height: 1.15; font-family: 'Source Sans 3','Roboto',sans-serif; }
+  .tv-lockup-text .l1 { color: var(--red); font-size: 14px; font-weight: 800; letter-spacing: .3px; }
+  .tv-lockup-text .l2 { color: var(--dark); font-size: 12px; font-weight: 700; letter-spacing: .3px; }
+
+  .tv-done-check { width: 56px; height: 56px; border-radius: 50%; background: #e9f8ef; color: #1fa55c; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 26px; }
+
+  .tv-footer {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 0 0; color: #b3b0a8; font-size: 10.5px; text-decoration: none;
+  }
+  .tv-footer strong { color: #8b8882; font-weight: 700; }
+
+  @media (max-width: 360px) {
+    .tv-survey-body { padding: 22px 16px 22px; }
+    .tv-mood-row { gap: 6px; }
+    .tv-mood-circle { width: 46px; height: 46px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tv-screen.active { animation: none; } .tv-cta, .tv-mood-circle { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- Icono "burbuja con carita" reutilizable -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="tv-bubble" viewBox="0 0 60 58">
+      <path d="M16 2h28a14 14 0 0 1 14 14v16a14 14 0 0 1-14 14H31L17 56V46h-1A14 14 0 0 1 2 32V16A14 14 0 0 1 16 2z" fill="#d50032"/>
+      <circle cx="22" cy="20" r="3.4" fill="#fff"/>
+      <circle cx="38" cy="20" r="3.4" fill="#fff"/>
+      <path d="M19 29c3 5.4 8 7.4 11 7.4s8-2 11-7.4" fill="none" stroke="#f4af3d" stroke-width="3.8" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="tv-outer">
+  <div class="tv-card">
+
+    <!-- ============ PANTALLA: ANUNCIO ============ -->
+    <div class="tv-screen active" id="scr-announce">
+      <div class="tv-announce">
+        <div class="tv-combined">
+          <div class="tv-combined-top">
+            <img class="tv-logo-sigma" src="https://www.sigmafoods.com/wp-content/uploads/2026/08/SigmaFoods_2.avif" alt="Sigma Foods"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="tv-logo-fallback">Sigma Foods</span>
+          </div>
+          <div class="tv-combined-bottom">
+            <div class="tv-mark">
+              <svg viewBox="0 0 60 58" aria-hidden="true"><use href="#tv-bubble"/></svg>
+              <div class="tv-mark-text"><span class="a">Tu voz</span><span class="b">cuenta</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tv-eyebrow">📣 Encuesta de Clima · Sigma</div>
+        <div class="tv-headline">Ya está abierta.<br><span class="hl">Contéstala hoy.</span></div>
+        <button class="tv-cta" onclick="goTo('mood')">Contestar Tu Voz Cuenta ↓</button>
+        <div class="tv-meta">⏱️ 2 min &nbsp;·&nbsp; 🙈 100% anónima</div>
+        <div class="tv-signature"></div>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA: ESTADO DE ANIMO ============ -->
+    <div class="tv-screen" id="scr-mood">
+      <div class="tv-survey-body">
+        <div class="tv-header">
+          <div class="tv-header-logo">
+            <img class="tv-logo-sigma" src="https://www.sigmafoods.com/wp-content/uploads/2026/08/SigmaFoods_2.avif" alt="Sigma Foods"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="tv-logo-fallback">Sigma Foods</span>
+          </div>
+          <div class="tv-mark"><svg viewBox="0 0 60 58" aria-hidden="true"><use href="#tv-bubble"/></svg><div class="tv-mark-text"><span class="a">Tu voz</span><span class="b">cuenta</span></div></div>
+        </div>
+        <p class="tv-q-title">¡Hola!</p>
+        <p class="tv-q-sub">Para Sigma es importante <strong>escucharte</strong> y saber cómo te sientes hoy en tu trabajo.</p>
+        <div class="tv-mood-row" id="mood-row">
+          <button class="tv-mood-opt" aria-label="Muy bien" onclick="selectMood('Bueno', this)"><span class="tv-mood-circle" style="background:#2F6FE4;">😄</span></button>
+          <button class="tv-mood-opt" aria-label="Bien" onclick="selectMood('Bueno', this)"><span class="tv-mood-circle" style="background:#4CAF50;">🙂</span></button>
+          <button class="tv-mood-opt" aria-label="Regular" onclick="selectMood('Regular', this)"><span class="tv-mood-circle" style="background:#F5C518;">😐</span></button>
+          <button class="tv-mood-opt" aria-label="Mal" onclick="selectMood('Malo', this)"><span class="tv-mood-circle" style="background:#F08A24;">😕</span></button>
+          <button class="tv-mood-opt" aria-label="Muy mal" onclick="selectMood('Malo', this)"><span class="tv-mood-circle" style="background:#E53935;">😠</span></button>
+        </div>
+        <p class="tv-q-sub" style="margin-bottom:22px;">Contestar estas preguntas no te llevará más de 2 minutos.<br><strong>¡Gracias por tu confianza!</strong></p>
+        <div class="tv-nav-row">
+          <button class="tv-btn-next" id="next-mood" disabled onclick="goTo('area')">Siguiente ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA: AREA ============ -->
+    <div class="tv-screen" id="scr-area">
+      <div class="tv-survey-body">
+        <div class="tv-header">
+          <div class="tv-header-logo">
+            <img class="tv-logo-sigma" src="https://www.sigmafoods.com/wp-content/uploads/2026/08/SigmaFoods_2.avif" alt="Sigma Foods"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="tv-logo-fallback">Sigma Foods</span>
+          </div>
+          <div class="tv-mark"><svg viewBox="0 0 60 58" aria-hidden="true"><use href="#tv-bubble"/></svg><div class="tv-mark-text"><span class="a">Tu voz</span><span class="b">cuenta</span></div></div>
+        </div>
+        <p class="tv-q-title" style="text-align:left;">Selecciona tu área:</p>
+        <select class="tv-select" id="areaSelect" onchange="selectArea(this)">
+          <option value="" selected disabled>Elige una opción…</option>
+          <option>Recursos Humanos</option>
+          <option>Ventas</option>
+          <option>Manufactura / Plantas</option>
+          <option>Logística y distribución</option>
+          <option>Calidad</option>
+          <option>Finanzas</option>
+          <option>Tecnología</option>
+          <option>Mercadotecnia</option>
+          <option>Otra</option>
+        </select>
+        <div class="tv-nav-row">
+          <button class="tv-btn-next" id="next-area" disabled onclick="goTo('reason')">Siguiente ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA: MOTIVO ============ -->
+    <div class="tv-screen" id="scr-reason">
+      <div class="tv-survey-body">
+        <div class="tv-header">
+          <div class="tv-header-logo">
+            <img class="tv-logo-sigma" src="https://www.sigmafoods.com/wp-content/uploads/2026/08/SigmaFoods_2.avif" alt="Sigma Foods"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="tv-logo-fallback">Sigma Foods</span>
+          </div>
+          <div class="tv-mark"><svg viewBox="0 0 60 58" aria-hidden="true"><use href="#tv-bubble"/></svg><div class="tv-mark-text"><span class="a">Tu voz</span><span class="b">cuenta</span></div></div>
+        </div>
+        <p class="tv-q-title" style="text-align:left;">¿Nos puedes compartir la razón por la cual tu día fue <strong id="moodWordInline">Bueno</strong>?</p>
+        <div class="tv-reason-list" id="reason-list" style="margin-top:14px;">
+          <button class="tv-reason-opt" onclick="selectReason(this)">Alcance de objetivos / tareas</button>
+          <button class="tv-reason-opt" onclick="selectReason(this)">Ambiente laboral (relación con mis compañeros)</button>
+          <button class="tv-reason-opt" onclick="selectReason(this)">Aspectos personales / familiares</button>
+          <button class="tv-reason-opt" onclick="selectReason(this)">Capacitación / asesoría / entrenamiento</button>
+          <button class="tv-reason-opt" onclick="selectReason(this)">Condiciones de trabajo (herramientas, equipo e instalaciones)</button>
+          <button class="tv-reason-opt" onclick="selectReason(this)">Jornada de trabajo</button>
+          <button class="tv-reason-opt" onclick="selectReason(this)">Relación con mi líder inmediato</button>
+        </div>
+        <div class="tv-nav-row">
+          <button class="tv-btn-next" id="next-reason" disabled onclick="goTo('comment')">Siguiente ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA: COMENTARIO ============ -->
+    <div class="tv-screen" id="scr-comment">
+      <div class="tv-survey-body">
+        <div class="tv-header">
+          <div class="tv-header-logo">
+            <img class="tv-logo-sigma" src="https://www.sigmafoods.com/wp-content/uploads/2026/08/SigmaFoods_2.avif" alt="Sigma Foods"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="tv-logo-fallback">Sigma Foods</span>
+          </div>
+          <div class="tv-mark"><svg viewBox="0 0 60 58" aria-hidden="true"><use href="#tv-bubble"/></svg><div class="tv-mark-text"><span class="a">Tu voz</span><span class="b">cuenta</span></div></div>
+        </div>
+        <p class="tv-q-sub" style="text-align:left; margin-bottom:14px;">Puedes comentarnos más detalles sobre esta situación, o dar clic en Siguiente.<br><strong>¡Apreciamos tu confianza!</strong></p>
+        <textarea class="tv-textarea" id="tvComment" placeholder="Escribe aquí (opcional)..."></textarea>
+        <div class="tv-nav-row">
+          <button class="tv-btn-next" onclick="goTo('thanks')">Siguiente ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA: CIERRE ============ -->
+    <div class="tv-screen" id="scr-thanks">
+      <div class="tv-survey-body">
+        <div class="tv-header">
+          <div class="tv-header-logo">
+            <img class="tv-logo-sigma" src="https://www.sigmafoods.com/wp-content/uploads/2026/08/SigmaFoods_2.avif" alt="Sigma Foods"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="tv-logo-fallback">Sigma Foods</span>
+          </div>
+          <div class="tv-mark"><svg viewBox="0 0 60 58" aria-hidden="true"><use href="#tv-bubble"/></svg><div class="tv-mark-text"><span class="a">Tu voz</span><span class="b">cuenta</span></div></div>
+        </div>
+        <p class="tv-thanks-title">¡En Sigma te escuchamos y actuamos!</p>
+        <p class="tv-thanks-body">
+          Alimentos deliciosos para una vida mejor.<br><br>
+          <strong>Tu opinión es la base para mejorar.</strong> Cada respuesta se analiza de forma anónima y se convierte en acciones concretas para tu equipo, tu centro de trabajo y toda la familia Sigma.
+        </p>
+        <p class="tv-thanks-body">Gracias por el tiempo dedicado a esta encuesta, da clic en el botón finalizar para terminar.</p>
+        <div class="tv-lockup">
+          <div class="tv-lockup-icon">📣</div>
+          <div class="tv-lockup-text"><div class="l1">SIGMA FOODS</div><div class="l2">EXPERIENCIA DEL COLABORADOR</div></div>
+        </div>
+        <button class="tv-btn-next tv-btn-wide" onclick="goTo('done')">Finalizar</button>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA: CONFIRMACION FINAL ============ -->
+    <div class="tv-screen" id="scr-done">
+      <div class="tv-survey-body" style="text-align:center; padding-top:40px; padding-bottom:34px;">
+        <div class="tv-done-check">✓</div>
+        <p class="tv-thanks-title">¡Listo, gracias!</p>
+        <p class="tv-thanks-body" style="margin-bottom:0;">Tu respuesta quedó registrada de forma anónima.</p>
+        <button class="tv-btn-link" onclick="resetSurvey()">Volver a empezar (demo)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <a class="tv-footer" href="https://www.qualtrics.com" target="_blank" rel="noopener">Powered by <strong>Qualtrics</strong></a>
+</div>
+
+<script>
+  // Demo conceptual: todo el estado vive solo en la memoria del navegador.
+  // No se hace ningún fetch/POST: nada se envía ni se guarda en ningún lado.
+  var state = { mood: null, area: null, reason: null, comment: null };
+
+  function goTo(id) {
+    document.querySelectorAll('.tv-screen').forEach(function (el) { el.classList.remove('active'); });
+    document.getElementById('scr-' + id).classList.add('active');
+    reportHeight();
+  }
+
+  function selectMood(word, btnEl) {
+    state.mood = word;
+    document.querySelectorAll('#mood-row .tv-mood-opt').forEach(function (o) { o.classList.remove('selected'); });
+    btnEl.classList.add('selected');
+    document.getElementById('next-mood').disabled = false;
+    document.getElementById('moodWordInline').textContent = word;
+  }
+
+  function selectArea(sel) {
+    state.area = sel.value;
+    document.getElementById('next-area').disabled = !sel.value;
+  }
+
+  function selectReason(btnEl) {
+    state.reason = btnEl.textContent;
+    document.querySelectorAll('#reason-list .tv-reason-opt').forEach(function (o) { o.classList.remove('selected'); });
+    btnEl.classList.add('selected');
+    document.getElementById('next-reason').disabled = false;
+  }
+
+  function resetSurvey() {
+    state = { mood: null, area: null, reason: null, comment: null };
+    document.querySelectorAll('.tv-mood-opt, .tv-reason-opt').forEach(function (o) { o.classList.remove('selected'); });
+    document.getElementById('next-mood').disabled = true;
+    document.getElementById('next-reason').disabled = true;
+    document.getElementById('next-area').disabled = true;
+    document.getElementById('areaSelect').selectedIndex = 0;
+    document.getElementById('tvComment').value = '';
+    document.getElementById('moodWordInline').textContent = 'Bueno';
+    goTo('announce');
+  }
+
+  function reportHeight() {
+    var h = document.body.scrollHeight;
+    try { window.parent.postMessage({ type: 'resize', height: h }, '*'); } catch (e) {}
+  }
+  if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
+  window.addEventListener('load', reportHeight);
+
+  // ?inicio=mood|area|reason|comment|thanks|done  (para revisar una pantalla concreta)
+  var start = new URLSearchParams(location.search).get('inicio');
+  if (start && document.getElementById('scr-' + start)) goTo(start);
+</script>
+
+</body>
+</html>
